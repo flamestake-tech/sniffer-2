@@ -253,9 +253,10 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .fim-cena-mob { display: none; }
 @media (max-width: 760px) {
   .ficha-tools [data-act="cena"] { display: none; }
-  .fim-cena-mob { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin: 14px 0 6px; padding: 10px 12px; background: rgba(20, 30, 52, .75); border: 1px solid #2f4f8a; border-radius: 4px; color: #fff; }
-  .fim-cena-mob b { font-size: 15px; letter-spacing: .02em; }
-  .fim-cena-mob small { font-size: 11px; color: #9fb4d8; text-align: center; }
-  .fim-cena-mob:active { background: #2f4f8a; }
+  .fim-cena-mob { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 16px 0 8px; }
+  .fcm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 210px; padding: 12px 26px; border: none; border-radius: 999px; background: linear-gradient(180deg, #6f9bf0, #3a68c4); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 4px 0 #22437f, 0 6px 16px rgba(58, 104, 196, .45); cursor: pointer; }
+  .fcm-btn svg { width: 18px; height: 18px; fill: #fff; }
+  .fcm-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #22437f, 0 2px 8px rgba(58, 104, 196, .45); }
+  .fim-cena-mob small { font-size: 11px; color: #8ea3c8; text-align: center; }
   .fim-cena-mob.hide { display: none; }
 }
