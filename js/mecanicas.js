@@ -15,10 +15,10 @@ const Mecanicas = {
     UI.modal({ titulo: 'Mecânicas Úteis', corpo, classe: 'grande' });
   },
   montar(host) {
-    const abas = ['Testes', 'Investigação', 'Combate', 'Personagem', 'Paranormal', 'Itens', 'Interlúdio'];
+    const abas = ['Testes', 'Investigação', 'Combate', 'Personagem', 'Paranormal', 'Itens', 'Interlúdio', 'Beta (medieval)'];
     host.innerHTML = `<div class="tabs grandes mec-tabs"></div><div class="mec-corpo"></div>`;
     const tabs = () => { const t = $('.mec-tabs', host); t.innerHTML = abas.map(a => `<button class="${a === this._aba ? 'on' : ''}">${a}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { this._aba = b.textContent; tabs(); corpo(); }); };
-    const corpo = () => { const c = $('.mec-corpo', host); c.innerHTML = this[{ Testes: 'testes', 'Investigação': 'investigacao', Combate: 'combate', Personagem: 'personagem', Paranormal: 'paranormal', Itens: 'itens', 'Interlúdio': 'interludio' }[this._aba]](); c.scrollTop = 0; };
+    const corpo = () => { const c = $('.mec-corpo', host); c.innerHTML = this[{ Testes: 'testes', 'Investigação': 'investigacao', Combate: 'combate', Personagem: 'personagem', Paranormal: 'paranormal', Itens: 'itens', 'Interlúdio': 'interludio', 'Beta (medieval)': 'beta' }[this._aba]](); c.scrollTop = 0; };
     tabs(); corpo();
   },
   bloco(titulo, html) { return `<div class="mec-bloco"><h3>${titulo}</h3>${html}</div>`; },
@@ -103,6 +103,76 @@ const Mecanicas = {
     ${this.bloco('Munição', `<p>${esc(GERAIS.find(g => g.tipoItem === 'municao').desc)}</p>`)}`;
   },
 
+  // Playtest beta (Contos da Vigília: O Pântano dos Afogados e A Caverna de Cruachan)
+  beta() {
+    const t = (cab, linhas) => `<table class="mec-tabela"><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr>${linhas.map(l => `<tr>${l.map((c, i) => `<td>${i ? c : '<b>' + c + '</b>'}</td>`).join('')}</tr>`).join('')}</table>`;
+    return `<p class="mec-intro">Regras novas ou mudadas no <b>playtest beta</b> (livro <i>Contos da Vigília</i>, cenário medieval). Onde conflitar com as outras abas, estas são as mais recentes.</p>
+    ${this.bloco('Perícias do cenário medieval', `<p>Use a chave <b>Perícias medievais</b> embaixo das perícias da ficha. Entram <b>Animais</b> (Emoção: manejar e acalmar animais, cavalgar), <b>Inspecionar</b> (Mente: examinar documentos e evidências) e <b>Ofício</b> (Mente: fabricar e consertar itens; no livro também aparece como Metalurgia). Saem Máquinas, Pesquisar e Tecnologia. Ocultismo também aparece como Bruxaria.</p>
+      <p>Áreas de <b>Aptidão</b>: Artes, <b>Erudição</b> (conhecimento formal; com d6 ou mais o personagem sabe ler, abaixo disso é analfabeto), <b>Folclore</b> (costumes e lendas), <b>Guerra</b> (estratégia militar), <b>Nobreza</b> (etiqueta, leis, heráldica) e <b>Religião</b> (deuses, mitos, cerimônias).</p>
+      <p><b>Vocação nova:</b> <i>Ferreira</i> — Segredo do aço: sabe usar equipamentos marciais, e itens vestidos que dão pontos de armadura dão +1.</p>`)}
+    ${this.bloco('Ajuda', `<p>Gaste uma ação e escolha uma perícia coerente em que você tenha pelo menos d6. O aliado recebe <b>um aumento de passo</b> se a sua perícia for d6 ou d8, ou <b>dois</b> se for d10 ou d12.</p>`)}
+    ${this.bloco('Combate: fases', `<p>Cada rodada tem três fases, nesta ordem: <b>geral</b> (qualquer ação que não seja ataque), <b>ataques à distância</b> e <b>ataques corpo a corpo</b> (inclui manobras). Quem age numa fase não age nas seguintes (salvo efeitos como Prontidão). Ações da mesma fase acontecem ao mesmo tempo: se dois se atacam à distância, os dois tiros acontecem, mesmo que um derrube o outro.</p>
+      <p><b>DT de ataque:</b> 7 (+3 em alcance longo). Dano = RA + bônus da arma. Atirar em quem está em corpo a corpo: duas reduções de passo (ou role 1d6: ímpar acerta quem lutava com o alvo). Dois personagens que se atacam corpo a corpo fazem um teste oposto; empate, os dois acertam (se ambos tirarem 7+).</p>`)}
+    ${this.bloco('Ações gerais de combate', t(['Ação', 'Efeito'], [
+      ['Atrapalhar', 'Perícia coerente contra a Percepção do alvo em alcance curto. Se vencer, ele tem −1 passo em todos os testes até o fim da rodada.'],
+      ['Defender-se', 'Acrobacia +1d6 (ou Luta, contra ataque corpo a corpo) oposto a um ataque escolhido antes da rolagem. Se vencer, não sofre dano (nem causa).'],
+      ['Erguer-se', 'Levanta se estiver caído. Também pode ser ação livre, com −1 passo em todos os testes da rodada.'],
+      ['Fintar', 'Enganação contra Intuição do alvo. Se vencer, dois aumentos de passo no próximo ataque contra ele (até o fim da próxima rodada).'],
+      ['Jogar-se no chão', 'Ação livre. Fica caído a partir da próxima rodada.'],
+      ['Mirar', 'Na próxima rodada, +1d6 em ataques à distância contra o alvo.'],
+      ['Preparar', 'Declare uma ação e o gatilho. Se o gatilho acontecer na rodada, a ação ocorre antes dele; se não, perde a ação.'],
+      ['Sacar ou guardar', 'Também pode ser ação livre, com −1 passo nos testes da rodada.'],
+    ]))}
+    ${this.bloco('Manobras (corpo a corpo)', `<p>Teste de ataque oposto a Acrobacia ou Luta do alvo. Vencendo por <b>5 ou mais</b>, o efeito melhora.</p>` + t(['Manobra', 'Efeito', 'Vencendo por 5+'], [
+      ['Agarrar', 'Alvo imóvel, −1 passo em ataques e só ataca com armas pequenas. Você pode trocar ataques por apertar (dano RA).', '—'],
+      ['Derrubar', 'Alvo fica caído.', 'Também sofre dano igual à sua RB.'],
+      ['Desarmar', 'Alvo derruba um item empunhado.', 'Você pega o item ou o arremessa.'],
+      ['Empurrar', 'Alvo vai alguns metros para trás.', 'Fica desequilibrado: −1 passo no próximo teste.'],
+      ['Quebrar', 'Causa o dano do ataque num item do alvo.', '—'],
+    ]))}
+    ${this.bloco('Situações de combate', `<ul class="mec-lista"><li><b>Caído:</b> −1 passo em testes físicos (inclui Luta); ataques corpo a corpo contra ele têm +1 passo; à distância, DT +3. Levantar: uma ação, ou ação livre com −1 passo na rodada.</li>
+      <li><b>Cobertura leve:</b> DT +3 para te acertar. <b>Total:</b> não pode ser atacado.</li>
+      <li><b>Ocultação leve</b> (penumbra, neblina): inimigos −1 passo para te atacar. <b>Total</b> (escuridão): −2 passos.</li>
+      <li><b>Vantagem tática</b> (alvo caído, posição elevada…): +1 passo no ataque.</li>
+      <li><b>Pontos de armadura:</b> ao sofrer dano, gaste 1 PA (só 1) como ação livre para reduzir o dano em 10. Neste playtest, PA gastos não voltam.</li></ul>`)}
+    ${this.bloco('Lesão (PV a 0)', `<p>Ao chegar a 0 PV (ou perder PV já com 0): <b>Físico + Vigor</b> contra DT 7, +3 por teste de lesão já feito na cena.</p>` + t(['Resultado', 'Consequência'], [
+      ['Sucesso crítico', 'Recupera 1 PV e sai de inconsciente/moribundo.'], ['Sucesso', 'Fica <b>inconsciente e moribundo</b>.'], ['Falha', 'Role na tabela de lesão.'], ['Falha crítica', 'Morre.'],
+    ]) + `<p style="margin-top:8px"><b>Moribundo:</b> no fim de cada rodada (menos a primeira), faça um <b>teste de morte</b> (mesmo teste, DT continuando a subir). Na ficha, o botão "Rolar tabela de lesão" aparece quando o agente está com 0 PV.</p>
+      <p><b>Tabela de lesão:</b> 1d20, +1 por patamar acima de Iniciante. Os efeitos de 10 a 18 são permanentes (se repetir, role de novo, menos Laceração). Sobreviveu e estava moribundo: sai dessa condição. No fim da cena, com 0 PV, recupera 1 PV.</p>` + t(['1d20', 'Lesão'], TABELA_LESAO.map(([max, nome, ef], i) => [`${i ? TABELA_LESAO[i - 1][0] + 1 : 1}${max === 99 ? '+' : max === (i ? TABELA_LESAO[i - 1][0] + 1 : 1) ? '' : '–' + max}`, `<b>${nome}.</b> ${ef}`]))
+      + `<p style="margin-top:8px"><b>Dano não letal</b> (socos, chutes): anote separado. Se chegar a 0 PV com dano não letal na soma, +1d6 no teste e, se rolar lesão, rola 2d20 e fica com o melhor. Trocar letal por não letal (ou o contrário) custa duas reduções de passo no ataque.</p>`)}
+    ${this.bloco('Trauma (PD a 0)', `<p>Ao chegar a 0 PD por um efeito externo (ou sofrer dano emocional já com 0): <b>Emoção + Disciplina</b> contra DT 7, +3 por teste de trauma já feito na cena. Passou: nada acontece. Falhou: 1d20 na tabela (+1 por patamar acima de Iniciante). Os efeitos de 5 a 14 duram até serem curados; se repetir, role de novo.</p>` + t(['1d20', 'Trauma'], [
+      ['1–4', '<b>Colapso total.</b> A mente sucumbe; o corpo vive, mas vira uma casca vazia. Hora de um personagem novo.'],
+      ['5–6', '<b>Estresse pós-traumático.</b> Todo dano emocional que você sofre aumenta em +1.'],
+      ['7–8', '<b>Degradação cognitiva.</b> −1 em Mente.'],
+      ['9–10', '<b>Mácula psíquica.</b> −1 em Emoção.'],
+      ['11–12', '<b>Chaga da alma.</b> Perde 2 PD (máximo).'],
+      ['13–14', '<b>Retração defensiva.</b> −2 em Persuasão e Intuição.'],
+      ['15–17', '<b>Pânico.</b> Recebe um dado de pavor.'],
+      ['18–19', '<b>Estupor catatônico.</b> Perde a ação da próxima rodada.'],
+      ['20+', '<b>Injeção de ânimo.</b> Sem sequelas e recupera 1 PD.'],
+    ]))}
+    ${this.bloco('Dado de pavor', `<p>Efeitos de medo dão um <b>d6 de pavor</b> (recebeu de novo, sobe um passo). Ele rola junto em todo teste, não soma e <b>anula os dados menores que ele</b>; se anular todos, é falha crítica. Tirou 1: o medo acaba. <b>Controlar:</b> 1 PD antes do teste para −1 passo. <b>Abraçar:</b> 5 PD antes do teste para virar um dado bônus. Na ficha, fica no bloco PAVOR, abaixo de PV e PD.</p>`)}
+    ${this.bloco('Relações (vínculos)', `<p>Para <b>invocar</b> uma relação, descreva o que sente pela pessoa e como isso te ajuda a seguir em frente. Cada relação pode ser invocada <b>uma vez por missão</b>. Escolha um benefício do grau dela (na ficha, o grau é o número de bolinhas do vínculo):</p>` + t(['Grau', 'Benefícios'], [
+      ['1 · Afinidade', '+1d6 num teste ligado à pessoa; ou, ao ajudá-la, +1d6 no teste dela (além do aumento de passo).'],
+      ['2 · Vínculo', '+1d8 num teste ligado à pessoa; ou +1d8 ao ajudá-la; ou gastar uma ação motivando a pessoa: ela recupera 2d4 PD.'],
+      ['3 · Devoção', '+1d12 num teste ligado à pessoa; ou +1d12 ao ajudá-la; ou motivá-la: recupera 2d6 PD; ou, se ela estiver em perigo, uma ação extra no turno, para ajudá-la.'],
+    ]))}
+    ${this.bloco('Perseguição', `<p>Dura um número fixo de rodadas; cada um acumula <b>pontos de avanço (PA)</b>. Quem não tiver os PA exigidos no fim de certas rodadas é alcançado.</p><ul class="mec-lista">
+      <li><b>Fôlego:</b> no início, receba d6 iguais à metade do seu Vigor (Vigor d6 = 3d6). Use como dados bônus em testes de avançar.</li>
+      <li><b>Avançar:</b> Atletismo DT 10. Passou: ganha PA igual à RA; falhou: igual à RB. Outras perícias justificadas valem uma vez cada.</li>
+      <li><b>Esforço extra:</b> +1 passo no avanço, mas perde 1d4 PV (2d4 na segunda vez, 3d4 na terceira…).</li>
+      <li><b>Carregar outro:</b> avança com −1 passo levando um aliado; ele fica com os mesmos PA que você.</li>
+      <li><b>Recuperar fôlego:</b> recupera dois dados de fôlego. <b>Sacrifício:</b> não avança, mas dá +1d6 no avanço dos aliados.</li></ul>`)}
+    ${this.bloco('Desafios de ação', `<ul class="mec-lista"><li><b>Equilíbrio:</b> role 2d10 e compare: iguais ou com 1 de diferença, você se equilibra; senão, começa a cair. Você tem dados de equilíbrio (d4) iguais à metade da Acrobacia, que pode somar a um dos d10. Dados usados não voltam até o fim da travessia.</li>
+      <li><b>Alcançar com segurança:</b> duas ações seguidas, cada uma com Acrobacia; falhou em qualquer uma, sofre dano igual à RB e recomeça. <b>Arriscado:</b> uma ação, Acrobacia com DT +3; falhou, sofre dano igual à RA.</li>
+      <li><b>Sustentar:</b> 1 PV e Atletismo para mover algo pesado; a cada rodada, novo teste com −1 passo acumulado.</li>
+      <li><b>Arrombar:</b> 1 PV e Atletismo contra a DT do objeto; passou, acumula a RA até a pontuação alvo. Pode fazer barulho ou danificar o conteúdo.</li>
+      <li><b>Destrancar:</b> o mestre rola a "senha" em segredo; você posiciona os dados e ele responde baixo/alto/exato. Tentativas por rodada pelo Crime (d4 = 1 … d12 = 5), até o limite da fechadura.</li></ul>`)}
+    ${this.bloco('Investigação', `<ul class="mec-lista"><li><b>Recapitular:</b> interprete o personagem relembrando as pistas e faça Intuição DT 10 para uma pista nova (uma vez por cena, depois de alguém passar).</li>
+      <li><b>Compartilhar:</b> explique uma pista a um aliado; ele faz Pesquisar (ou Inspecionar, no medieval) DT 10 como ação livre para deduzir outra (uma vez por cena).</li>
+      <li><b>Examinar</b> sem informação nova: perde 1 PD.</li></ul>`)}
+    ${this.bloco('Itens do cenário medieval', `<p>Estão na aba <b>Medieval</b> do catálogo de itens da ficha: martelo de forja, gládio, corselete de couro, elmo de legionário, cota de malha, tenaz, bálsamo de confrei, aljava, runa de proteção, tocha dourada e balista. As criaturas (afogado, aughisk, cria da floresta e Ellén Trechend) estão em Ameaças.</p>`)}`;
+  },
   interludio() {
     return `
     <div class="mec-destaque">Em cada cena de interlúdio, cada personagem faz <b>duas</b> das ações abaixo ${this.HB}.</div>

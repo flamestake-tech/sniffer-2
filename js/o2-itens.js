@@ -72,3 +72,19 @@ function pesoItem(it) {
   const grande = (it.tracos || []).includes('Grande') && !(it.especiais || []).includes('Leve');
   return grande ? 2 : 1;
 }
+
+// ===== Itens do cenário medieval (playtest beta: Contos da Vigília) =====
+// O livro não dá custo para estes itens (são achados nas missões); o custo aqui é só uma sugestão.
+const MEDIEVAIS = [
+  { tipoItem: 'arma', nome: 'Martelo de forja', classe: 'Simples', distancia: false, custo: 1, bonus: 3, tracos: [], desc: 'Arma corpo a corpo da ferreira Rhiona Mac Tuirenn. Dano RA+3.' },
+  { tipoItem: 'arma', nome: 'Gládio', classe: 'Marcial', distancia: false, custo: 2, bonus: 4, atk: 1, tracos: [], desc: 'Espada curta romana da antiga Ordo Calamitas, séculos de idade e ainda nova. Só pode ser usada por quem sabe usar equipamentos marciais. Precisa e afiada: +1 nos testes de ataque e dano RA+4.' },
+  { tipoItem: 'armadura', nome: 'Corselete de couro', custo: 1, pa: 1, tracos: [], desc: 'Qualquer personagem pode vestir. Vestir gasta uma ação. Fornece 1 ponto de armadura.' },
+  { tipoItem: 'armadura', nome: 'Elmo de legionário', custo: 1, pa: 1, tracos: ['Bloqueia a visão'], desc: 'Elmo romano da antiga Ordo Calamitas. Fornece 1 ponto de armadura, mas diminui em um passo os testes de Percepção.' },
+  { tipoItem: 'armadura', nome: 'Cota de malha (medieval)', custo: 2, pa: 2, tracos: [], desc: 'Só pode ser vestida por quem sabe usar equipamentos marciais. Vestir gasta uma ação. Fornece 2 pontos de armadura, mas diminui em um passo os testes de Atletismo e Furtividade.' },
+  { tipoItem: 'geral', nome: 'Tenaz de ferreiro', custo: 1, desc: 'Ferramenta de ferreiro. Permite pegar objetos muito quentes ou gelados sem sofrer dano (como os itens do nicho da névoa).' },
+  { tipoItem: 'geral', nome: 'Bálsamo de confrei', custo: 1, usos: 1, cura: '2d4', desc: 'Pasta verde e fedorenta num pote de argila. Gaste uma ação para aplicar em você ou num aliado (o aliado precisa ficar parado nessa rodada): cura 2d4 PV. Quem é treinado em Aptidão (erudição ou folclore), Medicina ou Sobrevivência reconhece o bálsamo.' },
+  { tipoItem: 'geral', nome: 'Aljava com flechas', custo: 1, usos: 6, desc: 'Aljava com 6 flechas com pena de águia.' },
+  { tipoItem: 'geral', nome: 'Runa de proteção', custo: 0, usos: 1, desc: 'Runa inscrita na testa pela druidisa Brenna. Uma vez, como ação livre, apague a runa passando a mão na testa: recupere 1d10 PV, recupere 1d10 PD ou ganhe um dado de esconderijo de 1d10.' },
+  { tipoItem: 'geral', nome: 'Tocha dourada', custo: 0, desc: 'Tocha paranormal e indestrutível, de chamas douradas. Pode ser usada num ataque corpo a corpo (ou amarrada num virote de balista) contra uma criatura paranormal: dano RA+10, ignora 5 pontos de RD e deixa o alvo atordoado por 1 rodada. Usada assim, é destruída.' },
+  { tipoItem: 'geral', nome: 'Balista', custo: 0, desc: 'Arma de cerco parecida com uma besta gigante. Consertar: corda de cânhamo, uma ação e teste de Aptidão (guerra) ou Ofício, DT 7. Municiar: virote de ferro, uma ação e teste de Atletismo, DT 7. Disparo: ataque à distância com dano RA+10, ignora 5 pontos de RD e atordoa o alvo por 1 rodada.' },
+];

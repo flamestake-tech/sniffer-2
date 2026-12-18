@@ -370,3 +370,4 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .chave-med input:checked + .chave { background: #3f6fd1; }
 .chave-med input:checked + .chave::after { transform: translateX(16px); background: #fff; }
 .chave-med input:focus-visible + .chave { outline: 2px solid #5A8AE6; outline-offset: 2px; }
+.fa-aviso { background: #24467f; border: 1px solid #3c5f9e; }

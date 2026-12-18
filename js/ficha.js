@@ -13,7 +13,7 @@ function ataquesDoAgente(a) {
     const esp = i.especiais || [];
     const bonus = num(i.bonus) + esp.filter(e => e === 'Afiada' || e === 'Cruel').length + bonusVocacaoArma(a, i);
     return { id: 'inv-' + i.id, invId: i.id, nome: i.nome, pericia: i.distancia ? 'pontaria' : 'luta', dano: bonus ? 'RA+' + bonus : 'RA',
-      atk: esp.filter(e => e === 'Certeira' || e === 'Precisa').length, critMin: esp.includes('Ameaçadora') ? 5 : 6,
+      atk: num(i.atk) + esp.filter(e => e === 'Certeira' || e === 'Precisa').length, critMin: esp.includes('Ameaçadora') ? 5 : 6,
       tracos: (i.tracos || []).concat(esp), municao: i.municao || '', desc: i.desc || '', doInventario: true };
   });
   const voc = a.vocacao === 'Lutador' ? (a.vocacaoAprimorada ? 'RA+3' : 'RA+1') : 'RB';
@@ -285,7 +285,7 @@ const Ficha = {
     slot.dataset.est = est;
     const ed = this.podeEditar;
     slot.innerHTML = !est ? '' : est === 'moribundo'
-      ? `<div class="estado-banner mori"><div><b>MORIBUNDO</b><span>0 PV: inconsciente e morrendo. No fim de cada rodada (menos a primeira), novo teste de lesão (Físico + Vigor) com DT crescente. Falhou: tabela de lesão.</span></div>${ed ? `<div class="eb-acoes"><button class="eb-b" data-est="lesao">Rolar tabela de lesão</button><button class="eb-b escuro" data-est="morrer">Morreu</button></div>` : ''}</div>`
+      ? `<div class="estado-banner mori"><div><b>MORIBUNDO</b><span>0 PV: teste de lesão (Físico + Vigor, DT 7, +3 por teste na cena). Sucesso: inconsciente e moribundo, com teste de morte no fim de cada rodada. Falha: tabela de lesão. Falha crítica: morte.</span></div>${ed ? `<div class="eb-acoes"><button class="eb-b" data-est="lesao">Rolar tabela de lesão</button><button class="eb-b escuro" data-est="morrer">Morreu</button></div>` : ''}</div>`
       : `<div class="estado-banner morto"><div><b>MORTO</b><span>${esc(a.nome || 'Este agente')} não resistiu.</span></div>${ed ? `<div class="eb-acoes"><button class="eb-b" data-est="reviver">Desfazer</button></div>` : ''}</div>`;
     $$('[data-est]', slot).forEach(b => b.onclick = () => {
       const k = b.dataset.est;
@@ -887,6 +887,7 @@ const Ficha = {
       <div class="dir"><button class="btn-sec so-edicao novo-v">Novo Vínculo</button></div><div class="vin-lista"></div>
       <details class="ref-regra"><summary>Como funcionam os vínculos</summary>
         <p>Vínculos são as pessoas e laços que prendem o agente à vida fora da Ordem: família, amigos, colegas, outros agentes. Pelo que o sistema mostrou até agora, dá para fortalecer um vínculo a cada cena, o total de pontos de vínculo é limitado pela sua Emoção e, uma vez por sessão, você pode invocar um vínculo para receber um benefício poderoso.</p>
+        <p><b>No playtest beta</b> (relações): descreva o que sente pela pessoa e como isso te ajuda, uma vez por missão por relação. As bolinhas são o grau: <b>1 · Afinidade</b> — +1d6 num teste ligado à pessoa ou ao ajudá-la. <b>2 · Vínculo</b> — +1d8, ou uma ação motivando: ela recupera 2d4 PD. <b>3 · Devoção</b> — +1d12, ou motivar: 2d6 PD, ou uma ação extra para ajudá-la se ela estiver em perigo.</p>
         <p><span class="roxo">Regras da comunidade (opcional):</span> <b>Motivação</b> — 3 PD para somar o valor de um vínculo em um teste, uma vez por sessão. <b>Projetar</b> — reduza um vínculo em 1 para anular uma perda de PD, uma vez por cena. No interlúdio: <b>Fortalecer</b> (teste DT 7 para voltar um vínculo a 3), <b>Novo vínculo</b> (teste DT 7, começa em 2), <b>Treinamento especial</b> e <b>Estudar ocultismo</b> (custam 1 ponto de vínculo).</p></details>`;
     c.appendChild(d);
     $('.inv-v', d).onchange = e => { if (!this.podeEditar) return; a.vinculoInvocado = e.target.checked; this.salvar(); };

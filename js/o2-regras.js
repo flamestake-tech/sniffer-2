@@ -147,6 +147,7 @@ const VOCACOES = [
   ['Operário', 'Ferramentas do trabalho', 'Você sabe usar armas corpo a corpo marciais e, ao atacar com uma, pode gastar 2 PD para somar +1d6 no teste.', 'Você também pode gastar 4 PD para somar +1d10.', 1],
   ['Religioso', 'Palavras de fé', 'Gaste uma ação e 3 PD e faça um teste de Aptidão (Humanas) contra DT 7. Se passar, aliados em alcance curto que te ouvem recebem PD temporários iguais à RA até o fim da cena.', 'Efeitos seus que curam PD ou dão PD temporários rendem +3.', 1],
   ['Teórico da conspiração', 'Eu já sabia!', 'Dano emocional de efeitos paranormais contra você cai um passo de dado.', 'Seu NEX conta como 20% maior para resistir à presença perturbadora.', 1],
+  ['Ferreira', 'Segredo do aço', 'Você sabe usar equipamentos marciais. Além disso, se estiver vestindo um item que forneça pontos de armadura, ele fornece 1 ponto de armadura adicional. (Playtest beta, cenário medieval.)', ''],
   ['Trambiqueiro', 'Impostor', 'Você pode gastar 2 PD para trocar a perícia de qualquer teste por Enganação (o atributo continua o mesmo).', 'Ao usar isso, você também pode trocar o atributo por Emoção.', 1],
 ].map(([nome, hab, desc, aprimorado, hb]) => ({ nome, hab, desc, aprimorado, hb: !!hb }));
 
@@ -268,7 +269,7 @@ function aplicarMaximos(a, forcar) {
 function paArmaduras(a) {
   const eq = (a.inventario || []).filter(i => i.tipoItem === 'armadura' && i.equipado);
   if (!eq.length) return 0;
-  return eq.reduce((s, i) => s + num(i.pa) + (i.especiais || []).filter(t => t === 'Resistente').length, 0) + vocacaoBonus(a).pa;
+  return eq.reduce((s, i) => s + num(i.pa) + (i.especiais || []).filter(t => t === 'Resistente').length, 0) + vocacaoBonus(a).pa + (a.vocacao === 'Ferreira' ? 1 : 0);
 }
 // Valor de uma perícia (ou de uma área de Aptidão: "aptidao:0")
 function periciaDe(a, id) {

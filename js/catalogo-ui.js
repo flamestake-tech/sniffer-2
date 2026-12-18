@@ -127,7 +127,7 @@ const Catalogo = {
   async itens(aoAdd) {
     const meus = await this.meus('item');
     let modo = 'base', aba = 'Armas', f = '';
-    const abas = { Armas: ARMAS, Armaduras: ARMADURAS, Geral: GERAIS };
+    const abas = { Armas: ARMAS, Armaduras: ARMADURAS, Geral: GERAIS, Medieval: MEDIEVAIS };
     const corpo = document.createElement('div');
     const desenhar = () => {
       corpo.innerHTML = '';
