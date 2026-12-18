@@ -13,17 +13,16 @@ const App = {
   header(ativo) {
     const nav = [['home', 'Início'], ['agentes', 'Agentes'], ['campanhas', 'Campanhas'], ['ameacas', 'Ameaças'], ['homebrew', 'Homebrew'], ['mecanicas', 'Mecânicas']];
     const u = DB.user;
-    if (!u) return `<div class="header header-vazio"></div><div class="header-line"></div>`;
-    return `<button class="hamb" aria-label="Menu">${IC.menu}</button><div class="header"><a class="logo" href="#/home"><img class="logo-img" src="${IMG_HOME.logo}" alt=""><span class="glitch-sm">${esc(SITE_NOME)}</span></a>
+    return `<button class="hamb" aria-label="Menu">${IC.menu}</button>${u ? '' : '<button class="entrar-btn entrar-mob">Fazer login</button>'}<div class="header"><a class="logo" href="#/home"><img class="logo-img" src="${IMG_HOME.logo}" alt=""><span class="glitch-sm">${esc(SITE_NOME)}</span></a>
       <nav class="nav">${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}<a href="https://flamestake-tech.github.io/sniff3r/" class="nav-ext" target="_blank" rel="noopener" title="Abrir o Sniff3r (Ordem Paranormal 1) numa nova aba">Sniff3r</a></nav>
-      ${u ? `<button class="user-btn">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio" style="width:34px;height:34px;border-radius:50%">${esc((u.nome || '?')[0])}</span>`}</button>` : ''}</div>
-      <div class="header-line"></div>${DB.modo === 'local' ? `<div class="aviso-local">Modo local: suas fichas ficam salvas só neste navegador. Use “Exportar backup” no menu do seu avatar para não perder nada.</div>` : ''}`;
+      ${u ? `<button class="user-btn">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio" style="width:34px;height:34px;border-radius:50%">${esc((u.nome || '?')[0])}</span>`}</button>` : `<button class="entrar-btn entrar-desk">Fazer login</button>`}</div>
+      <div class="header-line"></div>${u && DB.modo === 'local' ? `<div class="aviso-local">Modo local: suas fichas ficam salvas só neste navegador. Use “Exportar backup” no menu do seu avatar para não perder nada.</div>` : ''}`;
   },
   gaveta(ativo) {
     const nav = [['home', 'Início'], ['agentes', 'Agentes'], ['campanhas', 'Campanhas'], ['ameacas', 'Ameaças'], ['homebrew', 'Homebrew'], ['mecanicas', 'Mecânicas']];
     const u = DB.user, bg = document.createElement('div'); bg.className = 'gaveta-bg';
     bg.innerHTML = `<div class="gaveta"><div class="gv-top"><button class="gv-x" aria-label="Fechar">${IC.x}</button>
-        ${u ? `<button class="gv-user">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio">${esc((u.nome || '?')[0])}</span>`}</button>` : ''}</div>
+        ${u ? `<button class="gv-user">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio">${esc((u.nome || '?')[0])}</span>`}</button>` : '<button class="entrar-btn gv-entrar">Fazer login</button>'}</div>
       <div class="gv-logo"><img class="logo-img" src="${IMG_HOME.logo}" alt=""><span class="glitch-sm">${esc(SITE_NOME)}</span></div>
       <nav>${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}<a href="https://flamestake-tech.github.io/sniff3r/" class="nav-ext" target="_blank" rel="noopener" title="Abrir o Sniff3r (Ordem Paranormal 1) numa nova aba">Sniff3r</a></nav></div>`;
     const fechar = () => { bg.classList.remove('on'); setTimeout(() => bg.remove(), 200); };
@@ -31,6 +30,7 @@ const App = {
     $('.gv-x', bg).onclick = fechar;
     $$('nav a', bg).forEach(a => a.onclick = fechar);
     const gu = $('.gv-user', bg); if (gu) gu.onclick = e => { e.stopPropagation(); this.userMenu(gu); };
+    const ge = $('.gv-entrar', bg); if (ge) ge.onclick = () => { fechar(); DB.login(); };
     document.body.appendChild(bg); requestAnimationFrame(() => bg.classList.add('on'));
   },
   userMenu(btn) {
@@ -38,17 +38,18 @@ const App = {
     const itens = [
       ['perfil', 'Ver Perfil', () => location.hash = '#/perfil'],
       ['sino', 'Notificações', () => UI.toast('Você não tem notificações.')],
-      ['sairp', 'Desconectar', () => DB.logout().then(() => location.hash = '#/agentes')],
+      ['sairp', 'Desconectar', () => DB.logout().then(() => location.hash = '#/home')],
     ];
     itens.forEach(([ic, t, fn]) => { const b = document.createElement('button'); b.innerHTML = `<span class="um-ic">${IC[ic]}</span>${t}`; b.onclick = () => { m.remove(); fn(); }; m.appendChild(b); });
     document.body.appendChild(m);
     setTimeout(() => document.addEventListener('click', function f(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', f); } }), 0);
   },
 
-  telaLogin() {
+  telaLogin(pagina) {
     return `<div class="login"><div class="login-card">
       <div class="login-logo"><img class="logo-img" src="${IMG_HOME.logo}" alt=""></div>
-      <h1>${esc(SITE_NOME)}</h1>
+      <h1>${pagina ? 'Faça login para acessar' : esc(SITE_NOME)}</h1>
+      ${pagina ? `<p class="login-pag">${esc(pagina)} só aparecem para quem está conectado.</p>` : ''}
       ${DB.modo === 'indisponivel' ? `<p class="login-erro">${({
         config: 'O login com Google ainda não foi configurado neste site. Falta o arquivo <b>firebase-config.js</b> com a configuração do Firebase.',
         sdk: 'Não foi possível carregar o login do Google. Confira a conexão e recarregue a página.',
@@ -89,8 +90,8 @@ const App = {
           <h1 class="glitch" data-text="${nome}">${nome}</h1>
           <p>A versão do Sniff3r para o novo sistema: atributos em dados, perfis, vocações, PV e PD, rituais por pontuação alvo — e a mesma mesa de sempre, em tempo real.</p>
           <div class="hero-btns">
-            <a class="btn" href="#/agentes/novo">Criar agente</a>
-            <a class="btn-sec" href="#/agentes">Ver meus agentes</a>
+            ${DB.user ? `<a class="btn" href="#/agentes/novo">Criar agente</a>
+            <a class="btn-sec" href="#/agentes">Ver meus agentes</a>` : `<button class="btn hero-entrar">Fazer login para começar</button>`}
           </div>
         </div>
       </section>
@@ -125,26 +126,35 @@ const App = {
           <h2>Sobre o projeto</h2>
           <p>O <b>Sniff3r 2</b> é o irmão do Sniff3r, feito para testar o <b>Ordem Paranormal 2</b> com os amigos enquanto o sistema está em playtest. O layout é o mesmo; as regras, os textos e os cálculos foram reescritos para o novo sistema, com palavras próprias.</p>
           <p>Obrigado à comunidade pelo documento de engenharia reversa do Ordem 2 e aos desenvolvedores do C.R.I.S., que inspiraram a interface original.</p>
+          <p class="sobre-aviso"><b>Uso somente com autorização.</b> O site, o código e o visual são da desenvolvedora do Sniff3r. Não é permitido usar, copiar, hospedar ou redistribuir o site, no todo ou em parte, sem autorização dela.</p>
           <p>Projeto <b>não oficial</b>, sem vínculo com a Jambô Editora, o Cellbit, a equipe de Ordem Paranormal ou o criador do C.R.I.S. <b>Sem fins lucrativos</b>: não há venda, anúncio ou qualquer forma de monetização. Uso destinado apenas aos participantes das mesas.</p>
         </div>
       </section>
     </div>`;
+    const he = $('.hero-entrar', main); if (he) he.onclick = () => DB.login();
   },
   rota() {
     if (this.aoSair) { try { this.aoSair(); } catch (e) {} this.aoSair = null; }
     $$('.overlay, .menu-pop, .user-menu, .gaveta-bg, .sec-nav, .res-gaveta').forEach(x => x.remove());
-    const h = (location.hash || '#/agentes').replace(/^#\//, '').split('/');
+    const h = (location.hash || '#/home').replace(/^#\//, '').split('/');
     const app = $('#app');
     if (h[0] === 'portrait') { this.rotaAtual = 'portrait'; app.innerHTML = '<div class="pr"></div>'; return Agentes.portrait($('.pr', app), h[1]); }
-    const ativo = { home: 'home', agentes: 'agentes', ficha: 'agentes', campanhas: 'campanhas', campanha: 'campanhas', entrar: 'campanhas', ameacas: 'ameacas', homebrew: 'homebrew', mecanicas: 'mecanicas', patente: 'mecanicas', perfil: '' }[h[0]] ?? 'agentes';
+    const ativo = { home: 'home', agentes: 'agentes', ficha: 'agentes', campanhas: 'campanhas', campanha: 'campanhas', entrar: 'campanhas', ameacas: 'ameacas', homebrew: 'homebrew', hb: 'homebrew', mecanicas: 'mecanicas', patente: 'mecanicas', perfil: '' }[h[0]] ?? 'home';
     app.innerHTML = this.header(ativo) + '<div class="main"></div>';
     const ub = $('.user-btn', app); if (ub) ub.onclick = e => { e.stopPropagation(); this.userMenu(ub); };
     const hb = $('.hamb', app); if (hb) hb.onclick = () => this.gaveta(ativo);
     const main = $('.main', app);
-    if (!DB.user) { this.rotaAtual = 'login'; main.innerHTML = this.telaLogin(); const gb = $('.g-btn', main); if (gb) gb.onclick = () => DB.login(); return; }
+    $$('.entrar-btn:not(.gv-entrar)', app).forEach(b => b.onclick = () => DB.login());
+    // Sem login: o Início é aberto a todos; o resto pede login
+    if (!DB.user && (h[0] || 'home') !== 'home') {
+      this.rotaAtual = 'login';
+      const nomes = { agentes: 'Seus agentes', ficha: 'As fichas', campanhas: 'As campanhas', campanha: 'As campanhas', entrar: 'Os convites de campanha', ameacas: 'As ameaças', homebrew: 'Os conteúdos homebrew', hb: 'Os conteúdos homebrew', mecanicas: 'As regras e mecânicas', patente: 'As regras e mecânicas', perfil: 'O seu perfil' };
+      main.innerHTML = this.telaLogin(nomes[h[0]] || 'Estas páginas');
+      const gb = $('.g-btn', main); if (gb) gb.onclick = () => DB.login(); return;
+    }
     this.rotaAtual = h[0];
     window.scrollTo(0, 0);
-    switch (h[0]) {
+    switch (h[0] || 'home') {
       case 'home': return this.home(main);
       case 'agentes': return h[1] === 'novo' ? Agentes.criar(main) : Agentes.lista(main);
       case 'ficha': return Ficha.abrir(h[1], main);
@@ -162,7 +172,7 @@ const App = {
       case 'mecanicas':
       case 'patente':
         return Mecanicas.pagina(main);
-      default: location.hash = '#/agentes';
+      default: location.hash = '#/home';
     }
   },
 };

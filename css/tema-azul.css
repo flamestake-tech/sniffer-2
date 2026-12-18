@@ -312,3 +312,17 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 }
 .nav-ext::after { content: ' ↗'; font-size: .7em; opacity: .7; }
 @media (min-width: 761px) and (max-width: 1000px) { .nav { gap: 14px; } .nav a { font-size: 15px; } }
+
+/* ===== Visitante sem login: botão "Fazer login" ===== */
+.entrar-btn { background: #3f6fd1; color: #fff; border: none; border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 700; letter-spacing: .02em; cursor: pointer; white-space: nowrap; }
+.entrar-btn:hover { background: #4c7ce0; }
+.entrar-desk { position: absolute; right: 22px; }
+.entrar-mob { display: none; }
+.login-pag { color: #aab8d2; }
+.sobre-aviso { border-left: 3px solid #5A8AE6; padding-left: 10px; }
+@media (min-width: 761px) and (max-width: 1000px) { .entrar-desk { right: 10px; padding: 6px 12px; font-size: 12px; } }
+@media (max-width: 760px) {
+  .entrar-mob { display: block; position: fixed; top: 9px; right: 10px; z-index: 900; }
+  .modo-pip .entrar-mob { display: none; }
+  .gv-entrar { margin-left: auto; }
+}
