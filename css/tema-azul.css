@@ -168,3 +168,17 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 @media (max-width: 760px) { .vin-lista { grid-template-columns: 1fr; } }
 .criar-nesta { margin-bottom: 14px; } .criar-nesta .btn { width: 100%; padding: 10px; font-size: 13px; }
 .perfil-extra.migrar { flex-direction: column; align-items: flex-start; gap: 8px; } .perfil-extra.migrar p { margin: 0; font-size: 13px; color: #ccc; }
+
+/* Criação no celular: distribuições e atributos alinhados */
+@media (max-width: 760px) {
+  .dist-esc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .dist-esc .pilula { align-items: center; text-align: center; padding: 8px 4px; font-size: 13px; margin: 0; }
+  .dist-esc .pilula small { font-size: 10px; line-height: 1.3; }
+  .attr-bloco.cria { width: 100%; }
+  .attr-bloco.cria .attr-lista { align-items: stretch; transform: rotate(-3deg); padding: 6px 4px 6px 44px; gap: 8px; }
+  .attr-bloco.cria .attr-l { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 28px; gap: 8px; margin-right: 0; }
+  .attr-bloco.cria .attr-l .an { font-size: 34px; text-align: right; white-space: nowrap; }
+  .attr-bloco.cria .attr-dado { width: 42px; height: 42px; }
+  .attr-bloco.cria .ab { width: 28px; height: 28px; }
+}
+.dist-esc .pilula.on small { color: #e8eefc; }
