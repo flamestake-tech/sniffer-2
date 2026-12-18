@@ -126,6 +126,7 @@ const Agentes = {
     const desenhar = () => {
       root.innerHTML = `<div class="passos">${passos.map((p, i) => `${i ? '<span class="linha"></span>' : ''}<button class="${i === st.passo ? 'on' : ''}" data-p="${i}">${p}</button>`).join('')}</div><div class="cp"></div>`;
       $$('[data-p]', root).forEach(b => b.onclick = () => { st.passo = +b.dataset.p; desenhar(); });
+      const ps = $('.passos', root), on = $('.passos button.on', root); if (ps && on) ps.scrollLeft = on.offsetLeft - (ps.clientWidth - on.offsetWidth) / 2;
       [this.pPerfil, this.pVocacao, this.pAttr, this.pPericias, this.pToques][st.passo].call(this, $('.cp', root), st, desenhar);
     };
     desenhar();

@@ -107,3 +107,19 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
   .attr-l .an { font-size: 36px; }
   .attr-bloco.cria .an { font-size: 40px; }
 }
+
+/* ===== Celular ===== */
+@media (max-width: 760px) {
+  /* Etapas da criação: cabem na tela, em pílulas que rolam de lado se precisar */
+  .passos { justify-content: flex-start; gap: 6px; margin: 8px -16px 22px; padding: 4px 16px 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .passos::-webkit-scrollbar { display: none; }
+  .passos .linha { display: none; }
+  .passos button { flex: none; white-space: nowrap; font-size: 12px; padding: 6px 9px; border: 1px solid #2a3a58; border-radius: 16px; background: rgba(12, 16, 24, .85); }
+  .passos button.on { background: var(--roxo); border-color: var(--roxo); color: #fff; }
+  .cria-txt p { text-align: left !important; }
+  .aviso-local { line-height: 1.35; }
+  .passos { position: relative; }
+  /* Barra de ferramentas da ficha: botões não espremem */
+  .ficha-tools { flex-wrap: wrap; row-gap: 8px; }
+  .ficha-tools .btn-person { white-space: nowrap; flex: none; }
+}
