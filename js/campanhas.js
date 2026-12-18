@@ -231,7 +231,7 @@ const Campanhas = {
 
   miniAgente(a, podeMexer) {
     a = Object.assign(novoAgente(), a, { id: a.id });
-    const d = document.createElement('div'); d.className = 'mini-ag';
+    const d = document.createElement('div'); d.className = 'mini-ag' + (estadoAgente(a) ? ' est-' + estadoAgente(a) : '');
     const bar = (k, rot, cor) => { const v = a[k] || { a: 0, m: 0 }; return `<div class="mini-bar-lbl">${rot}</div><div class="mini-bar" data-b="${k}" title="${podeMexer ? 'Clique para alterar' : ''}"><div class="fill" style="width:${v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0}%;background:${cor}"></div><span>${v.a} / ${v.m}</span></div>`; };
     const P = PERFIS[a.perfil] || {}, pa = a.armadura || { a: 0, m: 0 };
     const rec = a.perfil === 'Executor' ? `ÍMPETO <b>${num(a.impeto)}/${impetoMax(a)}</b>` : a.perfil === 'Analista' ? `ANÁLISE <b>${num(a.analise)}/${analiseMax(a)}</b>` : a.perfil === 'Vigilante' ? 'PRONTIDÃO' : '';

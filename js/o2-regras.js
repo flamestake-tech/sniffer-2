@@ -249,3 +249,23 @@ function periciaDe(a, id) {
   const p = PERICIAS.find(x => x.id === id) || { nome: id, attr: 'fis' };
   return Object.assign({ nome: p.nome }, { d: 4, attr: p.attr, passo: 0 }, (a.pericias || {})[id]);
 }
+
+// Tabela de lesão (playtest beta): 1d20 + 1 por patamar acima de Iniciante
+const TABELA_LESAO = [
+  [4, 'Morte súbita', 'O personagem morre.'],
+  [9, 'Morte lenta', '+1 PV, acorda, age na próxima rodada e morre ao fim dela.'],
+  [10, 'Laceração profunda', '−2 PV máximos (acumula).'],
+  [11, 'Sem olho', '−1 em Percepção e Pontaria.'],
+  [12, 'Sem mão', 'Só um item empunhado; −1 passo ou falha em tarefas de duas mãos.'],
+  [13, 'Sem pé', '−2 passos para se movimentar e em perseguições a pé.'],
+  [14, 'Tendão', '−2 em Acrobacia.'],
+  [15, 'Músculo', '−2 em Atletismo.'],
+  [16, 'Órgão interno', '−2 em Vigor.'],
+  [17, 'Órgão sensorial', '−2 em Percepção.'],
+  [18, 'Cicatriz', '−2 em Persuasão, +1 em Intimidar.'],
+  [19, 'Contusão', 'Físico −1 passo até o fim da cena.'],
+  [99, 'Surto de adrenalina', '+1 PV, sem sequela.'],
+];
+const lesaoDe = total => TABELA_LESAO.find(([max]) => total <= max);
+// Estado do agente: morto (marcado), moribundo (0 PV ou menos) ou normal
+const estadoAgente = a => a && a.morto ? 'morto' : a && a.pv && num(a.pv.a) <= 0 ? 'moribundo' : '';

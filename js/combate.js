@@ -84,7 +84,7 @@ const Combate = {
     const lst = $('.ini-lista', g);
     ps.forEach((p, i) => {
       const ag = p.tipo === 'agente' ? agMap[p.ref] : null, meu = ag && ag.owner === DB.user.uid;
-      const d = document.createElement('div'); d.className = 'ini-item' + (p.agiu ? ' agiu' : '') + (this.sel === p.key ? ' sel' : '');
+      const d = document.createElement('div'); d.className = 'ini-item' + (p.agiu ? ' agiu' : '') + (this.sel === p.key ? ' sel' : '') + (ag && estadoAgente(ag) ? ' est-' + estadoAgente(ag) : '');
       d.innerHTML = `${UI.avatar(ag ? ag.foto : p.foto)}<div class="nm"><b>${esc(ag ? ag.nome : p.nome)}</b><small>${barras(p)}</small></div><div class="iv">${dm ? `<button class="icon-btn ord" data-o="-1" title="Subir">▲</button><button class="icon-btn ord" data-o="1" title="Descer">▼</button>` : ''}${dm && p.tipo === 'ameaca' ? `<button class="icon-btn rm" title="Remover do combate">${IC.sair}</button>` : ''}<label class="agiu-chk" title="Já agiu nesta rodada"><input type="checkbox" ${p.agiu ? 'checked' : ''} ${dm ? '' : 'disabled'}> agiu</label></div>`;
       d.onclick = e => { if (e.target.closest('input,label,.rm,.ord')) return; this.sel = p.key; el.innerHTML = ''; this.abaEscudo(el, c, agentes, combates, dm); };
       $('.agiu-chk input', d).onchange = e => { p.agiu = e.target.checked; DB.update(caminho, { participantes: ps }).catch(() => UI.toast('Só o mestre pode marcar no combate.')); };

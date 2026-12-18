@@ -193,7 +193,7 @@ const Ficha = {
   render() {
     const a = this.a, r = this.root;
     const perfil = PERFIS[a.perfil];
-    r.innerHTML = `<div class="ficha o2" data-sec="${this.secao}"${a.corFicha ? ` style="--roxo:${esc(a.corFicha)}"` : ''}>
+    r.innerHTML = `<div class="estado-slot"></div><div class="ficha o2" data-sec="${this.secao}"${a.corFicha ? ` style="--roxo:${esc(a.corFicha)}"` : ''}>
       <div class="ficha-topo">
         <button class="ficha-foto" data-act="foto">${a.foto ? `<img src="${esc(a.foto)}">` : `<div class="avatar-vazio" style="width:100%;height:100%">+</div>`}</button>
         <div class="info-cols">
@@ -220,7 +220,7 @@ const Ficha = {
     </div>
     <div class="mob-fabs"><button class="fab fab-log" data-act="log" aria-label="Resultados">${IC.log}</button><button class="fab fab-sec" data-act="secoes" aria-label="Seções da ficha">${IC.grade}</button></div>`;
     this.renderStats(); this.renderPericias(); this.renderAba();
-    $$('[data-k]', r).forEach(i => i.oninput = () => { a[i.dataset.k] = i.value; this.salvar(); });
+    $$('input[data-k], textarea[data-k]', r).forEach(i => i.oninput = () => { a[i.dataset.k] = i.value; this.salvar(); });
     $$('[data-sel]', r).forEach(s => s.onchange = () => {
       const k = s.dataset.sel; let val = s.value.trim();
       // Digitou o nome de um perfil ou vocação conhecido (sem ligar pra maiúsculas e acentos)? Usa o nome certinho.
@@ -276,8 +276,44 @@ const Ficha = {
     this.salvar(); this.renderStats(); UI.toast('Nova cena: ímpeto, análise e testes de lesão e trauma zerados.');
   },
 
+  // Moribundo (0 PV): ficha em tons de cinza. Morto: ficha toda em preto e branco.
+  atualizarEstado() {
+    const a = this.a, f = $('.ficha.o2', this.root), slot = $('.estado-slot', this.root); if (!f || !slot) return;
+    const est = estadoAgente(a);
+    f.classList.toggle('est-moribundo', est === 'moribundo'); f.classList.toggle('est-morto', est === 'morto');
+    if (slot.dataset.est === est) return;
+    slot.dataset.est = est;
+    const ed = this.podeEditar;
+    slot.innerHTML = !est ? '' : est === 'moribundo'
+      ? `<div class="estado-banner mori"><div><b>MORIBUNDO</b><span>0 PV: inconsciente e morrendo. No fim de cada rodada (menos a primeira), novo teste de lesão (Físico + Vigor) com DT crescente. Falhou: tabela de lesão.</span></div>${ed ? `<div class="eb-acoes"><button class="eb-b" data-est="lesao">Rolar tabela de lesão</button><button class="eb-b escuro" data-est="morrer">Morreu</button></div>` : ''}</div>`
+      : `<div class="estado-banner morto"><div><b>MORTO</b><span>${esc(a.nome || 'Este agente')} não resistiu.</span></div>${ed ? `<div class="eb-acoes"><button class="eb-b" data-est="reviver">Desfazer</button></div>` : ''}</div>`;
+    $$('[data-est]', slot).forEach(b => b.onclick = () => {
+      const k = b.dataset.est;
+      if (k === 'lesao') return this.rolarTabelaLesao();
+      if (k === 'morrer') return this.marcarMorto(true);
+      if (k === 'reviver') return this.marcarMorto(false);
+    });
+  },
+  marcarMorto(v) {
+    if (!this.podeEditar) return;
+    const fazer = () => { this.a.morto = v; this.salvar(); this.atualizarEstado(); UI.toast(v ? `${this.a.nome || 'O agente'} morreu.` : 'Morte desfeita.'); };
+    if (!v) return fazer();
+    const m = UI.modal({ titulo: 'Marcar como morto?', classe: 'pequeno', corpo: `<p style="font-size:14px;line-height:1.6;margin:0">A ficha fica toda em preto e branco, aqui, na lista de agentes e no escudo do mestre. Dá para desfazer depois.</p>`, rodape: `<button class="btn-txt cancel">Cancelar</button><button class="btn btn-red ok">Morreu</button>` });
+    $('.cancel', m.el).onclick = () => m.fechar();
+    $('.ok', m.el).onclick = () => { m.fechar(); fazer(); };
+  },
+  rolarTabelaLesao() {
+    const a = this.a, d = Dados.d(20), bonus = patamarIdx(a.nivel), tot = d + bonus, [, nome, efeito] = lesaoDe(tot);
+    this.rolar({ tipo: 'teste', titulo: 'Tabela de lesão: ' + nome, det: `1d20 (${d})${bonus ? ' + ' + bonus + ' do patamar' : ''} = ${tot}. ${efeito}`, total: tot });
+    if (tot <= 4) {
+      const m = UI.modal({ titulo: 'Morte súbita', classe: 'pequeno', corpo: `<p style="font-size:14px;line-height:1.6;margin:0">A tabela deu <b>${tot}</b>: morte súbita. Marcar ${esc(a.nome || 'o agente')} como morto? (O mestre tem a palavra final.)</p>`, rodape: `<button class="btn-txt cancel">Agora não</button><button class="btn btn-red ok">Morreu</button>` });
+      $('.cancel', m.el).onclick = () => m.fechar();
+      $('.ok', m.el).onclick = () => { m.fechar(); a.morto = true; this.salvar(); this.atualizarEstado(); };
+    }
+  },
   atualizarBarra(k) {
     const v = this.a[k]; if (!v) return;
+    if (k === 'pv') setTimeout(() => this.atualizarEstado());
     $$(`.pt[data-pt="${k}"]`, this.root).forEach(b => b.classList.toggle('on', +b.dataset.i < v.a));
     const inp = $(`input[data-bv="${k}"][data-c="a"]`, this.root); if (inp && document.activeElement !== inp) inp.value = v.a;
   },
@@ -310,7 +346,7 @@ const Ficha = {
     aplicarMaximos(a);
     // PV e PD como na ficha oficial: etiqueta, valor e quadradinhos (cheio = ponto que ainda resta)
     const barra = (k, rot, titulo) => { const v = a[k], n = Math.max(0, Math.min(150, num(v.m)));
-      return `<div class="pts-row" data-k="${k}" title="${titulo}"><span class="pts-tag">${rot}</span>
+      return `<div class="pts-row" data-pk="${k}" title="${titulo}"><span class="pts-tag">${rot}</span>
         <div class="pts-num"><input class="pa-i" type="number" data-bv="${k}" data-c="a" value="${v.a}" aria-label="${titulo} atual"><span class="pts-bar">/</span><input class="pm-i" type="number" data-bv="${k}" data-c="m" value="${v.m}" title="Máximo calculado; use Configurações para somar bônus" aria-label="${titulo} máximo"></div>
         <span class="pts-div"></span>
         <div class="pts-grid" style="--cols:${Math.max(1, Math.min(Math.ceil(n / 2), 10))}">${Array.from({ length: n }, (_, i) => `<button class="pt ${i < v.a ? 'on' : ''}" data-pt="${k}" data-i="${i}" aria-label="${i + 1}"></button>`).join('')}</div></div>`; };
@@ -371,6 +407,7 @@ const Ficha = {
     });
     $$('[data-t]', el).forEach(i => i.oninput = () => { a[i.dataset.t] = i.value; this.salvar(); });
     $$('[data-act="cena"]', el).forEach(b => b.onclick = () => this.acao('cena'));
+    this.atualizarEstado();
     $$('[data-pav]', el).forEach(b => b.onclick = () => { const k = b.dataset.pav; if (k === 'ajuda') return this.pavorAjuda(); if (!this.podeEditar) return;
       if (k === '+' || k === '-') this.pavorAjustar(k === '+' ? 1 : -1); else this.pavorGastar(k); });
     this.ligarCaixas(el);
