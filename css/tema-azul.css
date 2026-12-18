@@ -301,3 +301,12 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .modo-pip .tr-res2 .cel small { font-size: 8px; }
 .modo-pip .toast-roll .x { top: 4px; right: 5px; }
 .modo-pip .toast-msg { max-width: 100%; }
+
+/* Celular: foto do personagem maior e centralizada na área de informações */
+@media (max-width: 760px) {
+  .ficha.o2 .ficha-topo { flex-direction: column; align-items: center; gap: 14px; }
+  .ficha.o2 .ficha-foto { width: 128px; height: 128px; border: 1px solid #3c5f9e; padding: 2px; border-radius: 4px; }
+  .ficha.o2 .ficha-foto img { border-radius: 2px; }
+  .ficha.o2 .ficha-foto .avatar-vazio { font-size: 30px; }
+  .ficha.o2 .info-cols { width: 100%; }
+}
