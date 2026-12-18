@@ -182,3 +182,17 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
   .attr-bloco.cria .ab { width: 28px; height: 28px; }
 }
 .dist-esc .pilula.on small { color: #e8eefc; }
+
+/* ===== Ficha em telas largas: usa mais espaço e respira ===== */
+@media (min-width: 1400px) {
+  .ficha.o2 { max-width: 1480px; grid-template-columns: 350px 330px 1fr; gap: 0 38px; padding: 24px 30px 28px; }
+  .ficha.o2 .attr-l .an { font-size: 46px; }
+  .ficha.o2 .attr-l .attr-dado { width: 42px; height: 42px; }
+  .ficha.o2 table.pericias th { font-size: 9px; padding: 3px 2px; }
+  .ficha.o2 table.pericias td { font-size: 14px; height: 26px; }
+  .ficha.o2 .pts-num input:not(.pm-i) { font-size: 30px; width: 40px; }
+}
+@media (min-width: 1700px) {
+  .ficha.o2 { max-width: 1620px; grid-template-columns: 380px 360px 1fr; gap: 0 44px; }
+  .ficha.o2 table.pericias td { font-size: 15px; height: 28px; }
+}
