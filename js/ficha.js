@@ -199,8 +199,8 @@ const Ficha = {
         <div class="info-cols">
           <div class="info-line"><h3>PERSONAGEM</h3><input class="sheet-input" data-k="nome" value="${esc(a.nome)}"></div>
           <div class="info-line"><h3>JOGADOR</h3><input class="sheet-input" data-k="jogador" value="${esc(a.jogador)}"></div>
-          <div class="info-line"><h3>PERFIL</h3><select class="sheet-input sel-perfil" data-sel="perfil" style="${perfil ? `color:${perfil.cor};font-weight:700` : ''}"><option value="">—</option>${Object.keys(PERFIS).map(k => `<option ${a.perfil === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
-          <div class="info-line"><h3>VOCAÇÃO</h3><select class="sheet-input" data-sel="vocacao"><option value="">—</option>${VOCACOES.map(v => `<option ${a.vocacao === v.nome ? 'selected' : ''} value="${esc(v.nome)}">${esc(v.nome)}${v.hb ? ' (hb)' : ''}</option>`).join('')}${a.vocacao && !VOCACOES.some(v => v.nome === a.vocacao) ? `<option selected>${esc(a.vocacao)}</option>` : ''}</select></div>
+          <div class="info-line"><h3>PERFIL</h3><input class="sheet-input sel-perfil" data-sel="perfil" list="lista-perfis" value="${esc(a.perfil || '')}" placeholder="Executor, Analista, Vigilante…" autocomplete="off" style="${perfil ? `color:${perfil.cor};font-weight:700` : ''}"><datalist id="lista-perfis">${Object.keys(PERFIS).map(k => `<option value="${k}">`).join('')}</datalist></div>
+          <div class="info-line"><h3>VOCAÇÃO</h3><input class="sheet-input" data-sel="vocacao" list="lista-vocacoes" value="${esc(a.vocacao || '')}" placeholder="Escolha ou digite" autocomplete="off"><datalist id="lista-vocacoes">${VOCACOES.map(v => `<option value="${esc(v.nome)}">${v.hb ? 'homebrew' : ''}</option>`).join('')}</datalist></div>
         </div>
       </div>
       <div class="ficha-tools">
@@ -222,7 +222,12 @@ const Ficha = {
     this.renderStats(); this.renderPericias(); this.renderAba();
     $$('[data-k]', r).forEach(i => i.oninput = () => { a[i.dataset.k] = i.value; this.salvar(); });
     $$('[data-sel]', r).forEach(s => s.onchange = () => {
-      const k = s.dataset.sel; a[k] = s.value;
+      const k = s.dataset.sel; let val = s.value.trim();
+      // Digitou o nome de um perfil ou vocação conhecido (sem ligar pra maiúsculas e acentos)? Usa o nome certinho.
+      const conhecidos = k === 'perfil' ? Object.keys(PERFIS) : k === 'vocacao' ? VOCACOES.map(v => v.nome) : [];
+      const achou = conhecidos.find(n => normal(n) === normal(val)); if (achou) val = achou;
+      if (s.value !== val) s.value = val;
+      a[k] = val;
       if (k === 'perfil') { a.impeto = 0; a.analise = 0; s.style.color = PERFIS[s.value] ? PERFIS[s.value].cor : ''; s.style.fontWeight = PERFIS[s.value] ? 700 : ''; }
       aplicarMaximos(a); this.salvar(); this.renderStats(); if (this.aba === 'HABILIDADES' || this.aba === 'INVENTÁRIO' || this.aba === 'COMBATE') this.renderAba();
     });
