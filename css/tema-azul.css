@@ -166,3 +166,4 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .vin-desc { grid-area: desc; width: 100%; min-height: 64px; resize: vertical; background: rgba(5, 8, 14, .7); border: 1px solid #22304a; color: #dfe7f5; font-size: 12.5px; line-height: 1.5; padding: 7px 9px; position: relative; z-index: 3; }
 .vin-desc:focus { outline: none; border-color: var(--roxo); }
 @media (max-width: 760px) { .vin-lista { grid-template-columns: 1fr; } }
+.criar-nesta { margin-bottom: 14px; } .criar-nesta .btn { width: 100%; padding: 10px; font-size: 13px; }

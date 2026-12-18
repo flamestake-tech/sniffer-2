@@ -218,6 +218,7 @@ const Agentes = {
       Object.entries(st.per).forEach(([id, f]) => a.pericias[id].d = f);
       a.aptidoes = [{ area: st.apt.area, d: st.apt.d, attr: 'men', passo: 0 }];
       a.desc = Object.assign(a.desc, st.desc);
+      try { const cn = JSON.parse(sessionStorage.getItem('o2-campNova') || 'null'); if (cn && cn.id) { a.campanhaId = cn.id; a.campanhaNome = cn.nome || ''; } sessionStorage.removeItem('o2-campNova'); } catch (e) {}
       aplicarMaximos(a, true);
       const id = await DB.add('agents', a);
       location.hash = '#/ficha/' + id;

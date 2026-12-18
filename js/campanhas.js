@@ -152,7 +152,8 @@ const Campanhas = {
     if (k === 'addag') {
       const meus = (await DB.query('agents', [['owner', '==', DB.user.uid]])).filter(a => a.campanhaId !== id);
       const corpo = document.createElement('div');
-      if (!meus.length) corpo.innerHTML = '<div class="vazio">Todos os seus agentes já estão nesta campanha (ou você ainda não criou nenhum).</div>';
+      corpo.innerHTML = `<div class="criar-nesta"><button class="btn criar-ag">+ Criar ficha nova nesta campanha</button></div>${meus.length ? '' : '<div class="vazio">Todos os seus agentes já estão nesta campanha (ou você ainda não criou nenhum).</div>'}`;
+      $('.criar-ag', corpo).onclick = () => { try { sessionStorage.setItem('o2-campNova', JSON.stringify({ id, nome: c.nome })); } catch (e) {} $$('.overlay').forEach(o => o.remove()); location.hash = '#/agentes/novo'; };
       meus.forEach(a => { const d = document.createElement('div'); d.className = 'jog-card'; d.style.marginBottom = '8px';
         d.innerHTML = `${UI.avatar(a.foto)}<div style="flex:1"><b>${esc(a.nome || '[Sem nome]')}</b><div style="font-size:11px;color:#aaa">${esc([a.perfil, a.vocacao].filter(Boolean).join(' · '))}${a.campanhaId ? ' · em ' + esc(a.campanhaNome) : ''}</div></div><button class="btn">Adicionar</button>`;
         $('.btn', d).onclick = async () => { await DB.update('agents/' + a.id, { campanhaId: id, campanhaNome: c.nome }); d.remove(); UI.toast(a.nome + ' adicionado.'); };
