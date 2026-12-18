@@ -295,6 +295,7 @@ const Ficha = {
         <div class="pa-box" title="${esc(REGRAS_ARMADURA)}"><div class="escudo">${IC.escudo}<span>${pa.a}</span></div><div><h3>ARMADURA</h3><div class="pa-pts">${Array.from({ length: pa.m }, (_, i) => `<button class="pa-pt ${i < pa.a ? 'on' : ''}" data-pa="${i}" title="Gastar 1 ponto: reduz um dano em 10"></button>`).join('') || '<small>Equipe uma armadura no inventário</small>'}</div></div></div>
         <div class="lt-box"><button class="lt" data-lt="lesoes" title="Ao chegar a 0 PV ou sofrer dano com 0 PV: teste de Vigor"><b>LESÃO</b><small>Vigor · DT ${dtL}</small></button><button class="lt" data-lt="traumas" title="Ao chegar a 0 PD ou sofrer dano emocional com 0 PD: teste de Disciplina"><b>TRAUMA</b><small>Disciplina · DT ${dtT}</small></button></div>
       </div>
+      <button class="fim-cena-mob so-edicao" data-act="cena"><b>Fim de cena</b><small>Zera ímpeto, análise, PD temporários e os testes de lesão e trauma</small></button>
       <div class="afin-slot"></div>
       <div class="info-line caixa-line"><h3>RESISTÊNCIAS</h3><div class="caixa-wrap"><textarea class="sheet-input caixa-info" rows="1" data-t="resistencias">${esc(a.resistencias)}</textarea><button class="caixa-grip" title="Aumentar / diminuir" aria-label="Aumentar ou diminuir a caixa"></button></div></div>
       <div class="info-line caixa-line"><h3>PROFICIÊNCIAS</h3><div class="caixa-wrap"><textarea class="sheet-input caixa-info" rows="1" data-t="proficiencias">${esc(a.proficiencias)}</textarea><button class="caixa-grip" title="Aumentar / diminuir" aria-label="Aumentar ou diminuir a caixa"></button></div></div>`;
@@ -332,6 +333,7 @@ const Ficha = {
       if (t.sucesso === false) UI.toast(k === 'lesoes' ? 'Falhou no teste de lesão: o mestre decide a lesão (no playtest simplificado, é morte).' : 'Falhou no teste de trauma: o mestre decide o trauma.');
     });
     $$('[data-t]', el).forEach(i => i.oninput = () => { a[i.dataset.t] = i.value; this.salvar(); });
+    $$('[data-act="cena"]', el).forEach(b => b.onclick = () => this.acao('cena'));
     $$('[data-pav]', el).forEach(b => b.onclick = () => { const k = b.dataset.pav; if (k === 'ajuda') return this.pavorAjuda(); if (!this.podeEditar) return;
       if (k === '+' || k === '-') this.pavorAjustar(k === '+' ? 1 : -1); else this.pavorGastar(k); });
     this.ligarCaixas(el);

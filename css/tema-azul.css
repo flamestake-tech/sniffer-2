@@ -248,3 +248,14 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .mini-pav[data-pav] { cursor: pointer; }
 .mini-pav.on b { color: #ff6b75; }
 .vin-linha { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .vin-linha .vin-acoes { margin-left: auto; }
+
+/* Fim de cena: no celular fica na aba de atributos, perto do ímpeto, da lesão e do trauma */
+.fim-cena-mob { display: none; }
+@media (max-width: 760px) {
+  .ficha-tools [data-act="cena"] { display: none; }
+  .fim-cena-mob { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin: 14px 0 6px; padding: 10px 12px; background: rgba(20, 30, 52, .75); border: 1px solid #2f4f8a; border-radius: 4px; color: #fff; }
+  .fim-cena-mob b { font-size: 15px; letter-spacing: .02em; }
+  .fim-cena-mob small { font-size: 11px; color: #9fb4d8; text-align: center; }
+  .fim-cena-mob:active { background: #2f4f8a; }
+  .fim-cena-mob.hide { display: none; }
+}
