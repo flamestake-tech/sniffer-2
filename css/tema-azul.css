@@ -311,3 +311,4 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
   .ficha.o2 .info-cols { width: 100%; }
 }
 .nav-ext::after { content: ' ↗'; font-size: .7em; opacity: .7; }
+@media (min-width: 761px) and (max-width: 1000px) { .nav { gap: 14px; } .nav a { font-size: 15px; } }
