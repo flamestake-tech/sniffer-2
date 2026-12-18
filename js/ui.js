@@ -45,8 +45,8 @@ function d20(cor = '#fff') {
 
 // Hexágono do dado conforme skin
 function hexSkin(skin) {
-  const s = skin || { nome: 'Ametista', cor: '#8a2be2' };
-  let fill = s.cor || '#8a2be2', extra = '', defs = '';
+  const s = skin || { nome: 'Lápis Lazuli', cor: '#0055cc' };
+  let fill = s.cor || '#0055cc', extra = '', defs = '';
   const gid = 'g' + Math.random().toString(36).slice(2, 7);
   if (s.cor === 'linear') { defs = `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e40303"/><stop offset=".2" stop-color="#ff8c00"/><stop offset=".4" stop-color="#ffed00"/><stop offset=".6" stop-color="#008026"/><stop offset=".8" stop-color="#004dff"/><stop offset="1" stop-color="#750787"/></linearGradient>`; fill = `url(#${gid})`; }
   if (s.cor === 'trans') { defs = `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bcefa"/><stop offset=".3" stop-color="#f5a9b8"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#f5a9b8"/><stop offset="1" stop-color="#5bcefa"/></linearGradient>`; fill = `url(#${gid})`; }

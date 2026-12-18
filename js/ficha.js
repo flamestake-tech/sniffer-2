@@ -211,17 +211,19 @@ const Ficha = {
     const fill = $(`.fill[data-fill="${k}"]`, this.root); if (fill) fill.style.width = p + '%';
     const inp = $(`input[data-bv="${k}"][data-c="a"]`, this.root); if (inp && document.activeElement !== inp) inp.value = v.a;
   },
-  // Atributos no desenho de três círculos
+  // Atributos no estilo da ficha oficial: nome em serifa condensada + dado preenchido com o valor
   htmlAtributos(edit) {
-    const a = this.a, pos = { fis: [360, 170], men: [552, 503], emo: [168, 503] };
-    const pc = v => (v / 720 * 100).toFixed(3) + '%';
-    const btns = Object.entries(pos).map(([k, [x, y]]) => {
-      const f = valorAttr(a, k);
+    const a = this.a;
+    const linhas = ATRIBUTOS.map((x, i) => {
+      const f = valorAttr(a, x.id);
+      const dado = edit
+        ? `<select class="attr-sel" data-ai="${x.id}" aria-label="${x.nome}">${DADOS.map(d => `<option value="${d}" ${d === f ? 'selected' : ''}>d${d}</option>`).join('')}</select>`
+        : dadoSVG(f, f, 'var(--roxo)', 'attr-dado', true);
       return edit
-        ? `<div class="attr3 edit" style="left:${pc(x)};top:${pc(y)}"><select data-ai="${k}" aria-label="${ATTR_NOME[k]}">${DADOS.map(d => `<option value="${d}" ${d === f ? 'selected' : ''}>d${d}</option>`).join('')}</select><small>${ATTR_NOME[k].toUpperCase()}</small></div>`
-        : `<button class="attr3" data-attr="${k}" style="left:${pc(x)};top:${pc(y)}" title="${ATTR_NOME[k]}: ${ESCALA_ATRIBUTO[f] || ''} (clique para rolar)"><span class="v">d${f}</span><small>${ATTR_NOME[k].toUpperCase()}</small></button>`;
+        ? `<div class="attr-l a${i}"><span class="an">${x.nome.toUpperCase()}</span>${dado}</div>`
+        : `<button class="attr-l a${i}" data-attr="${x.id}" title="${x.nome}: d${f}, ${ESCALA_ATRIBUTO[f] || ''}. Clique para rolar."><span class="an">${x.nome.toUpperCase()}</span>${dado}</button>`;
     }).join('');
-    return `<div class="attr-wrap o2">${'<img class="attr-img" src="' + IMG_ATRIBUTOS + '" alt="Atributos" draggable="false">'}${btns}<button class="icon-btn attr-edit-btn so-edicao" data-act2="editattr" title="Editar atributos">${IC.lapis}</button></div>`;
+    return `<div class="attr-bloco"><div class="attr-fita">ATRIBUTOS</div><div class="attr-lista ${edit ? 'edit' : ''}">${linhas}</div><button class="icon-btn attr-edit-btn so-edicao" data-act2="editattr" title="Editar atributos">${IC.lapis}</button></div>`;
   },
   renderStats() {
     const a = this.a, el = $('.col-stats', this.root); if (!el) return;
@@ -785,9 +787,9 @@ const Ficha = {
 
   modalSkins() {
     const a = this.a, corpo = document.createElement('div'); corpo.className = 'skins-sec';
-    const cores = [['Roxo', ''], ['Azul', '#3b82f6'], ['Rosa', '#ec4899'], ['Verde', '#22c55e'], ['Vermelho', '#ef4444'], ['Branco', '#e5e7eb']];
+    const cores = [['Azul', ''], ['Roxo', '#B24DED'], ['Rosa', '#ec4899'], ['Verde', '#22c55e'], ['Vermelho', '#ef4444'], ['Branco', '#e5e7eb']];
     const corAtual = a.corFicha || '';
-    const corCss = v => v || '#B24DED';
+    const corCss = v => v || '#5A8AE6';
     corpo.innerHTML = `<h3>Cor da ficha</h3><div class="cores-ficha">${cores.map(([nome, hex]) =>
       `<button class="cor-fic ${corAtual === hex ? 'on' : ''}" data-cor="${hex}" title="${nome}"><span class="cor-bola" style="background:${corCss(hex)}"></span><span>${nome}</span></button>`).join('')}</div>`
       + Object.entries(SKINS).map(([grp, lista]) => `<h3>${grp}</h3><div class="skins">${lista.map(s => {

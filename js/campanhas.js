@@ -210,7 +210,7 @@ const Campanhas = {
         const i = $('input', el); i.onkeydown = e => { if (e.key === 'Enter' && i.value.trim()) rolar(i.value); }; $('.roll-d20', el).onclick = () => i.value.trim() && rolar(i.value);
         const mc = $('.macros', el);
         (c.macros || []).forEach((m, k) => { const b = document.createElement('div'); b.style.cssText = 'display:flex;align-items:center;gap:4px;background:#1f1f1f;border:1px solid #333;padding:6px 8px;border-radius:3px';
-          b.innerHTML = `<button class="roll-d20">${d20('#a347ff')}</button><span style="font-size:13px"><b>${esc(m.nome)}</b> <small style="color:#aaa">${esc(m.expr)}</small></span>${dm() ? `<button class="icon-btn">${IC.x}</button>` : ''}`;
+          b.innerHTML = `<button class="roll-d20">${d20('#5a8ae6')}</button><span style="font-size:13px"><b>${esc(m.nome)}</b> <small style="color:#aaa">${esc(m.expr)}</small></span>${dm() ? `<button class="icon-btn">${IC.x}</button>` : ''}`;
           $('.roll-d20', b).onclick = () => rolar(m.expr, m.nome);
           const x = $('.icon-btn', b); if (x) x.onclick = () => DB.update('campaigns/' + id, { macros: c.macros.filter((_, j) => j !== k) });
           mc.appendChild(b); });

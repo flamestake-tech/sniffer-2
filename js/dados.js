@@ -95,7 +95,7 @@ const Dados = {
 };
 
 // Desenho de um dado com o número (d4 triângulo, d6 quadrado, d8 losango, d10 pipa, d12 pentágono, d20 hexágono)
-function dadoSVG(f, txt, cor = 'currentColor', cls = '') {
+function dadoSVG(f, txt, cor = 'currentColor', cls = '', cheio = false) {
   f = num(f) || 4; const t = txt == null ? f : txt;
   const forma = {
     4: ['<path d="M12 2.2 22.4 20.6H1.6z"/>', 16.6],
@@ -106,12 +106,13 @@ function dadoSVG(f, txt, cor = 'currentColor', cls = '') {
     20: ['<path d="M12 1.2 21.8 6.6v10.8L12 22.8 2.2 17.4V6.6z"/>', 15.6],
   }[f] || ['<circle cx="12" cy="12" r="10.5"/>', 15.6];
   const tam = String(t).length > 1 ? 8.6 : 10.5;
+  if (cheio) return `<svg class="dado-svg cheio ${cls}" viewBox="0 0 24 24" aria-label="d${f}"><g fill="${cor}" stroke="${cor}" stroke-width="1" stroke-linejoin="round">${forma[0]}</g><text x="12" y="${forma[1] - .2}" text-anchor="middle" font-size="${tam - .6}" fill="#0a0e16" font-family="'Archivo Black',Roboto,system-ui,sans-serif">${esc(t)}</text></svg>`;
   return `<svg class="dado-svg ${cls}" viewBox="0 0 24 24" aria-label="d${f}"><g fill="${cor}" fill-opacity=".16" stroke="${cor}" stroke-width="1.6" stroke-linejoin="round">${forma[0]}</g><text x="12" y="${forma[1]}" text-anchor="middle" font-size="${tam}" font-weight="700" fill="${cor}" font-family="Roboto,system-ui,sans-serif">${esc(t)}</text></svg>`;
 }
 
 // Exibe e publica rolagens
 const Rolagens = {
-  skinPadrao: { nome: 'Ametista', cor: '#8a2be2' },
+  skinPadrao: { nome: 'Lápis Lazuli', cor: '#0055cc' },
   // Selos de resultado
   selos(t) {
     const s = [];
@@ -122,13 +123,13 @@ const Rolagens = {
     return s.join('');
   },
   chips(t) {
-    return (t.valores || []).map(x => `<span class="chip-d ${x.usado ? '' : 'fora'} ${x.tipo}" title="${esc(x.rot)}">${dadoSVG(x.f, x.v)}<small>${esc(x.rot)}</small></span>`).join('') + (t.fixo ? `<span class="chip-fixo">${t.fixo > 0 ? '+' : ''}${t.fixo}</span>` : '');
+    return (t.valores || []).map(x => `<span class="chip-d ${x.usado ? '' : 'fora'} ${x.tipo}" title="${esc(x.rot)} (d${x.f})">${dadoSVG(x.f, x.v, x.tipo === 'sangue' ? '#d4333b' : x.tipo === 'bonus' ? '#a9c4f2' : '#5A8AE6', '', true)}<small>${esc(x.rot)}</small></span>`).join('') + (t.fixo ? `<span class="chip-fixo">${t.fixo > 0 ? '+' : ''}${t.fixo}</span>` : '');
   },
   linhaTxt(t) { return (t.valores || []).map(x => `${x.rot} ${x.v}`).join(' + ') + (t.fixo ? ` ${t.fixo > 0 ? '+' : '−'} ${Math.abs(t.fixo)}` : '') + ` · RA ${t.ra} · RB ${t.rb}${t.dt != null ? ' · DT ' + t.dt : ''}`; },
   mostrar(r) {
     if (typeof tocarDado === 'function') tocarDado();
     const c = UI.toastBox(); const t = document.createElement('div'); t.className = 'toast-roll o2';
-    const sk = r.skin || this.skinPadrao; t.style.setProperty('--skin', sk.cor && sk.cor.startsWith('#') ? sk.cor : '#a347ff');
+    const sk = r.skin || this.skinPadrao; t.style.setProperty('--skin', sk.cor && sk.cor.startsWith('#') ? sk.cor : '#5a8ae6');
     if (r.tipo === 'o2' || r.tipo === 'ataque2') {
       const tt = r.teste;
       const fal = tt.efeitoFalha ? `<div class="tr-fc"><b>${tt.efeitoFalha[0]}. ${esc(tt.efeitoFalha[1])}:</b> ${esc(tt.efeitoFalha[2])}</div>` : '';

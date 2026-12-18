@@ -164,12 +164,11 @@ const Agentes = {
   pAttr(c, st, desenhar) {
     const resto = () => 2 - this._aumentos(st);
     const pv = () => { const [a, b] = DISTRIBUICOES[st.distribuicao]; return [st.attrs.fis + a + (st.vocacao === 'Desgarrado' ? 6 : 0), st.attrs.emo + b + (st.vocacao === 'Resoluto' ? 6 : 0)]; };
-    const pos = { fis: [360, 170], men: [552, 503], emo: [168, 503] }, pc = v => (v / 720 * 100).toFixed(3) + '%';
     c.innerHTML = `<div class="cria-attr"><div><p>Todo personagem tem três atributos — <b>Físico</b>, <b>Mente</b> e <b>Emoção</b> — que começam em <b>d6</b> (a média humana). No nível 1 você recebe <b>dois aumentos de passo</b> para distribuir (d6 → d8 → d10). Você recebe mais um aumento nos níveis 4 e 8.</p>
         <p style="font-size:13px;color:#bbb">Escolha também a distribuição de PV e PD por nível. PV começa no valor do Físico e PD no valor da Emoção.</p>
         <div class="dist-esc">${Object.entries(DISTRIBUICOES).map(([k, [a, b]]) => `<button class="pilula ${st.distribuicao === k ? 'on' : ''}" data-ds="${k}">${k}<small>${a} PV / ${b} PD por nível</small></button>`).join('')}</div>
         <div class="prev-pv"><span>PV no nível 1: <b class="pvv">${pv()[0]}</b></span><span>PD no nível 1: <b class="pdv">${pv()[1]}</b></span></div></div>
-      <div><div class="attr-wrap o2 cria">${'<img class="attr-img" src="' + IMG_ATRIBUTOS + '" alt="">'}${Object.entries(pos).map(([k, [x, y]]) => `<div class="attr3 cria" style="left:${pc(x)};top:${pc(y)}"><button class="ab" data-k="${k}" data-d="-1">−</button><span class="v">d${st.attrs[k]}</span><button class="ab" data-k="${k}" data-d="1">+</button><small>${ATTR_NOME[k].toUpperCase()}</small></div>`).join('')}</div>
+      <div><div class="attr-bloco cria"><div class="attr-fita">ATRIBUTOS</div><div class="attr-lista">${ATRIBUTOS.map((x, i) => `<div class="attr-l a${i}"><button class="ab" data-k="${x.id}" data-d="-1">−</button><span class="an">${x.nome.toUpperCase()}</span>${dadoSVG(st.attrs[x.id], st.attrs[x.id], 'var(--roxo)', 'attr-dado', true)}<button class="ab" data-k="${x.id}" data-d="1">+</button></div>`).join('')}</div></div>
         <div class="pontos-rest">Aumentos restantes: <b>${resto()}</b></div><div style="text-align:center;margin-top:10px"><button class="btn prox">Próximo</button></div></div></div>`;
     $$('[data-ds]', c).forEach(b => b.onclick = () => { st.distribuicao = b.dataset.ds; desenhar(); });
     $$('.ab', c).forEach(b => b.onclick = () => {

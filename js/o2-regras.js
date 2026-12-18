@@ -225,7 +225,7 @@ function novoAgente(base = {}) {
     riquezaOutros: 0, notasCombate: '', resistencias: '', proficiencias: '',
     desc: { anotacoes: '', aparencia: '', personalidade: '', historico: '', objetivo: '' },
     config: { privada: false, mestreEdita: true, todosEditam: false },
-    skin: { nome: 'Ametista', cor: '#8a2be2' },
+    skin: { nome: 'Lápis Lazuli', cor: '#0055cc' },
   }, base);
 }
 // Recalcula PV, PD e pontos de armadura. Barras cheias continuam cheias.

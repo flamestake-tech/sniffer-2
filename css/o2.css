@@ -7,7 +7,7 @@
 .attr3 { position: absolute; width: 23%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: transparent; border: none; color: #fff; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw; }
 .attr3 .v { font-size: 10.5cqw; line-height: 1; font-weight: 700; font-family: 'Archivo Black', system-ui, sans-serif; letter-spacing: -.02em; }
 .attr3 small { font-size: 3.6cqw; font-weight: 700; letter-spacing: .06em; color: #ddd; }
-button.attr3:hover .v { color: #e3c8ff; }
+button.attr3:hover .v { color: #c8daf7; }
 .attr3.edit { box-shadow: 0 0 0 2px var(--roxo); }
 .attr3.edit select { background: #121212; color: #fff; border: 1px solid var(--roxo); font-size: 5.4cqw; font-weight: 700; padding: 1px 2px; outline: none; }
 .attr3.cria { gap: 0; }
@@ -105,7 +105,7 @@ button.attr3:hover .v { color: #e3c8ff; }
 .chip-d small { font-size: 8px; color: #aaa; max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip-d.fora { opacity: .35; }
 .chip-d.sangue { color: #ff5a5a; }
-.chip-d.bonus { color: #d9b6ff; }
+.chip-d.bonus { color: #a9c4f2; }
 .chip-fixo { font-size: 13px; font-weight: 700; color: #ccc; align-self: center; }
 .tr-rarb { font-size: 10px; color: #9a9a9a; font-weight: 700; margin-top: 5px; }
 .tr-fc { font-size: 10.5px; color: #ff9a9a; margin-top: 5px; line-height: 1.4; }
@@ -201,21 +201,21 @@ button.attr3:hover .v { color: #e3c8ff; }
 .cper { display: flex; gap: 10px; align-items: center; background: #181818; border: 1px solid #2a2a2a; padding: 6px 8px; }
 .cper.on { border-color: var(--roxo); }
 .cp-d .dado-svg { width: 30px; height: 30px; color: #ddd; }
-.cper.on .cp-d .dado-svg { color: #d9b6ff; }
+.cper.on .cp-d .dado-svg { color: #a9c4f2; }
 .cp-n { flex: 1; min-width: 0; }
 .cp-n b { font-size: 13px; display: block; }
 .cp-n small { font-size: 10.5px; color: #999; display: block; line-height: 1.35; }
 .cp-n select { background: #121212; color: #fff; border: 1px solid #444; font-size: 11px; margin-left: 4px; }
 .cp-b { display: flex; gap: 4px; }
 .cp-b button { width: 26px; height: 26px; background: #121212; border: 1px solid var(--roxo); color: #fff; font-size: 16px; line-height: 1; padding: 0; }
-.cper .fixa { font-size: 10px; color: #d9b6ff; font-weight: 700; }
+.cper .fixa { font-size: 10px; color: #a9c4f2; font-weight: 700; }
 
 /* Ameaças */
 .fa-attrs.o2 { display: flex; justify-content: space-around; gap: 6px; }
 .fa-at { background: none; border: none; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; }
 .fa-at small { font-size: 9px; font-weight: 700; color: #aaa; }
 .fa-at .dado-svg { width: 34px; height: 34px; }
-.fa-at:hover .dado-svg { color: #d9b6ff; }
+.fa-at:hover .dado-svg { color: #a9c4f2; }
 
 /* Combate do escudo */
 .ini-item.agiu { opacity: .55; }

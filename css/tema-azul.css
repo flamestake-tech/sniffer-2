@@ -1,0 +1,109 @@
+/* ===== Tema do Sniff3r 2: azul sobre fundo escuro esfumaçado, molduras de linha dupla ===== */
+:root {
+  --roxo: #5A8AE6; --roxo-esc: #3561AE; --azul-claro: #a9c4f2;
+  --fundo: #06070a; --card: rgba(14, 17, 23, .92); --card2: rgba(20, 25, 34, .9); --campo: rgba(10, 13, 18, .85);
+  --borda: #24324a;
+  --moldura: url('../img/embed/tema-moldura.png');
+}
+html { background: #050608 url('../img/embed/tema-fundo.webp') center / cover fixed no-repeat; min-height: 100%; }
+html, body { background-color: transparent; }
+html { background-color: #050608; }
+html:has(body.portrait-mode) { background: transparent; }
+
+/* Cabeçalho */
+.header { background: linear-gradient(180deg, rgba(4, 6, 10, .96), rgba(6, 9, 15, .88)); backdrop-filter: blur(3px); }
+.header-line { height: 2px; background: linear-gradient(90deg, transparent 0%, #2f5fb5 18%, #5A8AE6 50%, #2f5fb5 82%, transparent 100%); box-shadow: 0 0 12px rgba(90, 138, 230, .55); }
+.nav a { letter-spacing: .02em; }
+.nav a.ativo { border-bottom-color: var(--roxo); color: #fff; text-shadow: 0 0 10px rgba(90, 138, 230, .5); }
+.aviso-local { background: rgba(18, 34, 64, .85); color: #c4d6f6; border-bottom: 1px solid #1d2f52; }
+.glitch-sm { color: #dce8ff; text-shadow: -1.3px 0 rgba(53, 97, 174, .9), 1.3px 0 rgba(140, 190, 255, .85); }
+.glitch { text-shadow: 0 0 18px rgba(90, 138, 230, .4); }
+.glitch::before { color: #1d4fa8; }
+.glitch::after { color: #8fd0ff; }
+.logo-img { filter: drop-shadow(0 0 6px rgba(90, 138, 230, .55)); }
+.gv-logo { background: linear-gradient(90deg, #a9c4f2, #5A8AE6, #2f5fb5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gaveta::before { background: linear-gradient(180deg, #8fb4f2, #5A8AE6 50%, #1d4fa8); }
+
+/* Superfícies: escuras e levemente translúcidas, deixando o esfumaçado aparecer */
+.modal, .card-agente, .camp-card, .acc, .painel, .ini-painel, .user-menu, .hc, .perfil-card, .classe-card, .res-card, .fa-card, .cper, .vin, .recurso, .afin, .mods-row, .mec-bloco { backdrop-filter: blur(2px); }
+.banner-roxo { background: linear-gradient(90deg, rgba(53, 97, 174, .9), rgba(32, 66, 128, .9)); border: 1px solid #5A8AE6; }
+.hc { background: rgba(10, 15, 24, .85); border-color: #1d2a40; }
+.btn { background: linear-gradient(180deg, #5f8fe9, #3d6dc8); border-color: #5A8AE6; box-shadow: 0 0 10px rgba(90, 138, 230, .25); }
+.btn:hover:not(:disabled) { filter: brightness(1.1); }
+.btn-sec { border-color: var(--roxo); }
+.tabs button.on { border-bottom-color: var(--roxo); text-shadow: 0 0 8px rgba(90, 138, 230, .45); }
+input:focus, textarea:focus, select:focus { border-color: var(--roxo) !important; }
+
+/* Moldura de linha dupla com cantos recortados (como na referência) */
+.moldura, .login-card, .modal, .card-agente, .camp-card, .ini-painel, .perfil-card, .fa-card, .login-box, .hero, .mec-bloco { position: relative; }
+.moldura::after, .login-card::after, .modal::after, .card-agente::after, .camp-card::after, .ini-painel::after, .perfil-card::after, .fa-card::after, .login-box::after, .mec-bloco::after {
+  content: ''; position: absolute; inset: -3px; pointer-events: none; z-index: 2;
+  border: 14px solid transparent; border-image: var(--moldura) 32 / 14px / 0 stretch; opacity: .95;
+}
+.card-agente::after, .camp-card::after { inset: -2px; border-width: 10px; border-image-width: 10px; opacity: .8; }
+.mec-bloco::after { opacity: .55; }
+.modal, .login-card { border-radius: 0; }
+.login-card { background: rgba(10, 13, 19, .9); }
+.card-agente, .camp-card, .fa-card, .ini-painel, .perfil-card { border-radius: 0; }
+.fa-card { border-color: transparent !important; }
+
+/* Ficha: colunas sobre um painel escuro emoldurado */
+.ficha.o2 { background: rgba(8, 10, 15, .72); padding: 18px 20px 22px; position: relative; }
+.ficha.o2::after { content: ''; position: absolute; inset: -4px; pointer-events: none; border: 18px solid transparent; border-image: var(--moldura) 32 / 18px / 0 stretch; opacity: .9; }
+.ficha.o2 .pericias-tit, .ficha.o2 .info-line h3, .ficha.o2 .barra-lbl { color: #cfe0ff; }
+.barra { border-radius: 0; }
+.recurso, .afin { background: rgba(14, 18, 26, .85); }
+.pericias.o2 tr.treinada .pr-nome { text-shadow: 0 0 6px rgba(0, 0, 0, .6); }
+
+/* Home */
+.hero { overflow: hidden; }
+.home-import { border-color: #1d2a40 !important; background: rgba(10, 15, 24, .85) !important; }
+
+/* Rolagens */
+.toast-roll { background: rgba(8, 11, 17, .96); border-color: #5A8AE6; box-shadow: 0 0 18px rgba(90, 138, 230, .25); }
+
+@media (max-width: 760px) {
+  .ficha.o2 { padding: 10px 8px 16px; }
+  .ficha.o2::after { border-width: 12px; border-image-width: 12px; }
+}
+
+/* ===== Fonte serifada condensada (estilo da ficha oficial) ===== */
+@font-face { font-family: 'Oranienbaum'; src: url('../fonts/oranienbaum-latin-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Oranienbaum'; src: url('../fonts/oranienbaum-latin-ext-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root { --serifa: 'Oranienbaum', 'Bodoni 72', 'Didot', Georgia, serif; }
+
+/* ===== Atributos: FÍSICO [6] / MENTE ◆8 / EMOÇÃO ◆8 ===== */
+.attr-bloco { position: relative; padding: 14px 0 10px; overflow: hidden; }
+.attr-fita { position: absolute; left: -2px; top: 50%; background: linear-gradient(180deg, #5A8AE6, #2f5fb5); color: #fff; font-family: var(--serifa); font-size: 17px; letter-spacing: .06em; padding: 12px 5px 10px 4px; clip-path: polygon(0 0, 100% 3%, 92% 100%, 6% 97%); box-shadow: 0 0 14px rgba(90, 138, 230, .35); writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); }
+.attr-lista { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; transform: rotate(-5deg); transform-origin: 50% 50%; padding: 6px 6px 6px 40px; }
+.attr-l { display: flex; align-items: center; gap: 8px; background: none; border: none; color: #fff; padding: 0; cursor: pointer; }
+.attr-l.a1 { margin-right: 26px; }
+.attr-l.a2 { margin-right: 52px; }
+.attr-l .an { font-family: var(--serifa); font-size: 40px; line-height: .95; letter-spacing: -.01em; color: #f4f6fb; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 14px rgba(90, 138, 230, .18); transform: scaleY(1.12); transform-origin: bottom; }
+.attr-l .attr-dado { width: 38px; height: 38px; filter: drop-shadow(0 0 6px rgba(90, 138, 230, .45)); transition: transform .15s; }
+button.attr-l:hover .an { color: #c8daf7; }
+button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
+.attr-lista.edit .attr-sel { width: 58px; font-size: 14px; font-weight: 700; }
+.attr-bloco .attr-edit-btn { position: absolute; right: -4px; top: 2px; }
+.attr-bloco:not(.cria) .attr-lista { padding-right: 30px; }
+.attr-bloco.cria { max-width: 460px; margin: 0 auto; }
+.attr-bloco.cria .an { font-size: 50px; }
+.attr-bloco.cria .attr-dado { width: 46px; height: 46px; }
+.attr-bloco.cria .ab { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--roxo); background: #0b0f17; color: #fff; font-size: 16px; line-height: 1; padding: 0; }
+
+/* Dados preenchidos nos resultados */
+.dado-svg.cheio text { letter-spacing: -.02em; }
+.chip-d .dado-svg.cheio { width: 30px; height: 30px; }
+.toast-roll .tr-tit { font-family: var(--serifa); font-size: 19px; letter-spacing: .01em; font-weight: 400; }
+.tr-res2 .cel b, .toast-roll .tr-res { font-family: var(--serifa); font-weight: 400; font-size: 34px; }
+.res-card .t b { font-family: var(--serifa); font-weight: 400; font-size: 16px; }
+.res-card .r, .res-card .ad b { font-family: var(--serifa); font-weight: 400; }
+
+/* Títulos com a mesma serifa */
+.pericias-tit, .mec-h1, .hb-top h3, .fa-id h3 { font-family: var(--serifa); font-weight: 400; letter-spacing: .03em; font-size: 22px; }
+.ficha.o2 .pericias-tit { font-size: 24px; }
+
+@media (max-width: 760px) {
+  .attr-l .an { font-size: 36px; }
+  .attr-bloco.cria .an { font-size: 40px; }
+}
