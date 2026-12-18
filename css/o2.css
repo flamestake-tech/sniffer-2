@@ -234,3 +234,9 @@ button.attr3:hover .v { color: #e3c8ff; }
   .o2-row { flex-direction: column; }
 }
 .ini-item .iv { flex-direction: row; flex-wrap: nowrap; }
+
+/* Listas de seleção: opções sempre legíveis (fundo escuro, texto claro) */
+select { color-scheme: dark; }
+select option, select optgroup { background: #1c1c1c; color: #fff; }
+select option:checked { background: var(--roxo); color: #fff; }
+.cria-txt select, .cp-n select, .attr3.edit select { background: #121212; color: #fff; border: 1px solid #555; padding: 3px 6px; border-radius: 2px; }
