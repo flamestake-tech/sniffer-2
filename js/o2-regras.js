@@ -55,6 +55,33 @@ const APTIDAO_DESC = {
   'Tática': 'Educação militar e estratégia.',
 };
 
+// ---------- Perícias medievais (playtest beta, mini-campanha medieval) ----------
+const _per = id => PERICIAS.find(p => p.id === id);
+const PERICIAS_MEDIEVAL = [
+  _per('acrobacia'),
+  { id: 'animais', nome: 'Animais', attr: 'emo', desc: 'Manejar animais, acalmar feras agressivas, cavalgar.' },
+  { id: 'aptidao', nome: 'Aptidão', attr: 'men', desc: 'Conhecimento em um campo específico. Escolha a área: Artes, Erudição, Folclore, Guerra, Nobreza ou Religião.' },
+  _per('atletismo'), _per('crime'), _per('disciplina'), _per('enganacao'), _per('furtividade'),
+  { id: 'inspecionar', nome: 'Inspecionar', attr: 'men', desc: 'Pesquisar documentos, analisar evidências e examinar objetos e lugares com atenção.' },
+  _per('intimidar'), _per('intuicao'), _per('luta'),
+  { id: 'medicina', nome: 'Medicina', attr: 'men', desc: 'Primeiros socorros e tratamentos.' },
+  _per('ocultismo'),
+  { id: 'oficio', nome: 'Ofício', attr: 'men', desc: 'Fabricar e consertar itens: ferraria, carpintaria, carroças e afins.' },
+  _per('percepcao'), _per('persuasao'), _per('pontaria'), _per('sobrevivencia'), _per('vigor'),
+];
+const APTIDAO_AREAS_MEDIEVAL = ['Artes', 'Erudição', 'Folclore', 'Guerra', 'Nobreza', 'Religião'];
+Object.assign(APTIDAO_DESC, {
+  'Erudição': 'Conhecimento formal, como aritmética, geometria e astronomia. Com d6 ou mais, o personagem é alfabetizado; abaixo disso, é analfabeto.',
+  Folclore: 'Costumes, tradições e lendas populares, ciclos da vida.',
+  Guerra: 'Educação militar e estratégica.',
+  Nobreza: 'Etiqueta, leis, heráldica, linhagens.',
+  'Religião': 'Deuses, mitos, profecias, cerimônias.',
+});
+// Lista de perícias da ficha: a normal ou a medieval (chave "Perícias medievais")
+const listaPericias = a => a && a.medieval ? PERICIAS_MEDIEVAL : PERICIAS;
+const areasAptidao = a => a && a.medieval ? APTIDAO_AREAS_MEDIEVAL : APTIDAO_AREAS;
+const acharPericia = id => PERICIAS.find(x => x.id === id) || PERICIAS_MEDIEVAL.find(x => x.id === id);
+
 // ---------- Perfis ----------
 const PERFIS = {
   Executor: {
@@ -246,7 +273,7 @@ function paArmaduras(a) {
 // Valor de uma perícia (ou de uma área de Aptidão: "aptidao:0")
 function periciaDe(a, id) {
   if (String(id).startsWith('aptidao')) { const i = num(String(id).split(':')[1]); const ap = (a.aptidoes || [])[i] || { d: 4, attr: 'men', passo: 0, area: '' }; return Object.assign({ nome: 'Aptidão' + (ap.area ? ' (' + ap.area + ')' : '') }, ap); }
-  const p = PERICIAS.find(x => x.id === id) || { nome: id, attr: 'fis' };
+  const p = acharPericia(id) || { nome: id, attr: 'fis' };
   return Object.assign({ nome: p.nome }, { d: 4, attr: p.attr, passo: 0 }, (a.pericias || {})[id]);
 }
 

@@ -361,3 +361,12 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .ini-item.est-moribundo { filter: grayscale(.85); }
 .ini-item.est-morto { filter: grayscale(1) brightness(.8); }
 @media (max-width: 760px) { .estado-banner b { font-size: 20px; display: block; margin-bottom: 2px; } .estado-slot { padding: 0 2px; } }
+/* Chave "Perícias medievais" */
+.chave-med { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-size: 12px; color: #c9d6ee; cursor: pointer; user-select: none; }
+.chave-med.off { cursor: default; opacity: .7; }
+.chave-med input { position: absolute; opacity: 0; pointer-events: none; }
+.chave-med .chave { width: 34px; height: 18px; border-radius: 999px; background: #2a3242; position: relative; transition: background .15s; flex: none; }
+.chave-med .chave::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #cfd8ea; transition: transform .15s; }
+.chave-med input:checked + .chave { background: #3f6fd1; }
+.chave-med input:checked + .chave::after { transform: translateX(16px); background: #fff; }
+.chave-med input:focus-visible + .chave { outline: 2px solid #5A8AE6; outline-offset: 2px; }

@@ -573,7 +573,7 @@ const Ficha = {
         <td><input class="pr-outros" type="number" data-pp="${id}" value="${num(st.passo)}" title="Passos extras (itens, efeitos): +1 sobe o dado um passo"></td></tr>`;
     };
     let linhas = '';
-    PERICIAS.forEach(p => {
+    listaPericias(a).forEach(p => {
       if (p.id === 'aptidao') {
         (a.aptidoes && a.aptidoes.length ? a.aptidoes : (a.aptidoes = [{ area: '', d: 4, attr: 'men', passo: 0 }])).forEach((ap, i) => {
           const nome = 'Aptidão (' + (ap.area || 'escolha') + ')';
@@ -582,13 +582,15 @@ const Ficha = {
         });
       } else linhas += linha(p.id, p.nome, periciaDe(a, p.id));
     });
-    const gastos = PERICIAS.filter(p => p.id !== 'aptidao').reduce((s, p) => s + custoPericia(periciaDe(a, p.id).d), 0) + (a.aptidoes || []).reduce((s, ap) => s + custoPericia(ap.d), 0) - (a.vocacao === 'Dedicado' && a.dedicada ? (a.vocacaoAprimorada ? 4 : 3) : 0);
+    const gastos = listaPericias(a).filter(p => p.id !== 'aptidao').reduce((s, p) => s + custoPericia(periciaDe(a, p.id).d), 0) + (a.aptidoes || []).reduce((s, ap) => s + custoPericia(ap.d), 0) - (a.vocacao === 'Dedicado' && a.dedicada ? (a.vocacaoAprimorada ? 4 : 3) : 0);
     el.innerHTML = `<div class="pericias-tit">PERÍCIAS</div><div class="mods-row"></div><table class="pericias o2"><thead><tr><th></th><th class="l">PERÍCIA</th><th>ATRIB.</th><th>DADO</th><th>Passo</th></tr></thead><tbody>${linhas}</tbody></table>
-      <div class="pericias-nota">Pontos de perícia: <b>${gastos}</b> de ${pontosPericiaTotal(a)} (Mente + 2 por nível; cada passo acima de d4 custa 1). Máximo do patamar ${patamarDe(a.nivel).nome}: d${maxP}.</div>`;
+      <div class="pericias-nota">Pontos de perícia: <b>${gastos}</b> de ${pontosPericiaTotal(a)} (Mente + 2 por nível; cada passo acima de d4 custa 1). Máximo do patamar ${patamarDe(a.nivel).nome}: d${maxP}.</div>
+      <label class="chave-med ${this.podeEditar ? '' : 'off'}" title="Troca a lista pelas perícias da mini-campanha medieval do playtest"><input type="checkbox" class="med-chk" ${a.medieval ? 'checked' : ''} ${this.podeEditar ? '' : 'disabled'}><span class="chave"></span>Perícias medievais</label>`;
     this.renderMods();
+    const mc = $('.med-chk', el); if (mc) mc.onchange = () => { if (!this.podeEditar) return; a.medieval = mc.checked; this.salvar(); this.renderPericias(); UI.toast(a.medieval ? 'Perícias medievais ligadas.' : 'Perícias normais de volta.'); };
     $$('[data-roll]', el).forEach(b => b.onclick = () => this.rolarPericia(b.dataset.roll));
     $$('[data-desc]', el).forEach(b => b.onclick = () => this.modalPericia(b.dataset.desc));
-    const alvo = id => id.startsWith('aptidao') ? a.aptidoes[num(id.split(':')[1])] : (a.pericias[id] = a.pericias[id] || { d: 4, attr: PERICIAS.find(x => x.id === id).attr, passo: 0 });
+    const alvo = id => id.startsWith('aptidao') ? a.aptidoes[num(id.split(':')[1])] : (a.pericias[id] = a.pericias[id] || { d: 4, attr: acharPericia(id).attr, passo: 0 });
     $$('[data-pa]', el).forEach(b => b.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; UI.dropdown(b, ['FÍS', 'MEN', 'EMO'], v => { alvo(b.dataset.pa).attr = { 'FÍS': 'fis', MEN: 'men', EMO: 'emo' }[v]; this.salvar(); this.renderPericias(); }); });
     $$('[data-pd]', el).forEach(b => b.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; UI.dropdown(b, opsDado(), v => { alvo(b.dataset.pd).d = num(v.slice(1)); this.salvar(); this.renderPericias(); if (this.aba === 'COMBATE' || this.aba === 'INVENTÁRIO') this.renderAba(); }); });
     $$('[data-pp]', el).forEach(i => i.onchange = () => { alvo(i.dataset.pp).passo = Math.max(-4, Math.min(4, num(i.value))); this.salvar(); this.renderPericias(); });
@@ -598,13 +600,13 @@ const Ficha = {
   },
   modalPericia(id) {
     const a = this.a, apt = id.startsWith('aptidao');
-    const base = PERICIAS.find(x => x.id === (apt ? 'aptidao' : id)); if (!base) return;
+    const base = listaPericias(a).find(x => x.id === (apt ? 'aptidao' : id)) || acharPericia(apt ? 'aptidao' : id); if (!base) return;
     const p = periciaDe(a, id);
     const corpo = document.createElement('div'); corpo.className = 'peric-desc';
     let html = `<p>${esc(base.desc)}</p><p><b>Atributo-base:</b> ${ATTR_NOME[base.attr]}. <b>Seu dado:</b> d${p.d} (${esc(ESCALA_PERICIA[p.d] || '')}).</p>`;
     if (apt) {
       const i = num(id.split(':')[1]), ap = a.aptidoes[i];
-      html += `<div class="fld" style="margin-top:10px"><label>Área desta Aptidão</label><div class="chips">${APTIDAO_AREAS.map(x => `<button class="${ap.area === x ? 'on' : ''}" data-area="${esc(x)}">${esc(x)}</button>`).join('')}</div><input class="wfull area-livre" placeholder="Outra área (ex.: Religião)" value="${APTIDAO_AREAS.includes(ap.area) ? '' : esc(ap.area)}" style="margin-top:8px"></div>
+      html += `<div class="fld" style="margin-top:10px"><label>Área desta Aptidão</label><div class="chips">${areasAptidao(a).map(x => `<button class="${ap.area === x ? 'on' : ''}" data-area="${esc(x)}">${esc(x)}</button>`).join('')}</div><input class="wfull area-livre" placeholder="Outra área (ex.: Religião)" value="${areasAptidao(a).includes(ap.area) ? '' : esc(ap.area)}" style="margin-top:8px"></div>
         ${ap.area && APTIDAO_DESC[ap.area] ? `<p style="margin-top:8px">${esc(APTIDAO_DESC[ap.area])}</p>` : ''}`;
     }
     corpo.innerHTML = html;
@@ -673,7 +675,7 @@ const Ficha = {
     const novo = !at; at = clone(at || { id: DB.id(), nome: 'Novo ataque', pericia: 'luta', dano: 'RA', atk: 0, critMin: 6, tracos: [], desc: '' });
     const corpo = document.createElement('div');
     corpo.innerHTML = `<div class="form-grid"><div class="fld"><label>Nome*</label><input class="w240" data-f="nome" value="${esc(at.nome)}"></div></div>
-      <div class="form-grid"><div class="fld"><label>Perícia do teste</label><select class="w110" data-f="pericia">${['luta', 'pontaria', 'ocultismo', 'atletismo', 'acrobacia', 'sobrevivencia'].map(p => `<option value="${p}" ${at.pericia === p ? 'selected' : ''}>${PERICIAS.find(x => x.id === p).nome}</option>`).join('')}</select></div>
+      <div class="form-grid"><div class="fld"><label>Perícia do teste</label><select class="w110" data-f="pericia">${['luta', 'pontaria', 'ocultismo', 'atletismo', 'acrobacia', 'sobrevivencia'].map(p => `<option value="${p}" ${at.pericia === p ? 'selected' : ''}>${acharPericia(p).nome}</option>`).join('')}</select></div>
         <div class="fld"><label>Dano* (RA, RB, RA+2, 1d6…)</label><input class="w110" data-f="dano" value="${esc(at.dano)}"></div>
         <div class="fld"><label>Bônus no teste</label><input class="w60" type="number" data-f="atk" value="${num(at.atk)}"></div>
         <div class="fld"><label>Crítico com dados iguais ≥</label><input class="w60" type="number" data-f="critMin" value="${num(at.critMin) || 6}"></div></div>
@@ -721,7 +723,7 @@ const Ficha = {
         sel.innerHTML = pilula(!!a.vocacaoAprimorada, a.vocacaoAprimorada ? 'Aprimorada' : 'Aprimorar', 'data-va="1"');
         $('[data-va]', sel).onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; a.vocacaoAprimorada = !a.vocacaoAprimorada; aplicarMaximos(a); this.salvar(); this.renderAba(); this.renderStats(); };
         let extra = '';
-        if (V.nome === 'Dedicado') extra = `<div class="fld" style="margin-top:8px"><label>Perícia da dedicação</label><select class="w160 sel-ded">${['', ...PERICIAS.filter(p => p.id !== 'aptidao').map(p => p.id)].map(id => `<option value="${id}" ${a.dedicada === id ? 'selected' : ''}>${id ? PERICIAS.find(p => p.id === id).nome : '—'}</option>`).join('')}</select></div>`;
+        if (V.nome === 'Dedicado') extra = `<div class="fld" style="margin-top:8px"><label>Perícia da dedicação</label><select class="w160 sel-ded">${['', ...listaPericias(a).filter(p => p.id !== 'aptidao').map(p => p.id)].map(id => `<option value="${id}" ${a.dedicada === id ? 'selected' : ''}>${id ? acharPericia(id).nome : '—'}</option>`).join('')}</select></div>`;
         const el = UI.acc({ titulo: V.hab, sub: `<span class="tag-perfil voc">${esc(V.nome.toUpperCase())}${V.hb ? ' · HB' : ''}</span>`, corpo: `<p>${esc(V.desc)}</p><p class="${a.vocacaoAprimorada ? '' : 'apagado'}"><span class="roxo">Aprimorado:</span> ${esc(V.aprimorado)}</p>${extra}`, direita: sel });
         const sd = $('.sel-ded', el); if (sd) sd.onchange = () => { if (!this.podeEditar) return; a.dedicada = sd.value; if (sd.value) { a.pericias[sd.value].d = a.vocacaoAprimorada ? 12 : 10; } this.salvar(); this.renderPericias(); };
         box.appendChild(el);
