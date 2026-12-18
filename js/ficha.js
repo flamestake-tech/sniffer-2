@@ -109,7 +109,7 @@ const Ficha = {
   // mostra um aviso para não haver duas cópias editando a mesma ficha ao mesmo tempo.
   async destacar() {
     const id = this.id, nome = this.a.nome || 'Ficha';
-    const url = location.origin + location.pathname + '?pip=1#/ficha/' + id;
+    const url = location.origin + location.pathname + '?pip=1&t=' + Date.now() + '#/ficha/' + id;
     this.salvarJa();
     const voltar = () => { if (location.hash.replace(/^#\//, '') === 'ficha/' + id) App.rota(); };
     if (window.documentPictureInPicture) {

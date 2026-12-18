@@ -288,3 +288,16 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
   .toast-roll .x { top: 4px; right: 5px; }
   .toast-msg { max-width: 100%; }
 }
+
+/* Janela flutuante: a mesma rolagem compacta à esquerda, em qualquer largura */
+.modo-pip .toasts { left: 8px; right: 74px; bottom: 14px; align-items: flex-start; }
+.modo-pip .toast-roll, .modo-pip .toast-roll.o2 { width: auto; min-width: 0; max-width: 100%; padding: 8px 26px 8px 10px; gap: 8px; }
+.modo-pip .toast-roll > .hex { width: 20px; height: 22px; flex: none; }
+.modo-pip .toast-roll .tr-tit { font-size: 16px; }
+.modo-pip .toast-roll .tr-chips { gap: 4px; }
+.modo-pip .toast-roll .chip-d .dado-svg { width: 24px; height: 24px; }
+.modo-pip .toast-roll .tr-rarb { font-size: 10px; }
+.modo-pip .tr-res2 .cel b, .modo-pip .toast-roll .tr-res { font-size: 28px; }
+.modo-pip .tr-res2 .cel small { font-size: 8px; }
+.modo-pip .toast-roll .x { top: 4px; right: 5px; }
+.modo-pip .toast-msg { max-width: 100%; }
