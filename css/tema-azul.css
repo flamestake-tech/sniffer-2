@@ -253,12 +253,12 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .ficha-tools [data-act="cena"] { display: none; }
 .fim-cena-mob { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 16px 0 8px; }
 .fim-cena-mob.hide { display: none; }
-.fcm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 190px; padding: 10px 24px; border: none; border-radius: 999px; background: linear-gradient(180deg, #6f9bf0, #3a68c4); color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 4px 0 #22437f, 0 6px 16px rgba(58, 104, 196, .45); cursor: pointer; transition: filter .12s; }
-.fcm-btn:hover { filter: brightness(1.1); }
-.fcm-btn svg { width: 17px; height: 17px; fill: #fff; }
-.fcm-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #22437f, 0 2px 8px rgba(58, 104, 196, .45); }
+.fcm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 170px; padding: 9px 22px; border: none; border-radius: 999px; background: #3f6fd1; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; box-shadow: none; cursor: pointer; transition: background .12s; }
+.fcm-btn:hover { background: #4c7ce0; }
+.fcm-btn svg { width: 16px; height: 16px; fill: #fff; }
+.fcm-btn:active { background: #345fba; }
 .fim-cena-mob small { font-size: 10px; color: #8ea3c8; text-align: center; }
 @media (max-width: 760px) {
-  .fcm-btn { min-width: 210px; padding: 12px 26px; font-size: 16px; }
+  .fcm-btn { min-width: 200px; padding: 11px 24px; font-size: 15px; }
   .fim-cena-mob small { font-size: 11px; }
 }
