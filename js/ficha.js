@@ -758,18 +758,26 @@ const Ficha = {
         <p><span class="roxo">Regras da comunidade (opcional):</span> <b>Motivação</b> — 3 PD para somar o valor de um vínculo em um teste, uma vez por sessão. <b>Projetar</b> — reduza um vínculo em 1 para anular uma perda de PD, uma vez por cena. No interlúdio: <b>Fortalecer</b> (teste DT 7 para voltar um vínculo a 3), <b>Novo vínculo</b> (teste DT 7, começa em 2), <b>Treinamento especial</b> e <b>Estudar ocultismo</b> (custam 1 ponto de vínculo).</p></details>`;
     c.appendChild(d);
     $('.inv-v', d).onchange = e => { if (!this.podeEditar) return; a.vinculoInvocado = e.target.checked; this.salvar(); };
-    $('.novo-v', d).onclick = () => { a.vinculos.push({ id: DB.id(), nome: 'Novo vínculo', desc: '', valor: 1 }); this.salvar(); this.renderAba(); };
+    $('.novo-v', d).onclick = () => { a.vinculos.push({ id: DB.id(), nome: '', desc: '', valor: 3, foto: '' }); this.salvar(); this.renderAba(); };
     const box = $('.vin-lista', d);
     if (!a.vinculos.length) box.innerHTML = '<div class="vazio">Nenhum vínculo. Quem espera o seu agente voltar para casa?</div>';
     a.vinculos.forEach((v, i) => {
-      const el = document.createElement('div'); el.className = 'vin';
-      el.innerHTML = `<div class="vin-top"><input class="sheet-input vn" value="${esc(v.nome)}" placeholder="Nome (ex.: Mãe, Dona Cida)"><div class="vin-val"><button class="mini-b so-edicao-livre" data-d="-1">−</button><b>${num(v.valor)}</b><button class="mini-b so-edicao-livre" data-d="1">+</button></div>
-        <button class="mini-b" data-mot="1" title="Motivação (regra da comunidade): soma o valor do vínculo">Motivação</button><button class="icon-btn so-edicao rm">${IC.lixo}</button></div>
-        <textarea class="sheet-input vd" rows="2" placeholder="Quem é, o que vocês têm em comum, o que a Ordem pode tirar dessa relação…">${esc(v.desc)}</textarea>`;
+      const val = Math.max(0, Math.min(3, num(v.valor)));
+      const el = document.createElement('div'); el.className = 'vin2';
+      el.innerHTML = `<button class="vin-foto" title="${v.foto ? 'Trocar foto' : 'Colocar foto'}">${v.foto ? `<img src="${esc(v.foto)}" alt="">` : `<span class="vin-foto-ph">${IC.img || '+'}<small>foto</small></span>`}</button>
+        <div class="vin-cab"><input class="vin-nome vn" value="${esc(v.nome)}" placeholder="Nome do vínculo">
+          <div class="vin-bolas" title="Valor do vínculo (0 a 3)">${[0, 1, 2].map(k => `<button class="vb ${k < val ? 'on' : ''}" data-b="${k}" aria-label="${k + 1}"></button>`).join('')}</div>
+          <div class="vin-acoes"><button class="mini-b" data-mot="1" title="Motivação (regra da comunidade): soma o valor do vínculo em um teste">Motivação</button><button class="icon-btn so-edicao rm" title="Remover vínculo">${IC.lixo}</button></div></div>
+        <textarea class="vin-desc vd" rows="3" placeholder="Quem é, o que vocês têm em comum, o que a Ordem pode tirar dessa relação…">${esc(v.desc)}</textarea>`;
       $('.vn', el).oninput = e => { v.nome = e.target.value; this.salvar(); };
       $('.vd', el).oninput = e => { v.desc = e.target.value; this.salvar(); };
-      $$('[data-d]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; v.valor = Math.max(0, num(v.valor) + +b.dataset.d); this.salvar(); this.renderAba(); });
-      $('[data-mot]', el).onclick = () => { this.rolar({ tipo: 'teste', titulo: 'Motivação: ' + (v.nome || 'vínculo'), det: 'Some o valor do vínculo no teste (3 PD)', total: num(v.valor) }); };
+      $$('[data-b]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const k = +b.dataset.b; v.valor = k < val ? k : k + 1; this.salvar(); this.renderAba(); });
+      $('.vin-foto', el).onclick = async () => {
+        if (!this.podeEditar) return;
+        if (v.foto && await UI.confirmar('Remover a foto de <b>' + esc(v.nome || 'vínculo') + '</b>? (Cancelar para escolher outra)', 'Remover')) { v.foto = ''; this.salvar(); return this.renderAba(); }
+        const img = await UI.escolherImagem(240); if (img) { v.foto = img; this.salvar(); this.renderAba(); }
+      };
+      $('[data-mot]', el).onclick = () => { this.rolar({ tipo: 'teste', titulo: 'Motivação: ' + (v.nome || 'vínculo'), det: 'Some o valor do vínculo no teste (3 PD)', total: val }); };
       $('.rm', el).onclick = async () => { if (await UI.confirmar('Remover o vínculo <b>' + esc(v.nome) + '</b>?', 'Remover')) { a.vinculos.splice(i, 1); this.salvar(); this.renderAba(); } };
       box.appendChild(el);
     });
