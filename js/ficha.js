@@ -52,6 +52,7 @@ const Ficha = {
       $('.ir-ag', root).onclick = () => location.hash = '#/agentes';
       return;
     }
+    if (!a.skinEscolhida && (!a.skin || a.skin.nome === 'Ametista')) { a.skin = { nome: 'Lápis Lazuli', cor: '#0055cc' }; DB.update('agents/' + id, { skin: a.skin }).catch(() => {}); }
     let camp = null; if (a.campanhaId) { try { camp = await DB.get('campaigns/' + a.campanhaId); } catch (e) {} }
     this.souMestre = !!(camp && camp.owner === DB.user.uid);
     this.mapaUrl = camp ? linkSeguro(camp.mapa) : '';
