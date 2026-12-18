@@ -23,8 +23,9 @@ const DB = {
         await new Promise(res => firebase.auth().onAuthStateChanged(async u => {
           this.user = u ? { uid: u.uid, nome: u.displayName || 'Agente', foto: u.photoURL || '' } : null;
           if (this.user) {
-            try { const d = await this.get('users/' + u.uid); if (d) { if (d.nome) this.user.nome = d.nome; if (d.foto) this.user.foto = d.foto; if (d.patente) this.user.patente = d.patente; } } catch (e) {}
-            this.set('users/' + u.uid, { nome: this.user.nome, foto: this.user.foto }, true).catch(() => {});
+            let d = null; try { d = await this.get('users/' + u.uid); if (d) { if (d.nome) this.user.nome = d.nome; if (d.foto) this.user.foto = d.foto; if (d.patente) this.user.patente = d.patente; } } catch (e) {}
+            // Só grava o perfil se mudou (antes regravava a cada login)
+            if (!d || d.nome !== this.user.nome || (d.foto || '') !== this.user.foto) this.set('users/' + u.uid, { nome: this.user.nome, foto: this.user.foto }, true).catch(() => {});
           }
           res(); if (typeof App !== 'undefined' && App.iniciado) App.rota();
         }));
@@ -180,10 +181,13 @@ const DB = {
     let q = this.fs.collection(col); (where || []).forEach(w => { q = q.where(w[0], w[1], w[2]); });
     const s = await q.get(); return s.docs.map(d => Object.assign({ id: d.id }, d.data()));
   },
-  watchDoc(path, cb) {
+  // comPendentes: também entrega a versão com escritas ainda não confirmadas pelo servidor.
+  // Sem isso, um documento que acabou de receber uma escrita (ex.: o perfil, gravado a cada login)
+  // podia nunca chegar, porque o Firestore não avisa de novo quando a escrita é só confirmada.
+  watchDoc(path, cb, comPendentes) {
     path = caminhoO2(path);
     if (this.modo === 'local') { let vivo = true; const f = () => this.get(path).then(d => vivo && cb(d)); this._watchers.add(f); f(); return () => { vivo = false; this._watchers.delete(f); }; }
-    return this.fs.doc(path).onSnapshot(s => { if (!s.metadata.hasPendingWrites) cb(s.exists ? Object.assign({ id: s.id }, s.data()) : null); });
+    return this.fs.doc(path).onSnapshot(s => { if (comPendentes || !s.metadata.hasPendingWrites) cb(s.exists ? Object.assign({ id: s.id }, s.data()) : null); });
   },
   watchQuery(col, where, cb) {
     col = caminhoO2(col);

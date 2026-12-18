@@ -101,8 +101,10 @@ const Agentes = {
     // A ordem chega do perfil; se mudar em outro aparelho, a lista se atualiza sozinha
     let unU = () => {};
     const ordemOk = o => { ordemPronta = true; if (o && !organizando && !arr && o.join() !== ordem.join()) ordem = o; desenhar(); };
-    try { unU = DB.watchDoc('users/' + DB.user.uid, u => ordemOk(u && Array.isArray(u.ordemAgentesO2) ? u.ordemAgentesO2 : null)) || (() => {}); } catch (e) { ordemOk(null); }
-    setTimeout(() => { if (!ordemPronta) ordemOk(null); }, 1500);   // sem resposta do perfil: mostra mesmo assim
+    try { unU = DB.watchDoc('users/' + DB.user.uid, u => ordemOk(u && Array.isArray(u.ordemAgentesO2) ? u.ordemAgentesO2 : null), true) || (() => {}); } catch (e) { ordemOk(null); }
+    // Garantia extra: lê o perfil direto do banco também (se o "watch" demorar, a ordem chega por aqui)
+    DB.get('users/' + DB.user.uid).then(u => { if (u && Array.isArray(u.ordemAgentesO2) && !ordemPronta) ordemOk(u.ordemAgentesO2); }).catch(() => {});
+    setTimeout(() => { if (!ordemPronta) ordemOk(null); }, 4000);   // sem resposta do perfil: mostra mesmo assim
     App.aoSair = () => { un && un(); unU && unU(); };
   },
   menuAgente(a) {
