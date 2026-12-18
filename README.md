@@ -9,6 +9,10 @@ O Sniff3r 2 é o irmão do [Sniff3r](https://github.com/flamestake-tech/sniff3r)
 
 Os textos estão resumidos com palavras próprias.
 
+## Situação atual
+
+Por enquanto o site roda **sem Firebase (modo local)**: as fichas ficam salvas só no navegador de quem usa, sem login do Google e sem campanhas compartilhadas entre pessoas. Dá pra exportar e importar backup pelo menu do avatar. Para ligar o Firebase depois, devolva ao `index.html` os quatro scripts do Firebase (iguais aos do Sniff3r) e publique o `firestore.rules`.
+
 ## Como funciona
 
 Site estático (HTML, CSS e JavaScript puro, sem build), igual ao Sniff3r. Roda no GitHub Pages.
