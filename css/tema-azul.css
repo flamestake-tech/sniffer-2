@@ -199,16 +199,16 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 
 /* Foto do personagem maior no computador (o resto da ficha desce um pouco) */
 @media (min-width: 761px) {
-  .ficha.o2 .ficha-topo { align-items: center; margin-bottom: 16px; gap: 20px; }
-  .ficha.o2 .ficha-foto { width: 124px; height: 124px; border: 1px solid #3c5f9e; padding: 2px; box-shadow: 0 0 14px rgba(90, 138, 230, .25); }
-  .ficha.o2 .ficha-foto .avatar-vazio { font-size: 34px; }
-  .ficha.o2 .info-cols { gap: 20px 26px; }
+  .ficha.o2 .ficha-topo { align-items: center; margin-bottom: 10px; gap: 18px; }
+  .ficha.o2 .ficha-foto { width: 80px; height: 80px; border: 1px solid #3c5f9e; padding: 2px; box-shadow: 0 0 14px rgba(90, 138, 230, .25); }
+  .ficha.o2 .ficha-foto .avatar-vazio { font-size: 26px; }
+  .ficha.o2 .info-cols { gap: 12px 26px; }
   .ficha.o2 .info-line h3 { font-size: 9px; }
   .ficha.o2 .sheet-input { font-size: 14px; }
 }
 @media (min-width: 1400px) {
-  .ficha.o2 .ficha-foto { width: 148px; height: 148px; }
-  .ficha.o2 .info-cols { gap: 28px 30px; }
+  .ficha.o2 .ficha-foto { width: 96px; height: 96px; }
+  .ficha.o2 .info-cols { gap: 16px 30px; }
   .ficha.o2 .sheet-input { font-size: 15px; }
 }
 /* Coluna da direita não desce junto com a foto */
