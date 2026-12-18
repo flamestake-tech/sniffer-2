@@ -576,14 +576,14 @@ const Ficha = {
     PERICIAS.forEach(p => {
       if (p.id === 'aptidao') {
         (a.aptidoes && a.aptidoes.length ? a.aptidoes : (a.aptidoes = [{ area: '', d: 4, attr: 'men', passo: 0 }])).forEach((ap, i) => {
-          const nome = 'Aptidão';
-          const extra = `<input class="apt-area" data-apta="${i}" list="lista-aptidoes" value="${esc(ap.area || '')}" placeholder="escolha ou digite" title="Área da Aptidão: escolha da lista ou escreva a sua" autocomplete="off"><span class="apt-bts so-edicao">${i === 0 ? `<button class="apt-add" data-aptadd="1" title="Outra área de Aptidão">+</button>` : `<button class="apt-add" data-aptrm="${i}" title="Remover área">×</button>`}</span>`;
+          const nome = 'Aptidão (' + (ap.area || 'escolha') + ')';
+          const extra = `<span class="apt-bts so-edicao">${i === 0 ? `<button class="apt-add" data-aptadd="1" title="Outra área de Aptidão">+</button>` : `<button class="apt-add" data-aptrm="${i}" title="Remover área">×</button>`}</span>`;
           linhas += linha('aptidao:' + i, nome, ap, extra);
         });
       } else linhas += linha(p.id, p.nome, periciaDe(a, p.id));
     });
     const gastos = PERICIAS.filter(p => p.id !== 'aptidao').reduce((s, p) => s + custoPericia(periciaDe(a, p.id).d), 0) + (a.aptidoes || []).reduce((s, ap) => s + custoPericia(ap.d), 0) - (a.vocacao === 'Dedicado' && a.dedicada ? (a.vocacaoAprimorada ? 4 : 3) : 0);
-    el.innerHTML = `<div class="pericias-tit">PERÍCIAS</div><div class="mods-row"></div><table class="pericias o2"><thead><tr><th></th><th class="l">PERÍCIA</th><th>ATRIB.</th><th>DADO</th><th>Passo</th></tr></thead><tbody>${linhas}</tbody></table><datalist id="lista-aptidoes">${APTIDAO_AREAS.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+    el.innerHTML = `<div class="pericias-tit">PERÍCIAS</div><div class="mods-row"></div><table class="pericias o2"><thead><tr><th></th><th class="l">PERÍCIA</th><th>ATRIB.</th><th>DADO</th><th>Passo</th></tr></thead><tbody>${linhas}</tbody></table>
       <div class="pericias-nota">Pontos de perícia: <b>${gastos}</b> de ${pontosPericiaTotal(a)} (Mente + 2 por nível; cada passo acima de d4 custa 1). Máximo do patamar ${patamarDe(a.nivel).nome}: d${maxP}.</div>`;
     this.renderMods();
     $$('[data-roll]', el).forEach(b => b.onclick = () => this.rolarPericia(b.dataset.roll));
@@ -592,7 +592,6 @@ const Ficha = {
     $$('[data-pa]', el).forEach(b => b.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; UI.dropdown(b, ['FÍS', 'MEN', 'EMO'], v => { alvo(b.dataset.pa).attr = { 'FÍS': 'fis', MEN: 'men', EMO: 'emo' }[v]; this.salvar(); this.renderPericias(); }); });
     $$('[data-pd]', el).forEach(b => b.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; UI.dropdown(b, opsDado(), v => { alvo(b.dataset.pd).d = num(v.slice(1)); this.salvar(); this.renderPericias(); if (this.aba === 'COMBATE' || this.aba === 'INVENTÁRIO') this.renderAba(); }); });
     $$('[data-pp]', el).forEach(i => i.onchange = () => { alvo(i.dataset.pp).passo = Math.max(-4, Math.min(4, num(i.value))); this.salvar(); this.renderPericias(); });
-    $$('[data-apta]', el).forEach(i => i.oninput = () => { if (!this.podeEditar) return; a.aptidoes[num(i.dataset.apta)].area = i.value.trim(); this.salvar(); });
     $$('[data-aptadd]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; a.aptidoes.push({ area: '', d: 4, attr: 'men', passo: 0 }); this.salvar(); this.renderPericias(); });
     $$('[data-aptrm]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; a.aptidoes.splice(+b.dataset.aptrm, 1); this.salvar(); this.renderPericias(); });
     this.aplicarPermissao(el);

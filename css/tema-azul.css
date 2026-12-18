@@ -361,8 +361,3 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .ini-item.est-moribundo { filter: grayscale(.85); }
 .ini-item.est-morto { filter: grayscale(1) brightness(.8); }
 @media (max-width: 760px) { .estado-banner b { font-size: 20px; display: block; margin-bottom: 2px; } .estado-slot { padding: 0 2px; } }
-/* Aptidão com área escrita na própria linha */
-.apt-area { width: 140px; margin-left: 6px; background: transparent; border: none; border-bottom: 1px solid #3c5f9e; color: #cfe0ff; font-size: 12px; padding: 1px 2px; }
-.apt-area::placeholder { color: #6f7f9c; font-style: italic; }
-.apt-area:focus { outline: none; border-bottom-color: #5A8AE6; }
-@media (max-width: 760px) { .apt-area { width: 96px; } }
