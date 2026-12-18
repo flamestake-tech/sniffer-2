@@ -207,8 +207,7 @@ const Ficha = {
 
   atualizarBarra(k) {
     const v = this.a[k]; if (!v) return;
-    const p = v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0;
-    const fill = $(`.fill[data-fill="${k}"]`, this.root); if (fill) fill.style.width = p + '%';
+    $$(`.pt[data-pt="${k}"]`, this.root).forEach(b => b.classList.toggle('on', +b.dataset.i < v.a));
     const inp = $(`input[data-bv="${k}"][data-c="a"]`, this.root); if (inp && document.activeElement !== inp) inp.value = v.a;
   },
   // Atributos no estilo da ficha oficial: nome em serifa condensada + dado preenchido com o valor
@@ -228,11 +227,12 @@ const Ficha = {
   renderStats() {
     const a = this.a, el = $('.col-stats', this.root); if (!el) return;
     aplicarMaximos(a);
-    const barra = (k, rot, cor) => { const v = a[k], p = v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0;
-      return `<div class="barra-wrap"><div class="barra-lbl">${rot}</div><div class="barra"><div class="fill" data-fill="${k}" style="width:${p}%;background:${cor}"></div><div class="cont">
-        <div class="bts"><button data-bar="${k}" data-d="-5">«</button><button data-bar="${k}" data-d="-1">‹</button></div>
-        <div class="vals"><input class="l" type="number" data-bv="${k}" data-c="a" value="${v.a}"> / <input class="r" type="number" data-bv="${k}" data-c="m" value="${v.m}" title="Máximo calculado; use Configurações para somar bônus"></div>
-        <div class="bts"><button data-bar="${k}" data-d="1">›</button><button data-bar="${k}" data-d="5">»</button></div></div></div></div>`; };
+    // PV e PD como na ficha oficial: etiqueta, valor e quadradinhos (cheio = ponto que ainda resta)
+    const barra = (k, rot, titulo) => { const v = a[k], n = Math.max(0, Math.min(150, num(v.m)));
+      return `<div class="pts-row" data-k="${k}" title="${titulo}"><span class="pts-tag">${rot}</span>
+        <div class="pts-num"><input class="pa-i" type="number" data-bv="${k}" data-c="a" value="${v.a}" aria-label="${titulo} atual"><span class="pts-bar">/</span><input class="pm-i" type="number" data-bv="${k}" data-c="m" value="${v.m}" title="Máximo calculado; use Configurações para somar bônus" aria-label="${titulo} máximo"></div>
+        <span class="pts-div"></span>
+        <div class="pts-grid" style="--cols:${Math.max(1, Math.min(Math.ceil(n / 2), 10))}">${Array.from({ length: n }, (_, i) => `<button class="pt ${i < v.a ? 'on' : ''}" data-pt="${k}" data-i="${i}" aria-label="${i + 1}"></button>`).join('')}</div></div>`; };
     const pat = patamarDe(a.nivel);
     const dtL = 7 + 3 * num(a.lesoes), dtT = 7 + 3 * num(a.traumas);
     const pa = a.armadura || { a: 0, m: 0 };
@@ -244,8 +244,7 @@ const Ficha = {
         <div class="box-lbl"><div class="dd"><button class="box nex-btn" data-act2="nex">${num(a.nex)}%</button></div><h4>NEX</h4></div>
         <div class="box-lbl"><div class="dd"><button class="box" data-act2="dist" style="min-width:84px">${esc(a.distribuicao || 'Equilibrado')}</button></div><h4>PV / PD</h4></div>
       </div>
-      ${barra('pv', 'VIDA', 'var(--vida)')}
-      ${barra('pd', 'DETERMINAÇÃO', 'var(--det)')}
+      <div class="pts-bloco">${barra('pv', 'PV', 'Pontos de vida')}${barra('pd', 'PD', 'Pontos de determinação')}</div>
       <div class="pd-temp">PD temporários <input type="number" class="sheet-input" data-n="pdTemp" value="${num(a.pdTemp)}"></div>
       <div class="recurso-slot"></div>
       <div class="o2-row">
@@ -266,6 +265,7 @@ const Ficha = {
       if (k === 'nex') UI.dropdown(b, NEX_VALORES.map(v => v + '%'), v => { a.nex = num(v); aplicarMaximos(a); if (a.nex >= 50 && !a.afinidade) UI.toast('NEX 50%: escolha uma afinidade na caixa de Afinidade.'); this.salvar(); this.renderStats(); if (this.aba === 'RITUAIS') this.renderAba(); }, false, 'lista-nex');
       if (k === 'dist') UI.dropdown(b, Object.keys(DISTRIBUICOES).map(x => `${x} (${DISTRIBUICOES[x][0]} PV / ${DISTRIBUICOES[x][1]} PD)`), v => { a.distribuicao = v.split(' ')[0]; aplicarMaximos(a); this.salvar(); this.renderStats(); });
     });
+    $$('.pt[data-pt]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const v = a[b.dataset.pt], i = +b.dataset.i; v.a = i < v.a ? i : i + 1; this.salvar(); this.atualizarBarra(b.dataset.pt); });
     $$('[data-bar]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const v = a[b.dataset.bar]; v.a = Math.max(-99, Math.min(v.m, v.a + +b.dataset.d)); this.salvar(); this.atualizarBarra(b.dataset.bar); });
     $$('[data-bv]', el).forEach(i => i.onchange = () => {
       const k = i.dataset.bv, v = a[k];
