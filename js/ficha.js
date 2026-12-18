@@ -38,10 +38,10 @@ const limiteRituais = a => Math.floor(valorAttr(a, 'men') / 2);
 
 const Ficha = {
   a: null, id: null, aba: 'COMBATE', editAttr: false, podeEditar: true, souMestre: false, _t: null, _unsub: null, _sujo: false, logLocal: [], secao: 'info',
-  mods: { bonus: [], dt: 7, sangue: false }, ultimo: null,
+  mods: { bonus: [], dt: '', sangue: false }, ultimo: null,
 
   async abrir(id, root) {
-    this.id = id; this.secao = document.documentElement.classList.contains('modo-pip') ? 'attr' : 'info'; this.aba = 'COMBATE'; this.editAttr = false; this.logLocal = []; this.mods = { bonus: [], dt: 7, sangue: false }; this.ultimo = null;
+    this.id = id; this.secao = document.documentElement.classList.contains('modo-pip') ? 'attr' : 'info'; this.aba = 'COMBATE'; this.editAttr = false; this.logLocal = []; this.mods = { bonus: [], dt: '', sangue: false }; this.ultimo = null;
     root.innerHTML = '<div class="vazio" style="text-align:center">Carregando ficha…</div>';
     let a = null;
     try { a = await DB.get('agents/' + id); }
@@ -512,10 +512,8 @@ const Ficha = {
   renderMods() {
     const el = $('.mods-row', this.root); if (!el) return;
     const m = this.mods;
-    el.innerHTML = `<div class="mods-l"><span>DT</span><input class="sheet-input livre mods-dt" type="number" value="${m.dt === '' ? '' : num(m.dt)}" placeholder="—" title="Dificuldade dos testes (apague para rolar sem DT)"></div>
-      <div class="mods-bonus">${[4, 6, 8, 10, 12].map(f => `<button class="mb" data-mb="${f}" title="Somar +d${f} na próxima rolagem">+d${f}</button>`).join('')}</div>
+    el.innerHTML = `<div class="mods-bonus">${[4, 6, 8, 10, 12].map(f => `<button class="mb" data-mb="${f}" title="Somar +d${f} na próxima rolagem">+d${f}</button>`).join('')}</div>
       <div class="mods-sel">${m.bonus.map((f, i) => `<button class="chip-b" data-rmb="${i}" title="Remover">+d${f} ×</button>`).join('')}${m.sangue ? '<span class="chip-b sangue">sangue</span>' : ''}${!m.bonus.length && !m.sangue ? '<small>Bônus da próxima rolagem</small>' : ''}</div>`;
-    const dt = $('.mods-dt', el); dt.onchange = () => { m.dt = dt.value === '' ? '' : num(dt.value); };
     $$('[data-mb]', el).forEach(b => b.onclick = () => { if (m.bonus.length >= 2) return UI.toast('No máximo 4 dados por teste: atributo, perícia e 2 bônus.'); m.bonus.push(+b.dataset.mb); this.renderMods(); });
     $$('[data-rmb]', el).forEach(b => b.onclick = () => { m.bonus.splice(+b.dataset.rmb, 1); this.renderMods(); });
   },

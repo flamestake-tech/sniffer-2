@@ -125,15 +125,14 @@ const Rolagens = {
     const s = [];
     if (t.falhaCritica) s.push('<span class="selo-r s-fc">FALHA CRÍTICA</span>');
     else if (t.critico) s.push('<span class="selo-r s-cr">CRÍTICO</span>');
-    if (t.sucesso === true && !t.critico) s.push('<span class="selo-r s-ok">SUCESSO</span>');
-    if (t.sucesso === false && !t.falhaCritica) s.push('<span class="selo-r s-no">FALHA</span>');
+    // Sucesso e falha comuns ficam com o mestre (a DT pode mudar): só os críticos, que vêm dos próprios dados, ganham selo.
     return s.join('');
   },
   chips(t) {
     const pav = t.pavor ? `<span class="chip-d pavor" title="Dado de pavor (d${t.pavor.f}): anula os dados menores que ele${t.pavor.v === 1 ? ' — saiu 1, o medo passou' : ''}">${dadoSVG(t.pavor.f, t.pavor.v, '#c0303a', '', true)}<small>PAVOR</small></span>` : '';
     return (t.valores || []).map(x => `<span class="chip-d ${x.usado ? '' : 'fora'} ${x.anulado ? 'anulado' : ''} ${x.tipo}" title="${esc(x.rot)} (d${x.f})${x.anulado ? ' — anulado pelo pavor' : ''}">${dadoSVG(x.f, x.v, x.tipo === 'sangue' ? '#d4333b' : x.tipo === 'bonus' ? '#a9c4f2' : '#5A8AE6', '', true)}<small>${esc(x.rot)}</small></span>`).join('') + pav + (t.fixo ? `<span class="chip-fixo">${t.fixo > 0 ? '+' : ''}${t.fixo}</span>` : '');
   },
-  linhaTxt(t) { return (t.valores || []).map(x => `${x.rot} ${x.v}${x.anulado ? ' (anulado)' : ''}`).join(' + ') + (t.pavor ? ` · Pavor d${t.pavor.f}: ${t.pavor.v}` : '') + (t.fixo ? ` ${t.fixo > 0 ? '+' : '−'} ${Math.abs(t.fixo)}` : '') + ` · RA ${t.ra} · RB ${t.rb}${t.dt != null ? ' · DT ' + t.dt : ''}`; },
+  linhaTxt(t) { return (t.valores || []).map(x => `${x.rot} ${x.v}${x.anulado ? ' (anulado)' : ''}`).join(' + ') + (t.pavor ? ` · Pavor d${t.pavor.f}: ${t.pavor.v}` : '') + (t.fixo ? ` ${t.fixo > 0 ? '+' : '−'} ${Math.abs(t.fixo)}` : '') + ` · RA ${t.ra} · RB ${t.rb}`; },
   mostrar(r) {
     if (typeof tocarDado === 'function') tocarDado();
     const c = UI.toastBox(); const t = document.createElement('div'); t.className = 'toast-roll o2';
@@ -142,7 +141,7 @@ const Rolagens = {
       const tt = r.teste;
       const fal = tt.efeitoFalha ? `<div class="tr-fc"><b>${tt.efeitoFalha[0]}. ${esc(tt.efeitoFalha[1])}:</b> ${esc(tt.efeitoFalha[2])}</div>` : '';
       const dano = r.tipo === 'ataque2' && r.dano ? `<div class="cel dano"><b>${r.dano.total}</b><small>DANO</small><div class="tip">${esc(r.dano.tip)}</div></div>` : '';
-      t.innerHTML = `${hexSkin(sk)}<div class="tr-main"><div class="tr-tit">${esc(r.titulo)}${this.selos(tt)}</div><div class="tr-chips">${this.chips(tt)}</div><div class="tr-rarb">RA ${tt.ra} · RB ${tt.rb}${tt.dt != null ? ' · DT ' + tt.dt : ''}${r.nota ? ' · ' + esc(r.nota) : ''}</div>${tt.todosAnulados ? '<div class="tr-av">O pavor anulou todos os dados.</div>' : ''}${tt.pavorVencido ? '<div class="tr-pav">O dado de pavor saiu 1: o medo passou.</div>' : ''}${fal}${tt.aviso ? `<div class="tr-av">${esc(tt.aviso)}</div>` : ''}</div>
+      t.innerHTML = `${hexSkin(sk)}<div class="tr-main"><div class="tr-tit">${esc(r.titulo)}${this.selos(tt)}</div><div class="tr-chips">${this.chips(tt)}</div><div class="tr-rarb">RA ${tt.ra} · RB ${tt.rb}${r.nota ? ' · ' + esc(r.nota) : ''}</div>${tt.todosAnulados ? '<div class="tr-av">O pavor anulou todos os dados.</div>' : ''}${tt.pavorVencido ? '<div class="tr-pav">O dado de pavor saiu 1: o medo passou.</div>' : ''}${fal}${tt.aviso ? `<div class="tr-av">${esc(tt.aviso)}</div>` : ''}</div>
         <div class="tr-res2"><div class="cel ${tt.critico ? 'crit' : ''} ${tt.falhaCritica ? 'fcrit' : ''}"><b>${tt.total}</b><small>${r.tipo === 'ataque2' ? 'ATAQUE' : 'TOTAL'}</small></div>${dano}</div><button class="icon-btn x">${IC.x}</button>`;
     } else {
       t.innerHTML = `${hexSkin(sk)}<div><div class="tr-tit">${esc(r.titulo)}</div><div class="tr-det">${esc(r.det)}</div></div><div class="tr-eq">=</div><div class="tr-res">${r.total}</div><button class="icon-btn x">${IC.x}</button>`;
