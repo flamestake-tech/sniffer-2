@@ -17,6 +17,7 @@ H('Executor', 'Homebrew', 'Tenacidade', 'Você se recusa a cair. Recebe +1d4 em 
 // ---------- Analista ----------
 H('Analista', 'Oficiais', 'Amor pela descoberta', 'Quando examina um ponto de interesse e recebe uma informação nova, você recupera 1 PD.', 'Você recupera 2 PD.');
 H('Analista', 'Oficiais', 'Olhar infalível', 'Em testes para examinar, você pode gastar 2 PD para rolar de novo um dos dados.', 'Você pode rolar de novo um dado sem custo, uma vez por teste.');
+H('Analista', 'Oficiais', 'Curandeiro', 'Gaste uma ação e 2 PD para tratar um aliado: teste de Medicina (DT 7). Se passar, ele recupera PV iguais à RA do teste. Só uma vez por cena em cada alvo. (Ficha do Irmão Cavan, playtest beta.)', '');
 H('Analista', 'Oficiais', 'Leitura de combate', 'Em combate, sempre que gasta uma ação para se defender, você recebe um marcador de análise.', 'Você recebe dois marcadores.');
 H('Analista', 'Homebrew', 'Análise instintiva', 'Você analisa por hábito todo ambiente. No início de cada cena, recebe 2 marcadores de análise.', 'Na primeira vez em cada cena que gastar marcadores, cada marcador muda o dado em até 2 pontos.', 1);
 H('Analista', 'Homebrew', 'Análise rápida', 'Uma vez por rodada, você pode gastar 1 PD para receber um marcador de análise como ação livre.', 'Você também pode gastar 3 PD para receber dois marcadores de uma vez.', 1);

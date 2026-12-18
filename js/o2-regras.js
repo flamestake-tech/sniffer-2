@@ -147,9 +147,15 @@ const VOCACOES = [
   ['Operário', 'Ferramentas do trabalho', 'Você sabe usar armas corpo a corpo marciais e, ao atacar com uma, pode gastar 2 PD para somar +1d6 no teste.', 'Você também pode gastar 4 PD para somar +1d10.', 1],
   ['Religioso', 'Palavras de fé', 'Gaste uma ação e 3 PD e faça um teste de Aptidão (Humanas) contra DT 7. Se passar, aliados em alcance curto que te ouvem recebem PD temporários iguais à RA até o fim da cena.', 'Efeitos seus que curam PD ou dão PD temporários rendem +3.', 1],
   ['Teórico da conspiração', 'Eu já sabia!', 'Dano emocional de efeitos paranormais contra você cai um passo de dado.', 'Seu NEX conta como 20% maior para resistir à presença perturbadora.', 1],
-  ['Ferreira', 'Segredo do aço', 'Você sabe usar equipamentos marciais. Além disso, se estiver vestindo um item que forneça pontos de armadura, ele fornece 1 ponto de armadura adicional. (Playtest beta, cenário medieval.)', ''],
   ['Trambiqueiro', 'Impostor', 'Você pode gastar 2 PD para trocar a perícia de qualquer teste por Enganação (o atributo continua o mesmo).', 'Ao usar isso, você também pode trocar o atributo por Emoção.', 1],
+  // Playtest beta (fichas prontas do cenário medieval): os mesmos poderes, com nomes de época
+  ['Aristocrata', 'Herança', 'Sua categoria de riqueza aumenta em 1 (na prática, você começa com itens melhores). Versão medieval do Magnata (playtest beta).', 'Aumenta em 2.'],
+  ['Viking', 'Sorrateiro', 'Em testes de Crime ou Furtividade, você pode gastar 3 PD para somar +1d8. Versão medieval do Infiltrador (playtest beta).', 'O bônus vira +1d12.'],
 ].map(([nome, hab, desc, aprimorado, hb]) => ({ nome, hab, desc, aprimorado, hb: !!hb }));
+// Vocações confirmadas nas fichas prontas do playtest beta (deixam de ser marcadas como especulação)
+VOCACOES.forEach(v => { if (['Infiltrador', 'Adestrador', 'Ferreiro', 'Herborista', 'Professor', 'Magnata', 'Talentoso', 'Explorador'].includes(v.nome)) v.hb = false; });
+// Nomes no feminino usados nas fichas (Ferreira, Talentosa) apontam para a mesma vocação
+const VOC_ALIAS = { Ferreira: 'Ferreiro', Talentosa: 'Talentoso', Aristocrata: 'Magnata', Viking: 'Infiltrador' };
 
 // ---------- Níveis e patamares ----------
 const PATAMARES = [
@@ -204,8 +210,8 @@ function vocacaoBonus(a) {
   return {
     pv: v === 'Desgarrado' ? (ap ? 12 : 6) : 0,
     pd: v === 'Resoluto' ? (ap ? 12 : 6) : 0,
-    riqueza: v === 'Magnata' ? (ap ? 2 : 1) : 0,
-    pa: v === 'Ferreiro' ? (ap ? 2 : 1) : 0,
+    riqueza: (v === 'Magnata' || v === 'Aristocrata') ? (ap ? 2 : 1) : 0,
+    pa: (v === 'Ferreiro' || v === 'Ferreira') ? (ap ? 2 : 1) : 0,
   };
 }
 function calcMaximos(a) {
@@ -269,7 +275,7 @@ function aplicarMaximos(a, forcar) {
 function paArmaduras(a) {
   const eq = (a.inventario || []).filter(i => i.tipoItem === 'armadura' && i.equipado);
   if (!eq.length) return 0;
-  return eq.reduce((s, i) => s + num(i.pa) + (i.especiais || []).filter(t => t === 'Resistente').length, 0) + vocacaoBonus(a).pa + (a.vocacao === 'Ferreira' ? 1 : 0);
+  return eq.reduce((s, i) => s + num(i.pa) + (i.especiais || []).filter(t => t === 'Resistente').length, 0) + vocacaoBonus(a).pa;
 }
 // Valor de uma perícia (ou de uma área de Aptidão: "aptidao:0")
 function periciaDe(a, id) {

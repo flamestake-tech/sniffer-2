@@ -13,7 +13,7 @@ function ataquesDoAgente(a) {
     const esp = i.especiais || [];
     const bonus = num(i.bonus) + esp.filter(e => e === 'Afiada' || e === 'Cruel').length + bonusVocacaoArma(a, i);
     return { id: 'inv-' + i.id, invId: i.id, nome: i.nome, pericia: i.distancia ? 'pontaria' : 'luta', dano: bonus ? 'RA+' + bonus : 'RA',
-      atk: num(i.atk) + esp.filter(e => e === 'Certeira' || e === 'Precisa').length, critMin: esp.includes('Ameaçadora') ? 5 : 6,
+      atk: num(i.atk) + esp.filter(e => e === 'Certeira' || e === 'Precisa').length, critMin: esp.includes('Ameaçadora') ? 5 : (num(i.critMin) || 6),
       tracos: (i.tracos || []).concat(esp), municao: i.municao || '', desc: i.desc || '', doInventario: true };
   });
   const voc = a.vocacao === 'Lutador' ? (a.vocacaoAprimorada ? 'RA+3' : 'RA+1') : 'RB';
@@ -717,7 +717,7 @@ const Ficha = {
         box.appendChild(UI.acc({ titulo: P.habilidade, sub: `<span class="tag-perfil" style="background:${P.cor}">${esc(a.perfil.toUpperCase())}</span>`, corpo: `<p>${esc(P.texto)}</p><p class="${niv >= 1 ? '' : 'apagado'}"><span class="roxo">Aprimorado:</span> ${esc(P.aprimorado)}</p><p class="${niv >= 2 ? '' : 'apagado'}"><span class="roxo">Máximo:</span> ${esc(P.maximo)}</p>`, direita: sel }));
       }
       // Habilidade da vocação
-      const V = VOCACOES.find(v => v.nome === a.vocacao);
+      const V = VOCACOES.find(v => v.nome === a.vocacao) || VOCACOES.find(v => v.nome === VOC_ALIAS[a.vocacao]);
       if (V && (!f || normal(V.hab).includes(f))) {
         const sel = document.createElement('div'); sel.className = 'pil-row';
         sel.innerHTML = pilula(!!a.vocacaoAprimorada, a.vocacaoAprimorada ? 'Aprimorada' : 'Aprimorar', 'data-va="1"');
