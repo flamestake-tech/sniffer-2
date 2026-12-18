@@ -11,13 +11,13 @@ Os textos estão resumidos com palavras próprias.
 
 ## Situação atual
 
-Por enquanto o site roda **sem Firebase (modo local)**: as fichas ficam salvas só no navegador de quem usa, sem login do Google e sem campanhas compartilhadas entre pessoas. Dá pra exportar e importar backup pelo menu do avatar. Para ligar o Firebase depois, devolva ao `index.html` os quatro scripts do Firebase (iguais aos do Sniff3r) e publique o `firestore.rules`.
+O site usa o **Firebase** (login com Google + Firestore) no projeto próprio do Sniff3r 2 (`sniff3r-2`). Fichas feitas antes, no modo local, podem ser enviadas pra conta em **Ver Perfil → Enviar fichas deste navegador pra minha conta**.
 
 ## Como funciona
 
 Site estático (HTML, CSS e JavaScript puro, sem build), igual ao Sniff3r. Roda no GitHub Pages.
 
-- **Login e dados:** usa o **mesmo projeto Firebase do Sniff3r** (`sniff3r-a5266`). O login com Google e o perfil (nome e foto) são os mesmos, mas fichas, campanhas e homebrew ficam em coleções separadas, com o prefixo `o2_` (`o2_agents`, `o2_campaigns`, `o2_homebrew`). Nada do Sniff3r (Ordem 1) é misturado.
+- **Login e dados:** projeto Firebase próprio (`sniff3r-2`), separado do Sniff3r (Ordem 1). As coleções têm o prefixo `o2_` (`o2_agents`, `o2_campaigns`, `o2_homebrew`, `o2_textos`); o perfil fica em `users`.
 - **Modo local:** sem o Firebase, roda só no navegador (dados no `localStorage`).
 
 ## Publicar
@@ -25,7 +25,7 @@ Site estático (HTML, CSS e JavaScript puro, sem build), igual ao Sniff3r. Roda 
 1. Crie um repositório novo (ex.: `sniffer-2`) e suba todos os arquivos desta pasta na raiz.
 2. **Settings → Pages → Deploy from a branch → main / (root).**
 3. **Firestore → Regras:** cole o `firestore.rules` desta pasta e clique em **Publicar**. Ele já traz as regras do Sniff3r **e** as do Sniff3r 2 juntas, então serve para os dois sites.
-4. O domínio `flamestake-tech.github.io` já está autorizado no Firebase (é o mesmo do Sniff3r). Se publicar em outro domínio, adicione-o em **Authentication → Configurações → Domínios autorizados**.
+4. Adicione o domínio `flamestake-tech.github.io` em **Authentication → Configurações → Domínios autorizados** do projeto `sniff3r-2`.
 
 ## O que tem
 

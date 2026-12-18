@@ -167,3 +167,4 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .vin-desc:focus { outline: none; border-color: var(--roxo); }
 @media (max-width: 760px) { .vin-lista { grid-template-columns: 1fr; } }
 .criar-nesta { margin-bottom: 14px; } .criar-nesta .btn { width: 100%; padding: 10px; font-size: 13px; }
+.perfil-extra.migrar { flex-direction: column; align-items: flex-start; gap: 8px; } .perfil-extra.migrar p { margin: 0; font-size: 13px; color: #ccc; }

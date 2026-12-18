@@ -1,4 +1,4 @@
-// Regras de segurança do Firestore do Sniff3r e do Sniff3r 2 (mesmo projeto, coleções separadas).
+// Regras de segurança do Firestore (servem para o projeto do Sniff3r 2; as coleções do Sniff3r 1 aqui não atrapalham).
 // Cole este arquivo inteiro em: Console do Firebase > Firestore Database > Regras > Publicar.
 rules_version = '2';
 service cloud.firestore {

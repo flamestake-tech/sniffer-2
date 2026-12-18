@@ -173,6 +173,26 @@ const DB = {
     return q.onSnapshot(s => cb(s.docs.map(d => Object.assign({ id: d.id }, d.data()))));
   },
 
+  // Fichas que ficaram no modo local deste navegador (antes de ligar o Firebase)
+  _locaisBrutos() { let d = {}; try { d = JSON.parse(localStorage.getItem('sniff3r2-db')) || {}; } catch (e) {} return d; },
+  _migrados() { try { return JSON.parse(localStorage.getItem('sniff3r2-migrados')) || []; } catch (e) { return []; } },
+  locaisPendentes() {
+    const d = this._locaisBrutos(), feitos = this._migrados();
+    return Object.keys(d).filter(k => /^o2_(agents|homebrew)\/[^/]+$/.test(k) && !feitos.includes(k));
+  },
+  async enviarLocais() {
+    const d = this._locaisBrutos(), feitos = this._migrados(); let n = 0;
+    for (const k of this.locaisPendentes()) {
+      const [col, id] = k.split('/'), doc = JSON.parse(JSON.stringify(d[k]));
+      doc.owner = this.user.uid;
+      if (col === 'o2_agents') { doc.campanhaId = ''; doc.campanhaNome = ''; }
+      await this.fs.doc(k).set(doc);
+      feitos.push(k); if (col === 'o2_agents') n++;
+      try { localStorage.setItem('sniff3r2-migrados', JSON.stringify(feitos)); } catch (e) {}
+    }
+    return n;
+  },
+
   // Exportar / importar (modo local)
   exportar() { return JSON.stringify({ user: this.user, db: this._all() }); },
   importar(txt) { const o = JSON.parse(txt); this._cache = o.db || {}; this._persist(); },

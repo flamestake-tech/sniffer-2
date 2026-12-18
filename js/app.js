@@ -66,12 +66,14 @@ const App = {
           <div class="pf-linha"><h3>Nome</h3><input class="pf-nome" value="${esc(u.nome || '')}" ${DB.modo === 'firebase' ? '' : ''}></div>
         </div>
       </div>
+      ${DB.modo === 'firebase' && DB.locaisPendentes().length ? `<div class="perfil-extra migrar"><p>Este navegador tem <b>${DB.locaisPendentes().length}</b> ficha(s) do modo local que ainda não estão na sua conta.</p><button class="btn env-locais">Enviar fichas deste navegador pra minha conta</button></div>` : ''}
       ${DB.modo === 'local' ? `<div class="perfil-extra"><button class="btn-sec exp">Exportar backup</button><button class="btn-sec imp">Importar backup</button></div>` : ''}
     </div>`;
     $('.deslogar', main).onclick = () => DB.logout().then(() => location.hash = '#/agentes');
     const nome = $('.pf-nome', main);
     nome.onchange = () => { const v = nome.value.trim() || 'Agente'; nome.value = v; DB.atualizarPerfil({ nome: v }); UI.toast('Nome salvo.'); };
     $('.perfil-foto', main).onclick = async () => { const img = await UI.escolherImagem(300); if (img) { DB.atualizarPerfil({ foto: img }); this.perfil(main); } };
+    const el = $('.env-locais', main); if (el) el.onclick = async () => { el.disabled = true; el.textContent = 'Enviando…'; try { const n = await DB.enviarLocais(); UI.toast(n + ' ficha(s) enviada(s) pra sua conta.'); } catch (e) { console.warn(e); UI.toast('Não consegui enviar. Tente de novo.'); } this.perfil(main); };
     const ex = $('.exp', main); if (ex) ex.onclick = () => { const b = new Blob([DB.exportar()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'sniff3r-2-backup.json'; a.click(); };
     const im = $('.imp', main); if (im) im.onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = () => { const r = new FileReader(); r.onload = () => { try { DB.importar(r.result); UI.toast('Backup importado.'); } catch (e) { UI.toast('Arquivo inválido.'); } }; r.readAsText(i.files[0]); }; i.click(); };
   },
