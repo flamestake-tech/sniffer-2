@@ -249,14 +249,16 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .mini-pav.on b { color: #ff6b75; }
 .vin-linha { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .vin-linha .vin-acoes { margin-left: auto; }
 
-/* Fim de cena: no celular fica na aba de atributos, perto do ímpeto, da lesão e do trauma */
-.fim-cena-mob { display: none; }
+/* Fim de cena: fica na coluna dos atributos, perto do ímpeto, da lesão e do trauma (celular e computador) */
+.ficha-tools [data-act="cena"] { display: none; }
+.fim-cena-mob { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 16px 0 8px; }
+.fim-cena-mob.hide { display: none; }
+.fcm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 190px; padding: 10px 24px; border: none; border-radius: 999px; background: linear-gradient(180deg, #6f9bf0, #3a68c4); color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 4px 0 #22437f, 0 6px 16px rgba(58, 104, 196, .45); cursor: pointer; transition: filter .12s; }
+.fcm-btn:hover { filter: brightness(1.1); }
+.fcm-btn svg { width: 17px; height: 17px; fill: #fff; }
+.fcm-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #22437f, 0 2px 8px rgba(58, 104, 196, .45); }
+.fim-cena-mob small { font-size: 10px; color: #8ea3c8; text-align: center; }
 @media (max-width: 760px) {
-  .ficha-tools [data-act="cena"] { display: none; }
-  .fim-cena-mob { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 16px 0 8px; }
-  .fcm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 210px; padding: 12px 26px; border: none; border-radius: 999px; background: linear-gradient(180deg, #6f9bf0, #3a68c4); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 4px 0 #22437f, 0 6px 16px rgba(58, 104, 196, .45); cursor: pointer; }
-  .fcm-btn svg { width: 18px; height: 18px; fill: #fff; }
-  .fcm-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #22437f, 0 2px 8px rgba(58, 104, 196, .45); }
-  .fim-cena-mob small { font-size: 11px; color: #8ea3c8; text-align: center; }
-  .fim-cena-mob.hide { display: none; }
+  .fcm-btn { min-width: 210px; padding: 12px 26px; font-size: 16px; }
+  .fim-cena-mob small { font-size: 11px; }
 }
