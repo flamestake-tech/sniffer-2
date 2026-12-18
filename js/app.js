@@ -116,7 +116,7 @@ const App = {
         <div class="nome-txt">
           <h2>De onde vem o nome "Sniff3r"</h2>
           <p>O Sniff3r, ou Desfragmentador, é uma <b>criatura de Energia homebrew</b>, criada pela desenvolvedora do site. Ela nasceu de um medo bem atual: o de ter os próprios dados expostos — senhas vazadas, conversas privadas lidas por estranhos, rostos reconhecidos sem permissão. Cada vez que alguém sente esse arrepio, um pouco da angústia escorre pro Outro Lado; somada, ganhou forma.</p>
-          <p>Ela se manifesta como um vulto instável de metal e fibra ótica, com uma tela no lugar do rosto onde pisca um quadrado de luz roxa. Não quer matar: quer <b>coletar</b>. Invade memórias, arranca segredos e fica mais forte a cada dado roubado. O nome do site é uma homenagem a ela — e um lembrete de cuidar dos seus dados. No Sniff3r 2 ela ganhou uma ficha adaptada ao novo sistema, na aba <b>Ameaças</b>, no elemento Energia.</p>
+          <p>Ela se manifesta como um vulto instável de metal e fibra ótica, com uma tela no lugar do rosto onde pisca um quadrado de luz azul. Não quer matar: quer <b>coletar</b>. Invade memórias, arranca segredos e fica mais forte a cada dado roubado. O nome do site é uma homenagem a ela — e um lembrete de cuidar dos seus dados. No Sniff3r 2 ela ganhou uma ficha adaptada ao novo sistema, na aba <b>Ameaças</b>, no elemento Energia.</p>
         </div>
       </section>
 
@@ -126,7 +126,7 @@ const App = {
           <h2>Sobre o projeto</h2>
           <p>O <b>Sniff3r 2</b> é o irmão do Sniff3r, feito para testar o <b>Ordem Paranormal 2</b> com os amigos enquanto o sistema está em playtest. O layout é o mesmo; as regras, os textos e os cálculos foram reescritos para o novo sistema, com palavras próprias.</p>
           <p>Obrigado à comunidade pelo documento de engenharia reversa do Ordem 2 e aos desenvolvedores do C.R.I.S., que inspiraram a interface original.</p>
-          <p class="sobre-aviso"><b>Uso somente com autorização.</b> O site, o código e o visual são da desenvolvedora do Sniff3r. Não é permitido usar, copiar, hospedar ou redistribuir o site, no todo ou em parte, sem autorização dela.</p>
+          <p class="sobre-aviso"><b>Uso restrito:</b> Não é permitido usar este site sem autorização da desenvolvedora.</p>
           <p>Projeto <b>não oficial</b>, sem vínculo com a Jambô Editora, o Cellbit, a equipe de Ordem Paranormal ou o criador do C.R.I.S. <b>Sem fins lucrativos</b>: não há venda, anúncio ou qualquer forma de monetização. Uso destinado apenas aos participantes das mesas.</p>
         </div>
       </section>

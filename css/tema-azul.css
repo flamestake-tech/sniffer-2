@@ -326,3 +326,10 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
   .modo-pip .entrar-mob { display: none; }
   .gv-entrar { margin-left: auto; }
 }
+
+/* Início: seções do nome e "Sobre o projeto" em azul */
+.home-nome { background: linear-gradient(90deg, #0c1526, #0a0f18); border-color: #1f3250; }
+.home-nome .nome-art { box-shadow: 0 6px 20px rgba(0, 0, 0, .5), 0 0 0 1px #2c4a78; }
+.nome-txt p { color: #b9c4d8; }
+.home-sobre { background: #0b1220; border-color: #1c2b45; }
+.home-sobre p { color: #b9c4d8; }

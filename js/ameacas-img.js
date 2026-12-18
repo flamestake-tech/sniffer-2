@@ -4,5 +4,5 @@ const IMG_AMEACA = {
   'succ': 'img/embed/ameacas-img-succ.webp',
   'espreitador': 'img/embed/ameacas-img-espreitador.webp',
   'ciborgue': 'img/embed/ameacas-img-ciborgue.webp',
-  'sniff3r': 'img/embed/ameacas-img-sniff3r.webp',
+  'sniff3r': 'img/embed/ameacas-img-sniff3r.webp?v=azul',
 };
