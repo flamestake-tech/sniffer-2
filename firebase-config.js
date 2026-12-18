@@ -11,3 +11,6 @@ window.FIREBASE_CONFIG = {
 };
 // Nome exibido no cabeçalho
 window.SITE_NOME_O2 = "Sniff3r 2";
+// ID do cliente OAuth "Web client (auto created by Google Service)" do projeto sniff3r-2.
+// Precisa ter https://flamestake-tech.github.io em "Origens JavaScript autorizadas" (Google Cloud > APIs e serviços > Credenciais).
+window.GOOGLE_CLIENT_ID = "913410326678-q2b77sa3q510e2pjccj9maq7odfj4i8d.apps.googleusercontent.com";
