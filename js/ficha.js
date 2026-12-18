@@ -166,14 +166,8 @@ const Ficha = {
       <p><b>Abraçando o pavor.</b> Antes de um teste, gaste 5 PD para transformar o dado de pavor em um dado bônus nesse teste. O medo acaba.</p>
       <p class="fonte-hb">Regra do playtest beta do Ordem 2.</p></div>` });
   },
-  // Executor: falhar enche o ímpeto
-  aposTeste(t) {
-    const a = this.a;
-    if (a.perfil === 'Executor' && t.sucesso === false && this.podeEditar) {
-      const ganho = num(a.perfilNivel) >= 2 ? 2 : 1, max = impetoMax(a);
-      if (num(a.impeto) < max) { a.impeto = Math.min(max, num(a.impeto) + ganho); this.salvar(); this.renderRecurso(); UI.toast(`Falhou: +${ganho} de ímpeto (${a.impeto}/${max}).`); }
-    }
-  },
+  // O ímpeto (e a análise) agora são marcados à mão: o mestre pode mudar a DT, então a ficha não decide sozinha se foi falha.
+  aposTeste() {},
   rolarPericia(id) { const p = periciaDe(this.a, id); this.testar({ titulo: p.nome, pericia: id }); },
   rolarAtributo(k) { const f = valorAttr(this.a, k); this.testar({ titulo: ATTR_NOME[k] + ' (atributo puro)', dados: [{ f, rot: ATTR_NOME[k].slice(0, 3).toUpperCase(), tipo: 'attr' }, { f, rot: ATTR_NOME[k].slice(0, 3).toUpperCase(), tipo: 'attr' }] }); },
   rolarLivre(expr) {
@@ -369,7 +363,6 @@ const Ficha = {
       const dados = [{ f: valorAttr(a, p.attr), rot: ATTR_NOME[p.attr].slice(0, 3).toUpperCase(), tipo: 'attr' }, { f: passoDado(p.d, num(p.passo)), rot: p.nome, tipo: 'per' }, ...extra];
       const t = this.testar({ titulo: k === 'lesoes' ? 'Teste de lesão' : 'Teste de trauma', dados, dt, nota: 'Teste nº ' + (num(a[k]) + 1) + ' na cena' });
       if (this.podeEditar) { a[k] = num(a[k]) + 1; this.salvar(); this.renderStats(); }
-      if (t.sucesso === false) UI.toast(k === 'lesoes' ? 'Falhou no teste de lesão: o mestre decide a lesão (no playtest simplificado, é morte).' : 'Falhou no teste de trauma: o mestre decide o trauma.');
     });
     $$('[data-t]', el).forEach(i => i.oninput = () => { a[i.dataset.t] = i.value; this.salvar(); });
     $$('[data-act="cena"]', el).forEach(b => b.onclick = () => this.acao('cena'));
@@ -755,19 +748,29 @@ const Ficha = {
     };
     lista();
   },
-  // Uma fase de conjuração: 1 PD, Ocultismo DT 10; passou soma RA, falhou soma RB e perde mais 2 PD
+  // Uma fase de conjuração: 1 PD e um teste de Ocultismo (DT 10, mas o mestre pode mudar).
+  // Depois da rolagem a pessoa diz se passou (soma a RA) ou falhou (soma a RB e perde mais 2 PD).
   conjurar(r) {
     const a = this.a; if (!this.podeEditar) return UI.toast('Você não pode editar esta ficha.');
     if (a.pd.a < 1) return UI.toast('Sem PD para conjurar.');
     const pa = paRitual(a, r, num(r.versao));
-    a.pd.a -= 1;
+    a.pd.a -= 1; this.salvar(); this.renderStats();
     const t = this.testar({ titulo: 'Conjuração: ' + r.nome, pericia: 'ocultismo', dt: 10, nota: '' });
-    let ganho = t.sucesso ? t.ra : t.rb, txt = '';
-    if (!t.sucesso) { a.pd.a -= 2; txt = ' Falhou: −2 PD extras.'; }
-    r.pts = num(r.pts) + ganho;
-    if (r.pts >= pa) { UI.toast(`${r.nome} conjurado! (${r.pts}/${pa})${txt}`); this.rolar({ tipo: 'teste', titulo: r.nome + ' — ritual conjurado', det: `Pontuação ${r.pts} de ${pa}`, total: r.pts }); r.pts = 0; }
-    else UI.toast(`+${ganho} na pontuação (${r.pts}/${pa}).${txt} Gaste 1 PD na próxima fase geral.`);
-    this.salvar(); this.renderStats();
+    const corpo = document.createElement('div');
+    corpo.innerHTML = `<p style="font-size:14px;line-height:1.6;margin:0 0 6px">Rolou <b>${t.total}</b> (RA ${t.ra}, RB ${t.rb}). A DT padrão é 10, mas vale a que o mestre disser.</p>
+      <p style="font-size:13px;color:#aab8d2;margin:0">Pontuação do ritual: ${num(r.pts)} de ${pa}.</p>`;
+    const m = UI.modal({ titulo: 'Conjuração: ' + r.nome, corpo, classe: 'pequeno', rodape: `<button class="btn-sec cj-falhou">Falhou (+RB ${t.rb}, −2 PD)</button><button class="btn cj-passou">Passou (+RA ${t.ra})</button>` });
+    const fim = passou => {
+      m.fechar();
+      const ganho = passou ? t.ra : t.rb; let txt = '';
+      if (!passou) { a.pd.a -= 2; txt = ' −2 PD extras.'; }
+      r.pts = num(r.pts) + ganho;
+      if (r.pts >= pa) { UI.toast(`${r.nome} conjurado! (${r.pts}/${pa})${txt}`); this.rolar({ tipo: 'teste', titulo: r.nome + ' — ritual conjurado', det: `Pontuação ${r.pts} de ${pa}`, total: r.pts }); r.pts = 0; }
+      else UI.toast(`+${ganho} na pontuação (${r.pts}/${pa}).${txt} Gaste 1 PD na próxima fase geral.`);
+      this.salvar(); this.renderStats(); if (this.aba === 'RITUAIS') this.renderAba();
+    };
+    $('.cj-passou', m.el).onclick = () => fim(true);
+    $('.cj-falhou', m.el).onclick = () => fim(false);
   },
 
   abaInventario(c) {
