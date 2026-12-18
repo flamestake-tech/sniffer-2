@@ -1,5 +1,5 @@
 // ===== Campanhas =====
-const CAPA_PADRAO = 'img/embed/campanhas-capa-padrao.webp';
+const CAPA_PADRAO = 'img/embed/campanhas-capa-padrao.webp?v=azul';
 
 const Campanhas = {
   async minhas() {
