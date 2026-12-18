@@ -46,7 +46,12 @@ const Ficha = {
     let a = null;
     try { a = await DB.get('agents/' + id); }
     catch (e) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada ou não existe mais.</div>'; return; }
-    if (!a) { root.innerHTML = '<div class="vazio" style="text-align:center">Ficha não encontrada.</div>'; return; }
+    if (!a) {
+      const local = DB.modo === 'local';
+      root.innerHTML = `<div class="wrap"><div class="vazio" style="text-align:center;max-width:520px;margin:40px auto;line-height:1.6"><b style="font-size:16px;color:#fff">Ficha não encontrada</b><br>${local ? 'Por enquanto as fichas ficam salvas só no aparelho (e no navegador) onde foram criadas. Se você criou essa ficha em outro aparelho, ela não aparece aqui. Para levar fichas de um aparelho para outro, use “Exportar backup” em Ver Perfil (menu do seu avatar) e depois “Importar backup” no outro aparelho.' : 'Essa ficha foi apagada ou o link está errado.'}<br><br><button class="btn ir-ag">Ir para meus Agentes</button></div></div>`;
+      $('.ir-ag', root).onclick = () => location.hash = '#/agentes';
+      return;
+    }
     let camp = null; if (a.campanhaId) { try { camp = await DB.get('campaigns/' + a.campanhaId); } catch (e) {} }
     this.souMestre = !!(camp && camp.owner === DB.user.uid);
     this.mapaUrl = camp ? linkSeguro(camp.mapa) : '';
