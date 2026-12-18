@@ -310,3 +310,4 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
   .ficha.o2 .ficha-foto .avatar-vazio { font-size: 30px; }
   .ficha.o2 .info-cols { width: 100%; }
 }
+.nav-ext::after { content: ' ↗'; font-size: .7em; opacity: .7; }

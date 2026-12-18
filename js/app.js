@@ -15,7 +15,7 @@ const App = {
     const u = DB.user;
     if (!u) return `<div class="header header-vazio"></div><div class="header-line"></div>`;
     return `<button class="hamb" aria-label="Menu">${IC.menu}</button><div class="header"><a class="logo" href="#/home"><img class="logo-img" src="${IMG_HOME.logo}" alt=""><span class="glitch-sm">${esc(SITE_NOME)}</span></a>
-      <nav class="nav">${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}</nav>
+      <nav class="nav">${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}<a href="https://flamestake-tech.github.io/sniff3r/" class="nav-ext" target="_blank" rel="noopener" title="Abrir o Sniff3r (Ordem Paranormal 1) numa nova aba">Sniff3r</a></nav>
       ${u ? `<button class="user-btn">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio" style="width:34px;height:34px;border-radius:50%">${esc((u.nome || '?')[0])}</span>`}</button>` : ''}</div>
       <div class="header-line"></div>${DB.modo === 'local' ? `<div class="aviso-local">Modo local: suas fichas ficam salvas só neste navegador. Use “Exportar backup” no menu do seu avatar para não perder nada.</div>` : ''}`;
   },
@@ -25,7 +25,7 @@ const App = {
     bg.innerHTML = `<div class="gaveta"><div class="gv-top"><button class="gv-x" aria-label="Fechar">${IC.x}</button>
         ${u ? `<button class="gv-user">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio">${esc((u.nome || '?')[0])}</span>`}</button>` : ''}</div>
       <div class="gv-logo"><img class="logo-img" src="${IMG_HOME.logo}" alt=""><span class="glitch-sm">${esc(SITE_NOME)}</span></div>
-      <nav>${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}</nav></div>`;
+      <nav>${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}<a href="https://flamestake-tech.github.io/sniff3r/" class="nav-ext" target="_blank" rel="noopener" title="Abrir o Sniff3r (Ordem Paranormal 1) numa nova aba">Sniff3r</a></nav></div>`;
     const fechar = () => { bg.classList.remove('on'); setTimeout(() => bg.remove(), 200); };
     bg.onclick = e => { if (e.target === bg) fechar(); };
     $('.gv-x', bg).onclick = fechar;
