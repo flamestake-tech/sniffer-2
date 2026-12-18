@@ -758,7 +758,7 @@ const Ficha = {
         <p><span class="roxo">Regras da comunidade (opcional):</span> <b>Motivação</b> — 3 PD para somar o valor de um vínculo em um teste, uma vez por sessão. <b>Projetar</b> — reduza um vínculo em 1 para anular uma perda de PD, uma vez por cena. No interlúdio: <b>Fortalecer</b> (teste DT 7 para voltar um vínculo a 3), <b>Novo vínculo</b> (teste DT 7, começa em 2), <b>Treinamento especial</b> e <b>Estudar ocultismo</b> (custam 1 ponto de vínculo).</p></details>`;
     c.appendChild(d);
     $('.inv-v', d).onchange = e => { if (!this.podeEditar) return; a.vinculoInvocado = e.target.checked; this.salvar(); };
-    $('.novo-v', d).onclick = () => { a.vinculos.push({ id: DB.id(), nome: '', desc: '', valor: 3, foto: '' }); this.salvar(); this.renderAba(); };
+    $('.novo-v', d).onclick = () => { a.vinculos.push({ id: DB.id(), nome: '', desc: '', valor: 0, foto: '' }); this.salvar(); this.renderAba(); };
     const box = $('.vin-lista', d);
     if (!a.vinculos.length) box.innerHTML = '<div class="vazio">Nenhum vínculo. Quem espera o seu agente voltar para casa?</div>';
     a.vinculos.forEach((v, i) => {
