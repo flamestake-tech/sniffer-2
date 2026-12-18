@@ -247,3 +247,4 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .mini-def { grid-template-columns: repeat(4, 1fr); }
 .mini-pav[data-pav] { cursor: pointer; }
 .mini-pav.on b { color: #ff6b75; }
+.vin-linha { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .vin-linha .vin-acoes { margin-left: auto; }

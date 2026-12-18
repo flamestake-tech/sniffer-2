@@ -812,8 +812,8 @@ const Ficha = {
       const el = document.createElement('div'); el.className = 'vin2';
       el.innerHTML = `<button class="vin-foto" title="${v.foto ? 'Trocar foto' : 'Colocar foto'}">${v.foto ? `<img src="${esc(v.foto)}" alt="">` : `<span class="vin-foto-ph">${IC.img || '+'}<small>foto</small></span>`}</button>
         <div class="vin-cab"><input class="vin-nome vn" value="${esc(v.nome)}" placeholder="Nome do vínculo">
-          <div class="vin-bolas" title="Valor do vínculo (0 a 3)">${[0, 1, 2].map(k => `<button class="vb ${k < val ? 'on' : ''}" data-b="${k}" aria-label="${k + 1}"></button>`).join('')}</div>
-          <div class="vin-acoes"><button class="mini-b" data-mot="1" title="Motivação (regra da comunidade): soma o valor do vínculo em um teste">Motivação</button><button class="icon-btn so-edicao rm" title="Remover vínculo">${IC.lixo}</button></div></div>
+          <div class="vin-linha"><div class="vin-bolas" title="Valor do vínculo (0 a 3)">${[0, 1, 2].map(k => `<button class="vb ${k < val ? 'on' : ''}" data-b="${k}" aria-label="${k + 1}"></button>`).join('')}</div>
+          <div class="vin-acoes"><button class="mini-b" data-mot="1" title="Motivação (regra da comunidade): soma o valor do vínculo em um teste">Motivação</button><button class="icon-btn so-edicao rm" title="Remover vínculo">${IC.lixo}</button></div></div></div>
         <textarea class="vin-desc vd" rows="3" placeholder="Quem é, o que vocês têm em comum, o que a Ordem pode tirar dessa relação…">${esc(v.desc)}</textarea>`;
       $('.vn', el).oninput = e => { v.nome = e.target.value; this.salvar(); };
       $('.vd', el).oninput = e => { v.desc = e.target.value; this.salvar(); };
