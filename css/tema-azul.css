@@ -49,7 +49,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--roxo) !important
 
 /* Ficha: colunas sobre um painel escuro emoldurado */
 .ficha.o2 { background: rgba(8, 10, 15, .72); padding: 18px 20px 22px; position: relative; }
-.ficha.o2::after { content: ''; position: absolute; inset: -4px; pointer-events: none; border: 18px solid transparent; border-image: var(--moldura) 32 / 18px / 0 stretch; opacity: .9; }
+.ficha.o2 { border: 1px solid rgba(90, 138, 230, .12); border-radius: 4px; }
 .ficha.o2 .pericias-tit, .ficha.o2 .info-line h3, .ficha.o2 .barra-lbl { color: #cfe0ff; }
 .barra { border-radius: 0; }
 .recurso, .afin { background: rgba(14, 18, 26, .85); }
@@ -64,7 +64,6 @@ input:focus, textarea:focus, select:focus { border-color: var(--roxo) !important
 
 @media (max-width: 760px) {
   .ficha.o2 { padding: 10px 8px 16px; }
-  .ficha.o2::after { border-width: 12px; border-image-width: 12px; }
 }
 
 /* ===== Fonte serifada condensada (estilo da ficha oficial) ===== */
@@ -147,7 +146,6 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 /* ===== Vínculos: foto, nome, três bolinhas e descrição embaixo ===== */
 .vin-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
 .vin2 { position: relative; display: grid; grid-template-columns: 74px 1fr; grid-template-areas: "foto cab" "desc desc"; gap: 10px 12px; background: rgba(12, 16, 24, .88); border: 1px solid #22304a; padding: 12px; }
-.vin2::after { content: ''; position: absolute; inset: -2px; pointer-events: none; border: 10px solid transparent; border-image: var(--moldura) 32 / 10px / 0 stretch; opacity: .7; }
 .vin-foto { grid-area: foto; width: 74px; height: 74px; padding: 0; border: 1px solid #5A8AE6; background: rgba(5, 8, 14, .9); overflow: hidden; cursor: pointer; position: relative; z-index: 3; box-shadow: 0 0 10px rgba(90, 138, 230, .2); }
 .vin-foto img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(.25) contrast(1.05); }
 .vin-foto-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; color: #6f8fc8; }
