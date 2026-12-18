@@ -573,75 +573,32 @@ const Ficha = {
         <td><input class="pr-outros" type="number" data-pp="${id}" value="${num(st.passo)}" title="Passos extras (itens, efeitos): +1 sobe o dado um passo"></td></tr>`;
     };
     let linhas = '';
-    const xBase = id => `<button class="per-rm so-edicao" data-perrm="${id}" title="Remover esta perícia da ficha" aria-label="Remover perícia">×</button>`;
-    periciasVisiveis(a).forEach(p => {
+    PERICIAS.forEach(p => {
       if (p.id === 'aptidao') {
         (a.aptidoes && a.aptidoes.length ? a.aptidoes : (a.aptidoes = [{ area: '', d: 4, attr: 'men', passo: 0 }])).forEach((ap, i) => {
           const nome = 'Aptidão';
           const extra = `<input class="apt-area" data-apta="${i}" list="lista-aptidoes" value="${esc(ap.area || '')}" placeholder="escolha ou digite" title="Área da Aptidão: escolha da lista ou escreva a sua" autocomplete="off"><span class="apt-bts so-edicao">${i === 0 ? `<button class="apt-add" data-aptadd="1" title="Outra área de Aptidão">+</button>` : `<button class="apt-add" data-aptrm="${i}" title="Remover área">×</button>`}</span>`;
           linhas += linha('aptidao:' + i, nome, ap, extra);
         });
-      } else linhas += linha(p.id, p.nome, periciaDe(a, p.id), xBase(p.id));
+      } else linhas += linha(p.id, p.nome, periciaDe(a, p.id));
     });
-    (a.periciasExtras || []).forEach(x => { linhas += linha(x.id, x.nome || 'Perícia', x, `<span class="per-nova" title="Perícia criada por você">★</span>` + xBase(x.id)); });
-    const ocultas = (a.periciasOcultas || []).length;
-    const gastos = periciasVisiveis(a).filter(p => p.id !== 'aptidao').reduce((s, p) => s + custoPericia(periciaDe(a, p.id).d), 0) + (periciasVisiveis(a).some(p => p.id === 'aptidao') ? (a.aptidoes || []).reduce((s, ap) => s + custoPericia(ap.d), 0) : 0) + (a.periciasExtras || []).reduce((s, x) => s + custoPericia(x.d), 0) - (a.vocacao === 'Dedicado' && a.dedicada ? (a.vocacaoAprimorada ? 4 : 3) : 0);
-    el.innerHTML = `<div class="pericias-tit">PERÍCIAS</div><div class="mods-row"></div><table class="pericias o2"><thead><tr><th></th><th class="l">PERÍCIA</th><th>ATRIB.</th><th>DADO</th><th>Passo</th></tr></thead><tbody>${linhas}</tbody></table><div class="per-acoes so-edicao"><button class="per-add" data-peradd="1">+ Adicionar perícia</button>${ocultas ? `<button class="per-rest" data-perrest="1">Restaurar removidas (${ocultas})</button>` : ''}</div><datalist id="lista-aptidoes">${APTIDAO_AREAS.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+    const gastos = PERICIAS.filter(p => p.id !== 'aptidao').reduce((s, p) => s + custoPericia(periciaDe(a, p.id).d), 0) + (a.aptidoes || []).reduce((s, ap) => s + custoPericia(ap.d), 0) - (a.vocacao === 'Dedicado' && a.dedicada ? (a.vocacaoAprimorada ? 4 : 3) : 0);
+    el.innerHTML = `<div class="pericias-tit">PERÍCIAS</div><div class="mods-row"></div><table class="pericias o2"><thead><tr><th></th><th class="l">PERÍCIA</th><th>ATRIB.</th><th>DADO</th><th>Passo</th></tr></thead><tbody>${linhas}</tbody></table><datalist id="lista-aptidoes">${APTIDAO_AREAS.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <div class="pericias-nota">Pontos de perícia: <b>${gastos}</b> de ${pontosPericiaTotal(a)} (Mente + 2 por nível; cada passo acima de d4 custa 1). Máximo do patamar ${patamarDe(a.nivel).nome}: d${maxP}.</div>`;
     this.renderMods();
     $$('[data-roll]', el).forEach(b => b.onclick = () => this.rolarPericia(b.dataset.roll));
     $$('[data-desc]', el).forEach(b => b.onclick = () => this.modalPericia(b.dataset.desc));
-    const alvo = id => id.startsWith('aptidao') ? a.aptidoes[num(id.split(':')[1])] : id.startsWith('x_') ? a.periciasExtras.find(x => x.id === id) : (a.pericias[id] = a.pericias[id] || { d: 4, attr: PERICIAS.find(x => x.id === id).attr, passo: 0 });
+    const alvo = id => id.startsWith('aptidao') ? a.aptidoes[num(id.split(':')[1])] : (a.pericias[id] = a.pericias[id] || { d: 4, attr: PERICIAS.find(x => x.id === id).attr, passo: 0 });
     $$('[data-pa]', el).forEach(b => b.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; UI.dropdown(b, ['FÍS', 'MEN', 'EMO'], v => { alvo(b.dataset.pa).attr = { 'FÍS': 'fis', MEN: 'men', EMO: 'emo' }[v]; this.salvar(); this.renderPericias(); }); });
     $$('[data-pd]', el).forEach(b => b.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; UI.dropdown(b, opsDado(), v => { alvo(b.dataset.pd).d = num(v.slice(1)); this.salvar(); this.renderPericias(); if (this.aba === 'COMBATE' || this.aba === 'INVENTÁRIO') this.renderAba(); }); });
     $$('[data-pp]', el).forEach(i => i.onchange = () => { alvo(i.dataset.pp).passo = Math.max(-4, Math.min(4, num(i.value))); this.salvar(); this.renderPericias(); });
-    $$('[data-perrm]', el).forEach(b => b.onclick = e => {
-      e.stopPropagation(); if (!this.podeEditar) return;
-      const id = b.dataset.perrm, nome = periciaDe(a, id).nome;
-      const m = UI.modal({ titulo: 'Remover perícia?', classe: 'pequeno', corpo: `<p style="font-size:14px;line-height:1.6;margin:0">Tirar <b>${esc(nome)}</b> da ficha? ${id.startsWith('x_') ? 'Ela foi criada por você e será apagada.' : 'Dá para trazer de volta depois em “Restaurar removidas”.'}</p>`, rodape: `<button class="btn-txt cancel">Cancelar</button><button class="btn btn-red ok">Remover</button>` });
-      $('.cancel', m.el).onclick = () => m.fechar();
-      $('.ok', m.el).onclick = () => { m.fechar();
-        if (id.startsWith('x_')) a.periciasExtras = a.periciasExtras.filter(x => x.id !== id);
-        else a.periciasOcultas = [...new Set([...(a.periciasOcultas || []), id])];
-        this.salvar(); this.renderPericias(); };
-    });
-    $$('[data-peradd]', el).forEach(b => b.onclick = () => this.modalNovaPericia());
-    $$('[data-perrest]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; a.periciasOcultas = []; this.salvar(); this.renderPericias(); UI.toast('Perícias restauradas.'); });
     $$('[data-apta]', el).forEach(i => i.oninput = () => { if (!this.podeEditar) return; a.aptidoes[num(i.dataset.apta)].area = i.value.trim(); this.salvar(); });
     $$('[data-aptadd]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; a.aptidoes.push({ area: '', d: 4, attr: 'men', passo: 0 }); this.salvar(); this.renderPericias(); });
     $$('[data-aptrm]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; a.aptidoes.splice(+b.dataset.aptrm, 1); this.salvar(); this.renderPericias(); });
     this.aplicarPermissao(el);
   },
-  modalNovaPericia(id) {
-    if (!this.podeEditar) return;
-    const a = this.a, x = id ? (a.periciasExtras || []).find(e => e.id === id) : null;
-    const corpo = document.createElement('div');
-    corpo.innerHTML = `<div class="fld"><label>Nome da perícia</label><input class="wfull np-nome" value="${esc(x ? x.nome : '')}" placeholder="Ex.: Pilotagem, Culinária, Hackear"></div>
-      <div class="fld" style="margin-top:10px"><label>Atributo-base</label><div class="chips np-attr">${['fis', 'men', 'emo'].map(k => `<button data-at="${k}" class="${(x ? x.attr : 'men') === k ? 'on' : ''}">${ATTR_NOME[k]}</button>`).join('')}</div></div>
-      <div class="fld" style="margin-top:10px"><label>Descrição (opcional)</label><textarea class="wfull np-desc" rows="3" placeholder="Para que serve">${esc(x ? x.desc || '' : '')}</textarea></div>`;
-    let attr = x ? x.attr : 'men';
-    const m = UI.modal({ titulo: x ? 'Editar perícia' : 'Nova perícia', corpo, classe: 'pequeno', rodape: `<button class="btn-txt cancel">Cancelar</button><button class="btn ok">${x ? 'Salvar' : 'Adicionar'}</button>` });
-    $$('[data-at]', corpo).forEach(b => b.onclick = () => { attr = b.dataset.at; $$('[data-at]', corpo).forEach(o => o.classList.toggle('on', o === b)); });
-    $('.cancel', m.el).onclick = () => m.fechar();
-    $('.ok', m.el).onclick = () => {
-      const nome = $('.np-nome', corpo).value.trim(); if (!nome) return UI.toast('Dê um nome para a perícia.');
-      const desc = $('.np-desc', corpo).value.trim();
-      if (x) Object.assign(x, { nome, attr, desc });
-      else (a.periciasExtras = a.periciasExtras || []).push({ id: 'x_' + DB.id().slice(0, 8), nome, attr, desc, d: 4, passo: 0 });
-      m.fechar(); this.salvar(); this.renderPericias();
-    };
-    setTimeout(() => $('.np-nome', corpo).focus(), 50);
-  },
   modalPericia(id) {
     const a = this.a, apt = id.startsWith('aptidao');
-    if (id.startsWith('x_')) {
-      const x = periciaDe(a, id), corpo = document.createElement('div'); corpo.className = 'peric-desc';
-      corpo.innerHTML = `<p>${esc(x.desc || 'Perícia criada por você.')}</p><p><b>Atributo-base:</b> ${ATTR_NOME[x.attr]}. <b>Seu dado:</b> d${x.d}.</p>`;
-      const m = UI.modal({ titulo: x.nome, corpo, rodape: `${this.podeEditar ? '<button class="btn-sec ed-per">Editar</button>' : ''}<button class="btn rolar-per">Rolar perícia</button>` });
-      const ed = $('.ed-per', m.el); if (ed) ed.onclick = () => { m.fechar(); this.modalNovaPericia(id); };
-      $('.rolar-per', m.el).onclick = () => { m.fechar(); this.rolarPericia(id); };
-      return;
-    }
     const base = PERICIAS.find(x => x.id === (apt ? 'aptidao' : id)); if (!base) return;
     const p = periciaDe(a, id);
     const corpo = document.createElement('div'); corpo.className = 'peric-desc';
@@ -717,7 +674,7 @@ const Ficha = {
     const novo = !at; at = clone(at || { id: DB.id(), nome: 'Novo ataque', pericia: 'luta', dano: 'RA', atk: 0, critMin: 6, tracos: [], desc: '' });
     const corpo = document.createElement('div');
     corpo.innerHTML = `<div class="form-grid"><div class="fld"><label>Nome*</label><input class="w240" data-f="nome" value="${esc(at.nome)}"></div></div>
-      <div class="form-grid"><div class="fld"><label>Perícia do teste</label><select class="w110" data-f="pericia">${['luta', 'pontaria', 'ocultismo', 'atletismo', 'acrobacia', 'sobrevivencia', ...(this.a.periciasExtras || []).map(x => x.id)].map(p => `<option value="${p}" ${at.pericia === p ? 'selected' : ''}>${esc(periciaDe(this.a, p).nome)}</option>`).join('')}</select></div>
+      <div class="form-grid"><div class="fld"><label>Perícia do teste</label><select class="w110" data-f="pericia">${['luta', 'pontaria', 'ocultismo', 'atletismo', 'acrobacia', 'sobrevivencia'].map(p => `<option value="${p}" ${at.pericia === p ? 'selected' : ''}>${PERICIAS.find(x => x.id === p).nome}</option>`).join('')}</select></div>
         <div class="fld"><label>Dano* (RA, RB, RA+2, 1d6…)</label><input class="w110" data-f="dano" value="${esc(at.dano)}"></div>
         <div class="fld"><label>Bônus no teste</label><input class="w60" type="number" data-f="atk" value="${num(at.atk)}"></div>
         <div class="fld"><label>Crítico com dados iguais ≥</label><input class="w60" type="number" data-f="critMin" value="${num(at.critMin) || 6}"></div></div>

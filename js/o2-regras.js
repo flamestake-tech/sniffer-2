@@ -246,12 +246,9 @@ function paArmaduras(a) {
 // Valor de uma perícia (ou de uma área de Aptidão: "aptidao:0")
 function periciaDe(a, id) {
   if (String(id).startsWith('aptidao')) { const i = num(String(id).split(':')[1]); const ap = (a.aptidoes || [])[i] || { d: 4, attr: 'men', passo: 0, area: '' }; return Object.assign({ nome: 'Aptidão' + (ap.area ? ' (' + ap.area + ')' : '') }, ap); }
-  if (String(id).startsWith('x_')) { const x = (a.periciasExtras || []).find(e => e.id === id) || { nome: 'Perícia', d: 4, attr: 'men', passo: 0 }; return Object.assign({ d: 4, attr: 'men', passo: 0 }, x); }
   const p = PERICIAS.find(x => x.id === id) || { nome: id, attr: 'fis' };
   return Object.assign({ nome: p.nome }, { d: 4, attr: p.attr, passo: 0 }, (a.pericias || {})[id]);
 }
-// Perícias que aparecem na ficha: as do jogo (menos as removidas) + as criadas pelo jogador
-const periciasVisiveis = a => PERICIAS.filter(p => !(a.periciasOcultas || []).includes(p.id));
 
 // Tabela de lesão (playtest beta): 1d20 + 1 por patamar acima de Iniciante
 const TABELA_LESAO = [

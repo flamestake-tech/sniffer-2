@@ -366,11 +366,3 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .apt-area::placeholder { color: #6f7f9c; font-style: italic; }
 .apt-area:focus { outline: none; border-bottom-color: #5A8AE6; }
 @media (max-width: 760px) { .apt-area { width: 96px; } }
-/* Adicionar / remover perícias */
-.per-rm { background: none; border: none; color: #c0303a; font-size: 15px; line-height: 1; padding: 0 4px; margin-left: 4px; cursor: pointer; opacity: 0; transition: opacity .12s; vertical-align: middle; }
-table.pericias tr:hover .per-rm, .per-rm:focus { opacity: .9; }
-.per-nova { color: #5A8AE6; font-size: 10px; margin-left: 4px; vertical-align: super; }
-.per-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
-.per-add, .per-rest { background: none; border: 1px dashed #3c5f9e; color: #9fb4d8; border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
-.per-add:hover, .per-rest:hover { border-style: solid; color: #fff; }
-@media (hover: none), (max-width: 760px) { .per-rm { opacity: .55; } }
