@@ -50,38 +50,45 @@ const Dados = {
   },
 
   // Teste do Ordem 2. dados: [{ f, rot }]; fixo: número somado; dt: dificuldade (opcional)
-  teste({ dados, fixo = 0, dt = null, critMin = 6 }) {
+  // pavor: faces do dado de pavor (0 = sem pavor). Ele rola junto, não soma e anula os dados
+  // com resultado MENOR que o dele (empate não anula). O anulado sai só da soma: continua valendo
+  // para RA, RB e crítico. Tudo anulado = falha crítica com valor 0. Não conta no limite de 4 dados.
+  teste({ dados, fixo = 0, dt = null, critMin = 6, pavor = 0 }) {
     let aviso = '';
     if (dados.length > 4) { aviso = 'Máximo de 4 dados por teste: os extras foram ignorados.'; dados = dados.slice(0, 4); }
     const vals = dados.map(x => ({ f: num(x.f), rot: x.rot || ('d' + x.f), v: this.d(num(x.f) || 4), tipo: x.tipo || '' }));
-    // soma os 3 maiores
-    const ord = vals.map((x, i) => [x.v, i]).sort((a, b) => b[0] - a[0]);
+    const r = { valores: vals, fixo: num(fixo), dt, aviso };
+    if (num(pavor)) r.pavor = { f: num(pavor), v: this.d(num(pavor)) };
+    this._avaliar(r, critMin);
+    if (r.falhaCritica) { const k = this.d(8); r.efeitoFalha = [k].concat(FALHA_CRITICA[k - 1]); }
+    return r;
+  },
+  _avaliar(t, critMin = 6) {
+    const vals = t.valores, pv = t.pavor ? t.pavor.v : 0;
+    vals.forEach(x => x.anulado = !!pv && x.v < pv);
+    // soma os 3 maiores entre os que não foram anulados
+    const ord = vals.map((x, i) => [x.v, i]).filter(([, i]) => !vals[i].anulado).sort((a, b) => b[0] - a[0]);
     const usados = new Set(ord.slice(0, 3).map(x => x[1]));
     vals.forEach((x, i) => x.usado = usados.has(i));
-    const soma = vals.filter(x => x.usado).reduce((s, x) => s + x.v, 0);
-    const total = soma + num(fixo);
+    const todosAnulados = !!pv && vals.length > 0 && vals.every(x => x.anulado);
+    t.total = todosAnulados ? 0 : vals.filter(x => x.usado).reduce((s, x) => s + x.v, 0) + num(t.fixo);
     const vs = vals.map(x => x.v);
-    const ra = Math.max(...vs), rb = Math.min(...vs);
+    t.ra = Math.max(...vs); t.rb = Math.min(...vs);
     const cont = {}; vs.forEach(v => cont[v] = (cont[v] || 0) + 1);
-    const critico = Object.entries(cont).some(([v, n]) => n >= 2 && +v >= critMin);
-    const falhaCritica = vs.every(v => v === 1);
-    const sucesso = dt == null ? null : (falhaCritica ? false : critico ? true : total >= dt);
-    const r = { valores: vals, total, ra, rb, critico, falhaCritica, dt, sucesso, fixo: num(fixo), aviso };
-    if (falhaCritica) { const k = this.d(8); r.efeitoFalha = [k].concat(FALHA_CRITICA[k - 1]); }
-    return r;
+    t.falhaCritica = vs.every(v => v === 1) || todosAnulados;
+    t.critico = !t.falhaCritica && Object.entries(cont).some(([v, n]) => n >= 2 && +v >= critMin);
+    t.todosAnulados = todosAnulados;
+    t.pavorVencido = !!t.pavor && t.pavor.v === 1;
+    t.sucesso = t.dt == null ? null : (t.falhaCritica ? false : t.critico ? true : t.total >= t.dt);
+    return t;
   },
 
   // Recalcula total, RA, RB e críticos depois de mudar valores de dados (análise, prontidão etc.)
   recalcular(t, critMin = 6, dt) {
-    const vals = t.valores; const ord = vals.map((x, i) => [x.v, i]).sort((a, b) => b[0] - a[0]);
-    const usados = new Set(ord.slice(0, 3).map(x => x[1])); vals.forEach((x, i) => x.usado = usados.has(i));
-    t.total = vals.filter(x => x.usado).reduce((s, x) => s + x.v, 0) + num(t.fixo);
-    const vs = vals.map(x => x.v); t.ra = Math.max(...vs); t.rb = Math.min(...vs);
-    const cont = {}; vs.forEach(v => cont[v] = (cont[v] || 0) + 1);
-    t.critico = Object.entries(cont).some(([v, n]) => n >= 2 && +v >= critMin);
-    t.falhaCritica = vs.every(v => v === 1); if (!t.falhaCritica) delete t.efeitoFalha;
     if (dt !== undefined) t.dt = dt;
-    t.sucesso = t.dt == null ? null : (t.falhaCritica ? false : t.critico ? true : t.total >= t.dt);
+    this._avaliar(t, critMin);
+    if (!t.falhaCritica) delete t.efeitoFalha;
+    else if (!t.efeitoFalha) { const k = this.d(8); t.efeitoFalha = [k].concat(FALHA_CRITICA[k - 1]); }
     return t;
   },
 
@@ -123,9 +130,10 @@ const Rolagens = {
     return s.join('');
   },
   chips(t) {
-    return (t.valores || []).map(x => `<span class="chip-d ${x.usado ? '' : 'fora'} ${x.tipo}" title="${esc(x.rot)} (d${x.f})">${dadoSVG(x.f, x.v, x.tipo === 'sangue' ? '#d4333b' : x.tipo === 'bonus' ? '#a9c4f2' : '#5A8AE6', '', true)}<small>${esc(x.rot)}</small></span>`).join('') + (t.fixo ? `<span class="chip-fixo">${t.fixo > 0 ? '+' : ''}${t.fixo}</span>` : '');
+    const pav = t.pavor ? `<span class="chip-d pavor" title="Dado de pavor (d${t.pavor.f}): anula os dados menores que ele${t.pavor.v === 1 ? ' — saiu 1, o medo passou' : ''}">${dadoSVG(t.pavor.f, t.pavor.v, '#c0303a', '', true)}<small>PAVOR</small></span>` : '';
+    return (t.valores || []).map(x => `<span class="chip-d ${x.usado ? '' : 'fora'} ${x.anulado ? 'anulado' : ''} ${x.tipo}" title="${esc(x.rot)} (d${x.f})${x.anulado ? ' — anulado pelo pavor' : ''}">${dadoSVG(x.f, x.v, x.tipo === 'sangue' ? '#d4333b' : x.tipo === 'bonus' ? '#a9c4f2' : '#5A8AE6', '', true)}<small>${esc(x.rot)}</small></span>`).join('') + pav + (t.fixo ? `<span class="chip-fixo">${t.fixo > 0 ? '+' : ''}${t.fixo}</span>` : '');
   },
-  linhaTxt(t) { return (t.valores || []).map(x => `${x.rot} ${x.v}`).join(' + ') + (t.fixo ? ` ${t.fixo > 0 ? '+' : '−'} ${Math.abs(t.fixo)}` : '') + ` · RA ${t.ra} · RB ${t.rb}${t.dt != null ? ' · DT ' + t.dt : ''}`; },
+  linhaTxt(t) { return (t.valores || []).map(x => `${x.rot} ${x.v}${x.anulado ? ' (anulado)' : ''}`).join(' + ') + (t.pavor ? ` · Pavor d${t.pavor.f}: ${t.pavor.v}` : '') + (t.fixo ? ` ${t.fixo > 0 ? '+' : '−'} ${Math.abs(t.fixo)}` : '') + ` · RA ${t.ra} · RB ${t.rb}${t.dt != null ? ' · DT ' + t.dt : ''}`; },
   mostrar(r) {
     if (typeof tocarDado === 'function') tocarDado();
     const c = UI.toastBox(); const t = document.createElement('div'); t.className = 'toast-roll o2';
@@ -134,7 +142,7 @@ const Rolagens = {
       const tt = r.teste;
       const fal = tt.efeitoFalha ? `<div class="tr-fc"><b>${tt.efeitoFalha[0]}. ${esc(tt.efeitoFalha[1])}:</b> ${esc(tt.efeitoFalha[2])}</div>` : '';
       const dano = r.tipo === 'ataque2' && r.dano ? `<div class="cel dano"><b>${r.dano.total}</b><small>DANO</small><div class="tip">${esc(r.dano.tip)}</div></div>` : '';
-      t.innerHTML = `${hexSkin(sk)}<div class="tr-main"><div class="tr-tit">${esc(r.titulo)}${this.selos(tt)}</div><div class="tr-chips">${this.chips(tt)}</div><div class="tr-rarb">RA ${tt.ra} · RB ${tt.rb}${tt.dt != null ? ' · DT ' + tt.dt : ''}${r.nota ? ' · ' + esc(r.nota) : ''}</div>${fal}${tt.aviso ? `<div class="tr-av">${esc(tt.aviso)}</div>` : ''}</div>
+      t.innerHTML = `${hexSkin(sk)}<div class="tr-main"><div class="tr-tit">${esc(r.titulo)}${this.selos(tt)}</div><div class="tr-chips">${this.chips(tt)}</div><div class="tr-rarb">RA ${tt.ra} · RB ${tt.rb}${tt.dt != null ? ' · DT ' + tt.dt : ''}${r.nota ? ' · ' + esc(r.nota) : ''}</div>${tt.todosAnulados ? '<div class="tr-av">O pavor anulou todos os dados.</div>' : ''}${tt.pavorVencido ? '<div class="tr-pav">O dado de pavor saiu 1: o medo passou.</div>' : ''}${fal}${tt.aviso ? `<div class="tr-av">${esc(tt.aviso)}</div>` : ''}</div>
         <div class="tr-res2"><div class="cel ${tt.critico ? 'crit' : ''} ${tt.falhaCritica ? 'fcrit' : ''}"><b>${tt.total}</b><small>${r.tipo === 'ataque2' ? 'ATAQUE' : 'TOTAL'}</small></div>${dano}</div><button class="icon-btn x">${IC.x}</button>`;
     } else {
       t.innerHTML = `${hexSkin(sk)}<div><div class="tr-tit">${esc(r.titulo)}</div><div class="tr-det">${esc(r.det)}</div></div><div class="tr-eq">=</div><div class="tr-res">${r.total}</div><button class="icon-btn x">${IC.x}</button>`;

@@ -218,3 +218,34 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
   .ficha.o2 .col-tabs { grid-row: 1 / 3; align-self: start; margin-top: 50px; }
   .ficha.o2 .col-stats, .ficha.o2 .col-pericias { grid-row: 2; }
 }
+
+/* ===== Dado de pavor ===== */
+.pavor-bloco { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; padding: 8px 10px; border: 1px dashed #4a2a30; border-radius: 4px; background: rgba(20, 8, 10, .35); }
+.pavor-bloco.ativo { border-style: solid; border-color: #7a1f27; background: linear-gradient(90deg, rgba(120, 20, 30, .28), rgba(20, 8, 10, .35)); box-shadow: inset 0 0 18px rgba(192, 48, 58, .15); }
+.pav-esq { display: flex; align-items: center; gap: 6px; }
+.pav-tit { font-family: var(--serifa); font-size: 20px; letter-spacing: .06em; color: #c9a3a8; }
+.pavor-bloco.ativo .pav-tit { color: #ff8a92; text-shadow: 0 0 10px rgba(192, 48, 58, .5); }
+.pav-help { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #7a4a50; background: none; color: #c9a3a8; font-size: 11px; font-weight: 700; padding: 0; line-height: 1; }
+.pav-ctl { display: flex; align-items: center; gap: 6px; }
+.pav-b { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #7a1f27; background: #12080a; color: #fff; font-size: 14px; line-height: 1; padding: 0; }
+.pav-b:hover { background: #7a1f27; }
+.pav-dado .dado-svg { width: 34px; height: 34px; display: block; }
+.pavor-bloco.ativo .pav-dado .dado-svg { filter: drop-shadow(0 0 6px rgba(192, 48, 58, .6)); animation: pav-pulso 2.4s ease-in-out infinite; }
+@keyframes pav-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.pav-acoes { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.pav-g { border: 1px solid #7a1f27; background: rgba(18, 8, 10, .8); color: #ffd6d9; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 3px; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.pav-g small { font-size: 9px; font-weight: 400; color: #e79aa1; }
+.pav-g:hover:not(:disabled) { background: #7a1f27; color: #fff; }
+.pav-g:disabled { opacity: .4; cursor: default; }
+.pav-vazio { margin-left: auto; font-size: 11px; color: #7d6366; font-style: italic; }
+.pav-ajuda p { font-size: 14px; line-height: 1.55; margin: 0 0 10px; }
+@media (prefers-reduced-motion: reduce) { .pavor-bloco.ativo .pav-dado .dado-svg { animation: none; } }
+/* Pavor nas rolagens */
+.chip-d.pavor small { color: #ff8a92; font-weight: 700; }
+.chip-d.pavor { margin-left: 6px; padding-left: 8px; border-left: 1px solid #5a2228; }
+.chip-d.anulado { opacity: .45; position: relative; }
+.chip-d.anulado::after { content: ''; position: absolute; left: 2px; right: 2px; top: 14px; height: 2px; background: #e0404a; transform: rotate(-35deg); border-radius: 2px; }
+.tr-pav { font-size: 11px; color: #8fe0a0; margin-top: 3px; }
+.mini-def { grid-template-columns: repeat(4, 1fr); }
+.mini-pav[data-pav] { cursor: pointer; }
+.mini-pav.on b { color: #ff6b75; }

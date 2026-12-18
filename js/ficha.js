@@ -77,7 +77,7 @@ const Ficha = {
   // ---------- Rolagens ----------
   rolar(r) { r.autor = this.a.nome || 'Agente'; r.agenteId = this.id; r.skin = this.a.skin; r.t = Date.now(); this.logLocal.push(r); Rolagens.publicar(this.a.campanhaId, r); },
   // Monta e rola um teste: dado do atributo + dado da perícia + bônus da próxima rolagem
-  testar({ titulo, attr, pericia, dados, fixo = 0, dt, critMin = 6, tipo = 'o2', dano, nota, semMods }) {
+  testar({ titulo, attr, pericia, dados, fixo = 0, dt, critMin = 6, tipo = 'o2', dano, nota, semMods, semPavor }) {
     const a = this.a; const lista = [];
     if (dados) lista.push(...dados);
     else {
@@ -91,7 +91,7 @@ const Ficha = {
       this.mods.bonus.forEach(f => lista.push({ f, rot: '+d' + f, tipo: 'bonus' }));
       const af = afinidadeInfo(a); if (this.mods.sangue && af && af.el === 'Sangue') lista.push({ f: af.dado, rot: 'Sangue', tipo: 'sangue' });
     }
-    const t = Dados.teste({ dados: lista, fixo, dt: dt === undefined ? (this.mods.dt === '' ? null : num(this.mods.dt) || null) : dt, critMin });
+    const t = Dados.teste({ dados: lista, fixo, dt: dt === undefined ? (this.mods.dt === '' ? null : num(this.mods.dt) || null) : dt, critMin, pavor: semPavor ? 0 : num(a.pavor) });
     const r = { tipo, titulo, teste: t, nota: nota || '' };
     if (dano) r.dano = dano(t);
     const sangue = t.valores.find(x => x.tipo === 'sangue');
@@ -100,7 +100,34 @@ const Ficha = {
     this.ultimo = { r, critMin, dt: t.dt, danoFn: dano };
     if (!semMods && (this.mods.bonus.length || this.mods.sangue)) { this.mods.bonus = []; this.mods.sangue = false; this.renderMods(); }
     this.aposTeste(t);
+    if (t.pavorVencido && num(a.pavor) && this.podeEditar) { a.pavor = 0; this.salvar(); this.renderStats(); UI.toast('O dado de pavor saiu 1: o medo passou.'); }
     return t;
+  },
+  // ---------- Dado de pavor (playtest beta) ----------
+  pavorAjustar(d) {
+    const a = this.a, PAS = [0, 4, 6, 8, 10, 12]; let i = PAS.indexOf(num(a.pavor)); if (i < 0) i = 0;
+    if (d > 0) a.pavor = num(a.pavor) ? PAS[Math.min(PAS.length - 1, i + 1)] : 6;   // receber: começa em d6; de novo, +1 passo
+    else a.pavor = PAS[Math.max(0, i - 1)];
+    this.salvar(); this.renderStats();
+  },
+  pavorGastar(tipo) {
+    const a = this.a, f = num(a.pavor); if (!f) return;
+    const custo = tipo === 'controlar' ? 1 : 5;
+    if (tipo === 'controlar' && f <= 4) return UI.toast('O pavor já está no menor dado (d4).');
+    if (num(a.pd.a) < custo) return UI.toast(`PD insuficiente: precisa de ${custo} PD.`);
+    a.pd.a = num(a.pd.a) - custo;
+    if (tipo === 'controlar') { a.pavor = passoDado(f, -1); UI.toast(`Pavor controlado (−1 PD): agora é d${a.pavor}.`); }
+    else { this.mods.bonus.push(f); a.pavor = 0; this.renderMods(); UI.toast(`Pavor abraçado (−5 PD): +d${f} na próxima rolagem.`); }
+    this.salvar(); this.renderStats();
+  },
+  pavorAjuda() {
+    UI.modal({ titulo: 'Dado de pavor', classe: 'pequeno', corpo: `<div class="pav-ajuda">
+      <p>Efeitos de medo dão um <b>dado de pavor</b>. Ele começa em <b>d6</b>; se receber o efeito de novo, aumenta um passo (até d12).</p>
+      <p>Ele rola junto em <b>todo teste</b>, mas não soma: <b>anula os dados com resultado menor que o dele</b> (empate não anula). O dado anulado sai só da soma, mas continua valendo para RA, RB e crítico. Se todos forem anulados, o teste é uma <b>falha crítica</b> com valor 0. O pavor não conta no limite de 4 dados.</p>
+      <p><b>Vencendo o pavor.</b> Se o dado de pavor tirar 1, o efeito termina (a ficha tira sozinha).</p>
+      <p><b>Controlando o pavor.</b> Antes de um teste, gaste 1 PD para diminuir o dado de pavor em um passo.</p>
+      <p><b>Abraçando o pavor.</b> Antes de um teste, gaste 5 PD para transformar o dado de pavor em um dado bônus nesse teste. O medo acaba.</p>
+      <p class="fonte-hb">Regra do playtest beta do Ordem 2.</p></div>` });
   },
   // Executor: falhar enche o ímpeto
   aposTeste(t) {
@@ -114,7 +141,7 @@ const Ficha = {
   rolarAtributo(k) { const f = valorAttr(this.a, k); this.testar({ titulo: ATTR_NOME[k] + ' (atributo puro)', dados: [{ f, rot: ATTR_NOME[k].slice(0, 3).toUpperCase(), tipo: 'attr' }, { f, rot: ATTR_NOME[k].slice(0, 3).toUpperCase(), tipo: 'attr' }] }); },
   rolarLivre(expr) {
     const lst = Dados.listaDeTexto(expr);
-    if (lst && lst.dados.length <= 4 && /^[\sd0-9+\-]+$/i.test(expr)) return this.testar({ titulo: 'Rolagem livre', dados: lst.dados, fixo: lst.fixo, semMods: true, dt: null });
+    if (lst && lst.dados.length <= 4 && /^[\sd0-9+\-]+$/i.test(expr)) return this.testar({ titulo: 'Rolagem livre', dados: lst.dados, fixo: lst.fixo, semMods: true, semPavor: true, dt: null });
     const r = Dados.expr(expr); if (!r) return UI.toast('Expressão inválida. Use algo como 2d6+3.');
     this.rolar({ tipo: 'teste', titulo: 'Resultado', det: r.det, expr, total: r.total });
   },
@@ -230,6 +257,16 @@ const Ficha = {
     }).join('');
     return `<div class="attr-bloco"><div class="attr-fita">ATRIBUTOS</div><div class="attr-lista ${edit ? 'edit' : ''}">${linhas}</div><button class="icon-btn attr-edit-btn so-edicao" data-act2="editattr" title="Editar atributos">${IC.lapis}</button></div>`;
   },
+  htmlPavor() {
+    const f = num(this.a.pavor);
+    return `<div class="pavor-bloco ${f ? 'ativo' : ''}">
+      <div class="pav-esq"><span class="pav-tit">PAVOR</span><button class="pav-help" data-pav="ajuda" title="Como funciona o dado de pavor" aria-label="Ajuda do dado de pavor">?</button></div>
+      <div class="pav-ctl"><button class="pav-b so-edicao" data-pav="-" title="Diminuir / tirar o pavor (mestre ou cura)" aria-label="Diminuir pavor">−</button>
+        <span class="pav-dado" title="${f ? 'Dado de pavor: d' + f : 'Sem pavor'}">${f ? dadoSVG(f, 'd' + f, '#c0303a', '', true) : dadoSVG(8, '–', '#6a3a40')}</span>
+        <button class="pav-b so-edicao" data-pav="+" title="Receber pavor (começa em d6; de novo, +1 passo)" aria-label="Receber pavor">+</button></div>
+      ${f ? `<div class="pav-acoes so-edicao"><button class="pav-g" data-pav="controlar" title="Antes de um teste: −1 passo no dado de pavor" ${f <= 4 ? 'disabled' : ''}>Controlar <small>1 PD</small></button><button class="pav-g" data-pav="abracar" title="Antes de um teste: vira um dado bônus d${f} e o medo acaba">Abraçar <small>5 PD</small></button></div>` : '<div class="pav-vazio">Sem pavor</div>'}
+    </div>`;
+  },
   renderStats() {
     const a = this.a, el = $('.col-stats', this.root); if (!el) return;
     aplicarMaximos(a);
@@ -252,6 +289,7 @@ const Ficha = {
       </div>
       <div class="pts-bloco">${barra('pv', 'PV', 'Pontos de vida')}${barra('pd', 'PD', 'Pontos de determinação')}</div>
       <div class="pd-temp">PD temporários <input type="number" class="sheet-input" data-n="pdTemp" value="${num(a.pdTemp)}"></div>
+      ${this.htmlPavor()}
       <div class="recurso-slot"></div>
       <div class="o2-row">
         <div class="pa-box" title="${esc(REGRAS_ARMADURA)}"><div class="escudo">${IC.escudo}<span>${pa.a}</span></div><div><h3>ARMADURA</h3><div class="pa-pts">${Array.from({ length: pa.m }, (_, i) => `<button class="pa-pt ${i < pa.a ? 'on' : ''}" data-pa="${i}" title="Gastar 1 ponto: reduz um dano em 10"></button>`).join('') || '<small>Equipe uma armadura no inventário</small>'}</div></div></div>
@@ -294,6 +332,8 @@ const Ficha = {
       if (t.sucesso === false) UI.toast(k === 'lesoes' ? 'Falhou no teste de lesão: o mestre decide a lesão (no playtest simplificado, é morte).' : 'Falhou no teste de trauma: o mestre decide o trauma.');
     });
     $$('[data-t]', el).forEach(i => i.oninput = () => { a[i.dataset.t] = i.value; this.salvar(); });
+    $$('[data-pav]', el).forEach(b => b.onclick = () => { const k = b.dataset.pav; if (k === 'ajuda') return this.pavorAjuda(); if (!this.podeEditar) return;
+      if (k === '+' || k === '-') this.pavorAjustar(k === '+' ? 1 : -1); else this.pavorGastar(k); });
     this.ligarCaixas(el);
     this.renderRecurso(); this.renderAfinidade();
     this.aplicarPermissao(el);

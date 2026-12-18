@@ -239,9 +239,10 @@ const Campanhas = {
       <div class="mini-attrs">${ATRIBUTOS.map(x => `<div>${x.sigla}<b>d${valorAttr(a, x.id)}</b></div>`).join('')}</div>
       ${bar('pv', 'VIDA', 'var(--vida)')}${bar('pd', 'DETERMINAÇÃO', 'var(--det)')}
       <div class="mini-linha"><span>${rec}</span><span>PATAMAR: <b>${patamarDe(a.nivel).nome}</b></span></div>
-      <div class="mini-def"><div>ARMADURA<b>${pa.a}/${pa.m}</b></div><div>LESÕES<b>${num(a.lesoes)}</b></div><div>TRAUMAS<b>${num(a.traumas)}</b></div></div>
+      <div class="mini-def"><div>ARMADURA<b>${pa.a}/${pa.m}</b></div><div>LESÕES<b>${num(a.lesoes)}</b></div><div>TRAUMAS<b>${num(a.traumas)}</b></div><div class="mini-pav ${num(a.pavor) ? 'on' : ''}" ${podeMexer ? 'data-pav="1" title="Clique para dar ou tirar pavor"' : ''}>PAVOR<b>${num(a.pavor) ? 'd' + num(a.pavor) : '—'}</b></div></div>
       <button class="lnk">Ficha</button>`;
     $('.lnk', d).onclick = () => location.hash = '#/ficha/' + a.id;
+    const pv = $('[data-pav]', d); if (pv) pv.onclick = e => { e.stopPropagation(); UI.dropdown(pv, ['Sem pavor', 'd4', 'd6', 'd8', 'd10', 'd12'], async v => { try { await DB.update('agents/' + a.id, { pavor: num(String(v).replace('d', '')) }); } catch (er) { UI.toast('Sem permissão para editar esta ficha.'); } }); };
     if (podeMexer) $$('[data-b]', d).forEach(b => b.onclick = async () => {
       const k = b.dataset.b, v = await UI.prompt('Alterar ' + ({ pv: 'Vida', pd: 'Determinação' })[k], a[k].a, `Valor atual (máx. ${a[k].m}). Use -5 ou +3 para somar.`);
       if (v == null || v === '') return; const s = String(v).trim(); const nv = /^[+\-]/.test(s) ? a[k].a + num(s) : num(s);
