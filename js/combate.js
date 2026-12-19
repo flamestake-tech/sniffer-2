@@ -45,7 +45,9 @@ const Combate = {
     $('.salvar', root).onclick = async () => {
       if (!cb.nome.trim()) return UI.toast('Dê um nome ao combate.');
       const dados = { nome: cb.nome, ameacas: cb.ameacas, vd: pvTotal(cb.ameacas), criado: cb.criado || Date.now(), ativo: false };
-      if (cb.id) await DB.update('campaigns/' + campId + '/combats/' + cb.id, dados); else await DB.add('campaigns/' + campId + '/combats', dados);
+      const bt = $('.salvar', root); bt.disabled = true;
+      try { if (cb.id) await DB.update('campaigns/' + campId + '/combats/' + cb.id, dados); else await DB.add('campaigns/' + campId + '/combats', dados); }
+      catch (e) { bt.disabled = false; return UI.toast('Não consegui salvar o combate: ' + ((e && (e.code || e.message)) || e)); }
       Campanhas._abaEscudo = 'COMBATES'; location.hash = '#/campanha/' + campId + '/escudo';
     };
   },
