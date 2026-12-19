@@ -3,6 +3,12 @@
 // O perfil (users) é compartilhado: mesmo login, mesmo nome e foto.
 const COLECOES_O2 = ['agents', 'campaigns', 'homebrew', 'textos', 'notificacoes'];
 const caminhoO2 = p => { const s = String(p || ''); const i = s.indexOf('/'), c = i < 0 ? s : s.slice(0, i); return COLECOES_O2.includes(c) ? 'o2_' + s : s; };
+// O Firestore não aceita lista dentro de lista (ex.: perícias das ameaças [['Luta', 8], ...]).
+// Na gravação, cada lista interna vira { __arr: [...] }; na leitura, volta a ser lista.
+const _codArr = v => Array.isArray(v) ? v.map(x => Array.isArray(x) ? { __arr: _codArr(x) } : _codArr(x))
+  : (v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, _codArr(x)])) : v);
+const _decArr = v => Array.isArray(v) ? v.map(_decArr)
+  : (v && typeof v === 'object' && v.constructor === Object ? (Array.isArray(v.__arr) && Object.keys(v).length === 1 ? _decArr(v.__arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, _decArr(x)]))) : v);
 const DB = {
   modo: 'local', user: null, fs: null, _watchers: new Set(), _ready: null,
 
@@ -154,13 +160,13 @@ const DB = {
   async get(path) {
     path = caminhoO2(path);
     if (this.modo === 'local') { const d = this._all()[path]; return d ? Object.assign({ id: path.split('/').pop() }, JSON.parse(JSON.stringify(d))) : null; }
-    const s = await this.fs.doc(path).get(); return s.exists ? Object.assign({ id: s.id }, s.data()) : null;
+    const s = await this.fs.doc(path).get(); return s.exists ? Object.assign({ id: s.id }, _decArr(s.data())) : null;
   },
   async set(path, data, merge) {
     path = caminhoO2(path);
     data = JSON.parse(JSON.stringify(data)); delete data.id;
     if (this.modo === 'local') { const all = this._all(); all[path] = merge ? Object.assign({}, all[path] || {}, data) : data; this._persist(); return; }
-    await this.fs.doc(path).set(data, merge ? { merge: true } : {});
+    await this.fs.doc(path).set(_codArr(data), merge ? { merge: true } : {});
   },
   async update(path, patch) {
     path = caminhoO2(path);
@@ -170,7 +176,7 @@ const DB = {
       for (const k in patch) { const ks = k.split('.'); let o = d; ks.slice(0, -1).forEach(p => { o[p] = o[p] || {}; o = o[p]; }); o[ks[ks.length - 1]] = patch[k]; }
       this._persist(); return;
     }
-    await this.fs.doc(path).update(patch);
+    await this.fs.doc(path).update(_codArr(patch));
   },
   async add(col, data) { const id = this.id(); await this.set(col + '/' + id, data); return id; },  // set() já aplica o prefixo
   async del(path) {
@@ -182,7 +188,7 @@ const DB = {
     col = caminhoO2(col);
     if (this.modo === 'local') return this._localQuery(col, where);
     let q = this.fs.collection(col); (where || []).forEach(w => { q = q.where(w[0], w[1], w[2]); });
-    const s = await q.get(); return s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    const s = await q.get(); return s.docs.map(d => Object.assign({ id: d.id }, _decArr(d.data())));
   },
   // comPendentes: também entrega a versão com escritas ainda não confirmadas pelo servidor.
   // Sem isso, um documento que acabou de receber uma escrita (ex.: o perfil, gravado a cada login)
@@ -190,13 +196,13 @@ const DB = {
   watchDoc(path, cb, comPendentes) {
     path = caminhoO2(path);
     if (this.modo === 'local') { let vivo = true; const f = () => this.get(path).then(d => vivo && cb(d)); this._watchers.add(f); f(); return () => { vivo = false; this._watchers.delete(f); }; }
-    return this.fs.doc(path).onSnapshot(s => { if (comPendentes || !s.metadata.hasPendingWrites) cb(s.exists ? Object.assign({ id: s.id }, s.data()) : null); }, e => console.warn('Leitura bloqueada:', path, e && e.code));
+    return this.fs.doc(path).onSnapshot(s => { if (comPendentes || !s.metadata.hasPendingWrites) cb(s.exists ? Object.assign({ id: s.id }, _decArr(s.data())) : null); }, e => console.warn('Leitura bloqueada:', path, e && e.code));
   },
   watchQuery(col, where, cb) {
     col = caminhoO2(col);
     if (this.modo === 'local') { let vivo = true; const f = () => vivo && cb(this._localQuery(col, where)); this._watchers.add(f); Promise.resolve().then(f); return () => { vivo = false; this._watchers.delete(f); }; }
     let q = this.fs.collection(col); (where || []).forEach(w => { q = q.where(w[0], w[1], w[2]); });
-    return q.onSnapshot(s => cb(s.docs.map(d => Object.assign({ id: d.id }, d.data()))), e => console.warn('Leitura bloqueada:', col, e && e.code));
+    return q.onSnapshot(s => cb(s.docs.map(d => Object.assign({ id: d.id }, _decArr(d.data())))), e => console.warn('Leitura bloqueada:', col, e && e.code));
   },
 
   // Fichas que ficaram no modo local deste navegador (antes de ligar o Firebase)
