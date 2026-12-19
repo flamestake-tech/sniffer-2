@@ -144,7 +144,7 @@ const Rolagens = {
       t.innerHTML = `${hexSkin(sk)}<div class="tr-main"><div class="tr-tit">${esc(r.titulo)}${this.selos(tt)}</div><div class="tr-chips">${this.chips(tt)}</div><div class="tr-rarb">RA ${tt.ra} · RB ${tt.rb}${r.nota ? ' · ' + esc(r.nota) : ''}</div>${tt.todosAnulados ? '<div class="tr-av">O pavor anulou todos os dados.</div>' : ''}${tt.pavorVencido ? '<div class="tr-pav">O dado de pavor saiu 1: o medo passou.</div>' : ''}${fal}${tt.aviso ? `<div class="tr-av">${esc(tt.aviso)}</div>` : ''}</div>
         <div class="tr-res2"><div class="cel ${tt.critico ? 'crit' : ''} ${tt.falhaCritica ? 'fcrit' : ''}"><b>${tt.total}</b><small>${r.tipo === 'ataque2' ? 'ATAQUE' : 'TOTAL'}</small></div>${dano}</div><button class="icon-btn x">${IC.x}</button>`;
     } else {
-      t.innerHTML = `${hexSkin(sk)}<div><div class="tr-tit">${esc(r.titulo)}</div><div class="tr-det">${esc(r.det)}</div></div><div class="tr-eq">=</div><div class="tr-res">${r.total}</div><button class="icon-btn x">${IC.x}</button>`;
+      t.innerHTML = `${hexSkin(sk)}<div><div class="tr-tit">${esc(r.titulo)}</div><div class="tr-det">${esc(r.det)}</div></div>${r.semTotal ? '' : `<div class="tr-eq">=</div><div class="tr-res">${r.total}</div>`}<button class="icon-btn x">${IC.x}</button>`;
     }
     $('.x', t).onclick = () => t.remove();
     c.appendChild(t); setTimeout(() => t.classList.add('sai'), 6700); setTimeout(() => t.remove(), 7000);
@@ -164,7 +164,7 @@ const Rolagens = {
       corpo = `<div class="t"><b>${esc(r.titulo)} ${this.selos(tt)}</b><small>${esc(this.linhaTxt(tt))}</small>${tt.efeitoFalha ? `<small>Falha crítica: ${esc(tt.efeitoFalha[1])}</small>` : ''}${r.dano ? `<small>Dano: ${esc(r.dano.tip)}</small>` : ''}</div>`
         + (r.tipo === 'ataque2' && r.dano ? `<div class="ad"><div><b>${tt.total}</b><small>ATAQUE</small></div><div><b>${r.dano.total}</b><small>DANO</small></div></div>` : `<span class="eq">=</span><span class="r">${tt.total}</span>`);
     } else {
-      corpo = `<div class="t"><b>${esc(r.titulo)}</b><small>${esc(r.det)}</small>${r.expr ? `<small>${esc(r.expr)}</small>` : ''}</div><span class="eq">=</span><span class="r">${r.total}</span>`;
+      corpo = `<div class="t"><b>${esc(r.titulo)}</b><small>${esc(r.det)}</small>${r.expr ? `<small>${esc(r.expr)}</small>` : ''}</div>${r.semTotal ? '' : `<span class="eq">=</span><span class="r">${r.total}</span>`}`;
     }
     return `<div class="res-item"><div class="autor">${esc(r.autor)}${r.privado ? '<span class="res-priv">privado</span>' : ''}</div><div class="res-card" style="${r.destaque ? 'border-color:#fff' : ''}">${hexSkin(sk)}${corpo}</div><div class="res-data">${horaBR(r.t)}</div></div>`;
   },

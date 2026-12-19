@@ -61,8 +61,16 @@ const Combate = {
     const ps = [...ags.map(a => this.participanteAgente(Object.assign(novoAgente(), a, { id: a.id }))), ...(cb.ameacas || []).map(a => this.participanteAmeaca(a))];
     await DB.update('campaigns/' + c.id + '/combats/' + cb.id, { ativo: true, rodada: 1, fase: 0, participantes: ps, mostrarPv: false });
     await DB.update('campaigns/' + c.id, { combateAtivo: cb.id });
-    Rolagens.publicar(c.id, { tipo: 'teste', titulo: 'Combate iniciado: ' + cb.nome, det: 'Rodada 1 · Fase geral', total: ps.length, autor: 'DM', skin: { nome: 'Quartzo', cor: '#fff' } });
+    Rolagens.publicar(c.id, { tipo: 'teste', titulo: 'Combate iniciado: ' + cb.nome, det: `Rodada 1 · Fase geral · ${ps.length} participante${ps.length === 1 ? '' : 's'}`, total: ps.length, semTotal: true, autor: 'DM', skin: { nome: 'Quartzo', cor: '#fff' } });
     Campanhas._abaEscudo = 'COMBATES'; location.hash = '#/campanha/' + c.id + '/escudo';
+  },
+
+  // Foto no combate: a do agente, a da ameaça ou, sem foto, o símbolo do elemento / a inicial do nome
+  retrato(p, ag) {
+    if (ag) return ag.foto ? `<img src="${esc(ag.foto)}" alt="">` : `<div class="avatar-vazio ini-ph">${esc(((ag.nome || '?').trim()[0] || '?').toUpperCase())}</div>`;
+    const d = p.dados || {}, img = p.foto || d.imagem;
+    if (img) return `<img src="${esc(img)}" alt="">`;
+    return `<div class="avatar-vazio ini-ph ini-el" style="background:${(ELEM_BG[d.elemento] || ELEM_BG.Sangue)[0]}">${simboloElemento(d.elemento)}</div>`;
   },
 
   abaEscudo(el, c, agentes, combates, dm) {
@@ -82,13 +90,13 @@ const Combate = {
       if (p.tipo === 'agente') { const a = agMap[p.ref]; if (!a) return '<span style="color:#888">fora da campanha</span>'; return `<span style="color:#e55">${a.pv.a} / ${a.pv.m}</span><span style="color:#2cb3d4">${a.pd.a} / ${a.pd.m}</span>`; }
       return (dm || cb.mostrarPv) ? `<span style="color:#e55">${p.pv.a} / ${p.pv.m}</span>` : '<span style="color:#e55">? / ?</span>';
     };
-    g.innerHTML = `<div><div class="cb-titulo"><h2>${esc(cb.nome)}</h2></div><div class="ini-painel"><div class="ini-head"><div><b>Rodada ${cb.rodada || 1} · ${FASES[cb.fase || 0]}</b><small>Sem iniciativa: quem começou o conflito age primeiro e os lados se alternam. Marque quem já agiu.</small></div>${dm ? '<div class="bts"><button class="btn-sec vt">Voltar fase</button><button class="btn pt">Próxima fase</button></div>' : ''}</div><div class="ini-lista"></div></div></div>
+    g.innerHTML = `<div><div class="cb-titulo"><h2>${esc(cb.nome)}</h2></div><div class="ini-painel"><div class="ini-head"><div><b>Rodada ${cb.rodada || 1} · ${FASES[cb.fase || 0]}</b></div>${dm ? '<div class="bts"><button class="btn-sec vt">Voltar fase</button><button class="btn prox-fase">Próxima fase</button></div>' : ''}</div><small class="ini-nota">Sem iniciativa: quem começou o conflito age primeiro e os lados se alternam. Marque quem já agiu.</small><div class="ini-lista"></div></div></div>
       <div><div class="cb-acoes">${dm ? '<button class="btn-ghost cfg" style="border-color:#888">Configurações</button><button class="btn-sec enc">Encerrar</button><button class="btn add">Adicionar</button>' : ''}</div><div class="cb-det-slot"></div></div>`;
     const lst = $('.ini-lista', g);
     ps.forEach((p, i) => {
       const ag = p.tipo === 'agente' ? agMap[p.ref] : null, meu = ag && ag.owner === DB.user.uid;
       const d = document.createElement('div'); d.className = 'ini-item' + (p.agiu ? ' agiu' : '') + (this.sel === p.key ? ' sel' : '') + (ag && estadoAgente(ag) ? ' est-' + estadoAgente(ag) : '');
-      d.innerHTML = `${UI.avatar(ag ? ag.foto : p.foto)}<div class="nm"><b>${esc(ag ? ag.nome : p.nome)}</b><small>${barras(p)}</small></div><div class="iv">${dm ? `<button class="icon-btn ord" data-o="-1" title="Subir">▲</button><button class="icon-btn ord" data-o="1" title="Descer">▼</button>` : ''}${dm && p.tipo === 'ameaca' ? `<button class="icon-btn rm" title="Remover do combate">${IC.sair}</button>` : ''}<label class="agiu-chk" title="Já agiu nesta rodada"><input type="checkbox" ${p.agiu ? 'checked' : ''} ${dm ? '' : 'disabled'}> agiu</label></div>`;
+      d.innerHTML = `${this.retrato(p, ag)}<div class="nm"><b>${esc((ag ? ag.nome : p.nome) || '[Sem nome]')}</b><small>${barras(p)}</small></div><div class="iv">${dm ? `<button class="icon-btn ord" data-o="-1" title="Subir">▲</button><button class="icon-btn ord" data-o="1" title="Descer">▼</button>` : ''}${dm && p.tipo === 'ameaca' ? `<button class="icon-btn rm" title="Remover do combate">${IC.sair}</button>` : ''}<label class="agiu-chk" title="Já agiu nesta rodada"><input type="checkbox" ${p.agiu ? 'checked' : ''} ${dm ? '' : 'disabled'}> agiu</label></div>`;
       d.onclick = e => { if (e.target.closest('input,label,.rm,.ord')) return; this.sel = p.key; el.innerHTML = ''; this.abaEscudo(el, c, agentes, combates, dm); };
       $('.agiu-chk input', d).onchange = e => { p.agiu = e.target.checked; DB.update(caminho, { participantes: ps }).catch(() => UI.toast('Só o mestre pode marcar no combate.')); };
       $$('.ord', d).forEach(b => b.onclick = () => { const j = i + +b.dataset.o; if (j < 0 || j >= ps.length) return; [ps[i], ps[j]] = [ps[j], ps[i]]; DB.update(caminho, { participantes: ps }); });
@@ -97,7 +105,7 @@ const Combate = {
     });
     if (!ps.length) lst.innerHTML = '<div class="vazio">Ninguém no combate. Use "Adicionar".</div>';
     if (dm) {
-      $('.pt', g).onclick = () => { let f = (cb.fase || 0) + 1, r = cb.rodada || 1; if (f >= FASES.length) { f = 0; r++; ps.forEach(p => p.agiu = false); } DB.update(caminho, { fase: f, rodada: r, participantes: ps }); };
+      $('.prox-fase', g).onclick = () => { let f = (cb.fase || 0) + 1, r = cb.rodada || 1; if (f >= FASES.length) { f = 0; r++; ps.forEach(p => p.agiu = false); } DB.update(caminho, { fase: f, rodada: r, participantes: ps }); };
       $('.vt', g).onclick = () => { let f = (cb.fase || 0) - 1, r = cb.rodada || 1; if (f < 0) { if (r > 1) { r--; f = FASES.length - 1; } else f = 0; } DB.update(caminho, { fase: f, rodada: r }); };
       $('.enc', g).onclick = async () => { if (!(await UI.confirmar('Encerrar o combate?', 'Encerrar'))) return; await DB.update(caminho, { ativo: false }); await DB.update('campaigns/' + c.id, { combateAtivo: '' }); this.sel = null; };
       $('.cfg', g).onclick = () => { const corpo = document.createElement('div'); corpo.innerHTML = '<div class="fld"><label style="font-size:14px">Mostrar a vida das ameaças para os jogadores</label><div class="tg"></div></div>'; $('.tg', corpo).appendChild(UI.toggle(cb.mostrarPv, v => DB.update(caminho, { mostrarPv: v }))); UI.modal({ titulo: 'Configurações', corpo, classe: 'medio' }); };
