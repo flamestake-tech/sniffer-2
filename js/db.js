@@ -23,6 +23,10 @@ const DB = {
       try {
         firebase.initializeApp(cfg);
         this.fs = firebase.firestore();
+        // App instalado no iPhone (tela de início): a conexão em tempo real do Firestore às vezes trava lá;
+        // o modo "long polling" é mais lento de abrir, mas funciona sempre.
+        const appIos = window.navigator.standalone === true || (/iP(hone|ad|od)/.test(navigator.userAgent) && matchMedia('(display-mode: standalone)').matches);
+        if (appIos) { try { this.fs.settings({ experimentalForceLongPolling: true, merge: true }); } catch (e) { console.warn('settings', e); } }
         // Guarda os dados no aparelho: as listas abrem na hora com o que já foi baixado e depois sincronizam
         // Sem "synchronizeTabs": com várias abas abertas, uma aba parada em segundo plano podia segurar
         // as gravações das outras (ex.: entrar na campanha pelo link ficava carregando para sempre).
@@ -160,7 +164,16 @@ const DB = {
   async get(path) {
     path = caminhoO2(path);
     if (this.modo === 'local') { const d = this._all()[path]; return d ? Object.assign({ id: path.split('/').pop() }, JSON.parse(JSON.stringify(d))) : null; }
-    const s = await this.fs.doc(path).get(); return s.exists ? Object.assign({ id: s.id }, _decArr(s.data())) : null;
+    // Se o servidor demorar, usa o que já está salvo no aparelho e, por fim, uma leitura em tempo real
+    const ref = this.fs.doc(path), prazo = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r({ code: 'sem-resposta' }), ms))]);
+    let s;
+    try { s = await prazo(ref.get(), 8000); }
+    catch (e) {
+      if (!e || (e.code !== 'sem-resposta' && e.code !== 'unavailable')) throw e;
+      try { s = await ref.get({ source: 'cache' }); }
+      catch (e2) { s = await prazo(new Promise((res, rej) => { const un = ref.onSnapshot(x => { un(); res(x); }, rej); }), 12000); }
+    }
+    return s.exists ? Object.assign({ id: s.id }, _decArr(s.data())) : null;
   },
   async set(path, data, merge) {
     path = caminhoO2(path);

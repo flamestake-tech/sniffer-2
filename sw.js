@@ -1,6 +1,6 @@
 // Service worker do Sniff3r 2: permite instalar como app.
 // Sempre busca a versão nova na internet; o cache só entra se estiver sem conexão.
-const CACHE = 'sniff3r2-v1';
+const CACHE = 'sniff3r2-v2';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'img/icones/icone-192.png'])).catch(() => {}));
   self.skipWaiting();
