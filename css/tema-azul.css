@@ -95,8 +95,7 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .chip-d .dado-svg.cheio { width: 30px; height: 30px; }
 .toast-roll .tr-tit { font-family: var(--serifa); font-size: 19px; letter-spacing: .01em; font-weight: 400; }
 .tr-res2 .cel b, .toast-roll .tr-res { font-family: var(--serifa); font-weight: 400; font-size: 34px; }
-.res-card .t b { font-family: var(--serifa); font-weight: 400; font-size: 16px; }
-.res-card .r, .res-card .ad b { font-family: var(--serifa); font-weight: 400; }
+/* Histórico de rolagens igual ao Sniff3r 1: letra comum, título em negrito, resultado em destaque */
 
 /* Títulos com a mesma serifa */
 .pericias-tit, .mec-h1, .hb-top h3, .fa-id h3 { font-family: var(--serifa); font-weight: 400; letter-spacing: .03em; font-size: 22px; }
