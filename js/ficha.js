@@ -41,7 +41,8 @@ const Ficha = {
   mods: { bonus: [], dt: '', sangue: false }, ultimo: null,
 
   async abrir(id, root) {
-    this.id = id; this.secao = document.documentElement.classList.contains('modo-pip') ? 'attr' : 'info'; this.aba = 'COMBATE'; this.editAttr = false; this.logLocal = []; this.mods = { bonus: [], dt: '', sangue: false }; this.ultimo = null;
+    try { this.logLocal = JSON.parse(localStorage.getItem('sniff3r2-log-' + id)) || []; } catch (e) { this.logLocal = []; }
+    this.id = id; this.secao = document.documentElement.classList.contains('modo-pip') ? 'attr' : 'info'; this.aba = 'COMBATE'; this.editAttr = false; this.mods = { bonus: [], dt: '', sangue: false }; this.ultimo = null;
     root.innerHTML = '<div class="vazio" style="text-align:center">Carregando ficha…</div>';
     let a = null;
     try { a = await DB.get('agents/' + id); }
@@ -75,7 +76,7 @@ const Ficha = {
   salvarJa() { if (!this._sujo) return; clearTimeout(this._t); this._sujo = false; return DB.set('agents/' + this.id, this.a).catch(e => UI.toast('Erro ao salvar: ' + e.message)); },
 
   // ---------- Rolagens ----------
-  rolar(r) { r.autor = this.a.nome || 'Agente'; r.agenteId = this.id; r.skin = this.a.skin; r.t = Date.now(); this.logLocal.push(r); Rolagens.publicar(this.a.campanhaId, r); },
+  rolar(r) { r.autor = this.a.nome || 'Agente'; r.agenteId = this.id; r.skin = this.a.skin; r.t = Date.now(); this.logLocal.push(r); this.logLocal = this.logLocal.slice(-60); try { localStorage.setItem('sniff3r2-log-' + this.id, JSON.stringify(this.logLocal)); } catch (e) {} if (!this.a.campanhaId && this._pintarLog) this._pintarLog(this.logLocal); Rolagens.publicar(this.a.campanhaId, r); },
   // Monta e rola um teste: dado do atributo + dado da perícia + bônus da próxima rolagem
   testar({ titulo, attr, pericia, dados, fixo = 0, dt, critMin = 6, tipo = 'o2', dano, nota, semMods, semPavor }) {
     const a = this.a; const lista = [];
@@ -262,7 +263,7 @@ const Ficha = {
     if (act === 'mapa') this.abrirMapa();
     if (act === 'config') this.modalConfig();
     if (act === 'cena') this.fimDeCena();
-    if (act === 'log') return Ficha.mobile() ? this.gavetaLog() : this.modalLog();
+    if (act === 'log') return this.gavetaLog();
     if (act === 'secoes') this.navSecoes();
   },
   fimDeCena() {
@@ -1000,15 +1001,19 @@ const Ficha = {
     const aberto = $('.res-gaveta'); const fab = $('.fab-log');
     if (aberto) { aberto._fechar(); return; }
     const g = document.createElement('div'); g.className = 'res-gaveta';
-    g.innerHTML = `<div class="rg-painel"><h3>Resultados</h3><div class="res-lista"></div></div>`;
+    g.innerHTML = `<div class="rg-painel"><div class="rg-topo"><h3>Resultados</h3><button class="icon-btn rg-x" aria-label="Fechar resultados" title="Fechar">${IC.x}</button></div><div class="res-lista"></div></div>`;
     const corpo = $('.res-lista', g); let unsub = null;
-    g._fechar = () => { unsub && unsub(); g.remove(); if (fab) fab.innerHTML = IC.log; };
+    g._fechar = () => { unsub && unsub(); this._pintarLog = null; g.remove(); if (fab) fab.innerHTML = IC.log; document.removeEventListener('keydown', esc); if (App.aoSair === sair) App.aoSair = sairAntes; };
+    const esc = e => { if (e.key === 'Escape') g._fechar(); }; document.addEventListener('keydown', esc);
+    $('.rg-x', g).onclick = () => g._fechar();
+    // Fecha sozinha se sair da ficha
+    const sairAntes = App.aoSair, sair = () => { g._fechar(); sairAntes && sairAntes(); }; App.aoSair = sair;
     g.onclick = e => { if (e.target === g) g._fechar(); };
     if (fab) fab.innerHTML = IC.x;
     document.body.appendChild(g);
     const pintar = rs => { corpo.innerHTML = rs.length ? rs.map(r => Rolagens.card(r)).join('') : '<div class="vazio">Nenhuma rolagem ainda.</div>'; corpo.scrollTop = 1e6; };
-    if (this.a.campanhaId) unsub = DB.watchQuery('campaigns/' + this.a.campanhaId + '/rolls', [], rs => pintar(rs.filter(r => !r.privado || r.uid === DB.user.uid || this.souMestre).sort((x, y) => x.t - y.t).slice(-40)));
-    else pintar(this.logLocal);
+    if (this.a.campanhaId) unsub = DB.watchQuery('campaigns/' + this.a.campanhaId + '/rolls', [], rs => pintar(rs.filter(r => !r.privado || r.uid === DB.user.uid || this.souMestre).sort((x, y) => x.t - y.t).slice(-60)));
+    else { this._pintarLog = pintar; pintar(this.logLocal); }
   },
   modalLog() {
     const corpo = document.createElement('div'); corpo.className = 'res-lista';

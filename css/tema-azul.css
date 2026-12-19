@@ -370,3 +370,18 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .chave-med input:checked + .chave::after { transform: translateX(16px); background: #fff; }
 .chave-med input:focus-visible + .chave { outline: 2px solid #5A8AE6; outline-offset: 2px; }
 .fa-aviso { background: #24467f; border: 1px solid #3c5f9e; }
+
+/* ===== Gaveta de resultados (igual ao Sniff3r 1), à direita ===== */
+.rg-painel { background: #0b1220; border-left: 1px solid #1f3250; }
+.rg-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.rg-topo h3 { margin: 0; font-size: 15px; letter-spacing: .04em; }
+.rg-x svg { width: 20px; height: 20px; }
+.rg-painel .res-lista { flex: 1; }
+@media (min-width: 761px) {
+  /* No computador a gaveta não cobre a ficha: dá para continuar rolando com ela aberta */
+  .res-gaveta { inset: auto 0 0 auto; top: 0; width: 380px; }
+  .rg-painel { width: 100%; max-width: none; padding: 18px 14px 18px; animation: rg-entra .18s ease-out; }
+}
+@media (min-width: 761px) { body:has(.res-gaveta) .toasts { right: 396px; } }
+@keyframes rg-entra { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rg-painel { animation: none; } }
