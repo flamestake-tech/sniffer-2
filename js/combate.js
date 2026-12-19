@@ -104,7 +104,7 @@ const Combate = {
     ps.forEach((p, i) => {
       const ag = p.tipo === 'agente' ? agMap[p.ref] : null;
       const d = document.createElement('div'); d.className = 'ini-item' + (i === turno ? ' atual' : '') + (this.sel === p.key ? ' sel' : '') + (ag && estadoAgente(ag) ? ' est-' + estadoAgente(ag) : '');
-      d.innerHTML = `${this.retrato(p, ag)}<div class="nm"><b>${esc((ag ? ag.nome : p.nome) || '[Sem nome]')}</b>${vida(p)}</div><div class="iv">${dm ? `<button class="icon-btn rm" title="Tirar do combate">${IC.sair}</button>` : ''}</div>`;
+      d.innerHTML = `${this.retrato(p, ag)}<div class="nm"><b>${esc((ag ? ag.nome : p.nome) || '[Sem nome]')}${ag && PERFIS[ag.perfil] ? ` <span class="ini-perfil" style="color:${PERFIS[ag.perfil].cor}">${esc(ag.perfil)}</span>` : ''}</b>${vida(p)}</div><div class="iv">${dm ? `<button class="icon-btn rm" title="Tirar do combate">${IC.sair}</button>` : ''}</div>`;
       d.onclick = e => { if (e.target.closest('.rm')) return; this.sel = p.key; el.innerHTML = ''; this.abaEscudo(el, c, agentes, combates, dm); };
       const rm = $('.rm', d); if (rm) rm.onclick = async () => { if (!(await UI.confirmar('Tirar ' + esc((ag ? ag.nome : p.nome) || 'este participante') + ' do combate?', 'Tirar'))) return; ps.splice(i, 1); if (this.sel === p.key) this.sel = null; DB.update(caminho, { participantes: ps, turno: Math.min(turno, Math.max(0, ps.length - 1)) }); };
       lst.appendChild(d);

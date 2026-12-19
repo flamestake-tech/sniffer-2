@@ -520,3 +520,4 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .ini-item.atual { border-color: var(--roxo); box-shadow: inset 3px 0 0 var(--roxo); }
 .ini-vida { height: 4px; background: #2a1416; border-radius: 2px; margin-top: 5px; max-width: 150px; overflow: hidden; }
 .ini-vida i { display: block; height: 100%; background: linear-gradient(90deg, #b3161f, #e5484d); border-radius: 2px; transition: width .2s; }
+.ini-item .nm b .ini-perfil { font-size: 10.5px; font-weight: 700; margin-left: 6px; letter-spacing: .3px; }
