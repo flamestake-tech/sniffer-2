@@ -540,3 +540,4 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .ficha .vin2 .mini-b[data-mot] { border-color: var(--roxo); color: color-mix(in srgb, var(--roxo) 45%, #fff); }
 .ficha .vin2 .mini-b[data-mot]:hover { background: color-mix(in srgb, var(--roxo) 25%, transparent); color: #fff; }
 .ficha .vin-desc { border-color: color-mix(in srgb, var(--roxo) 25%, #1a2436); }
+.vin-bts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }

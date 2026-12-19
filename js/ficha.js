@@ -937,12 +937,34 @@ const Ficha = {
     });
   },
 
+  // Escolher um personagem da mesma campanha para virar vínculo: copia só a foto e o nome
+  async vinculoDaMesa() {
+    if (!this.podeEditar) return;
+    const a = this.a, corpo = document.createElement('div');
+    corpo.innerHTML = '<div class="vazio">Carregando os agentes da mesa…</div>';
+    const m = UI.modal({ titulo: 'Vínculo com agente da mesa', corpo, classe: 'medio' });
+    let l = [];
+    try { l = (await DB.query('agents', [['campanhaId', '==', a.campanhaId]])).filter(x => x.id !== this.id && !Designar.comCampanha(x)); }
+    catch (e) { corpo.innerHTML = '<div class="vazio">Não consegui carregar os agentes da campanha.</div>'; return; }
+    const ja = n => a.vinculos.some(v => v.agenteId ? v.agenteId === n.id : normal(v.nome) === normal(n.nome || ''));
+    corpo.innerHTML = `<p style="margin:0 0 12px;font-size:13px;color:#9fb0c8">Vem só a foto e o nome. O valor e a descrição você preenche depois.</p>${l.length ? '' : '<div class="vazio">Nenhum outro agente nesta campanha.</div>'}`;
+    l.sort((x, y) => (x.nome || '').localeCompare(y.nome || '')).forEach(x => {
+      const r = document.createElement('div'); r.className = 'jog-card'; r.style.marginBottom = '8px';
+      const tem = ja(x);
+      r.innerHTML = `${UI.avatar(x.foto)}<b style="flex:1;min-width:0">${esc(x.nome || '[Sem nome]')}</b><button class="btn" ${tem ? 'disabled' : ''}>${tem ? 'Já é vínculo' : 'Adicionar'}</button>`;
+      $('.btn', r).onclick = () => {
+        a.vinculos.push({ id: DB.id(), agenteId: x.id, nome: x.nome || '', foto: x.foto || '', desc: '', valor: 0 });
+        this.salvar(); this.renderAba(); m.fechar(); UI.toast((x.nome || 'Agente') + ' agora é um vínculo.');
+      };
+      corpo.appendChild(r);
+    });
+  },
   abaVinculos(c) {
     const a = this.a; a.vinculos = a.vinculos || [];
     const soma = a.vinculos.reduce((s, v) => s + num(v.valor), 0), lim = valorAttr(a, 'emo');
     const d = document.createElement('div');
     d.innerHTML = `<div class="hab-info"><span>Pontos de vínculo: <b class="${soma > lim ? 'over-t' : ''}">${soma}</b> de ${lim} (valor da Emoção)</span><label class="chk-pred" style="margin:0"><input type="checkbox" class="inv-v" ${a.vinculoInvocado ? 'checked' : ''}> Vínculo invocado nesta sessão</label></div>
-      <div class="dir"><button class="btn-sec so-edicao novo-v">Novo Vínculo</button></div><div class="vin-lista"></div>
+      <div class="dir vin-bts">${a.campanhaId ? '<button class="btn-sec so-edicao mesa-v" title="Criar um vínculo com um personagem desta campanha (vem só a foto e o nome)">Agente da mesa</button>' : ''}<button class="btn-sec so-edicao novo-v">Novo Vínculo</button></div><div class="vin-lista"></div>
       <details class="ref-regra"><summary>Como funcionam os vínculos</summary>
         <p>Vínculos são as pessoas e laços que prendem o agente à vida fora da Ordem: família, amigos, colegas, outros agentes. Pelo que o sistema mostrou até agora, dá para fortalecer um vínculo a cada cena, o total de pontos de vínculo é limitado pela sua Emoção e, uma vez por sessão, você pode invocar um vínculo para receber um benefício poderoso.</p>
         <p><b>No playtest beta</b> (relações): descreva o que sente pela pessoa e como isso te ajuda, uma vez por missão por relação. As bolinhas são o grau: <b>1 · Afinidade</b> — +1d6 num teste ligado à pessoa ou ao ajudá-la. <b>2 · Vínculo</b> — +1d8, ou uma ação motivando: ela recupera 2d4 PD. <b>3 · Devoção</b> — +1d12, ou motivar: 2d6 PD, ou uma ação extra para ajudá-la se ela estiver em perigo.</p>
@@ -950,6 +972,7 @@ const Ficha = {
     c.appendChild(d);
     $('.inv-v', d).onchange = e => { if (!this.podeEditar) return; a.vinculoInvocado = e.target.checked; this.salvar(); };
     $('.novo-v', d).onclick = () => { a.vinculos.push({ id: DB.id(), nome: '', desc: '', valor: 0, foto: '' }); this.salvar(); this.renderAba(); };
+    const mv = $('.mesa-v', d); if (mv) mv.onclick = () => this.vinculoDaMesa();
     const box = $('.vin-lista', d);
     if (!a.vinculos.length) box.innerHTML = '<div class="vazio">Nenhum vínculo. Quem espera o seu agente voltar para casa?</div>';
     a.vinculos.forEach((v, i) => {
