@@ -21,17 +21,22 @@ MEDIEVAIS.forEach(i => { i.livros = ['vigilia']; });
 AMEACAS_BASE.forEach(a => { if (String(a.id || '').startsWith('beta-')) a.livros = ['vigilia']; });
 
 // Livro escolhido (fica igual entre as telas até trocar de novo)
+// Capa extra "Homebrew" (só nas telas de ameaças): mostra as ameaças homebrew da pessoa
+const LIVRO_HB = { id: 'homebrew', nome: 'Homebrew', curto: 'Homebrew', img: 'img/livros/homebrew.jpg', nota: 'Homebrew: as ameaças que você criou na página Homebrew.' };
 const Livros = {
-  atual: (() => { try { return localStorage.getItem('sniff3r2-livro') || 'idolo'; } catch (e) { return 'idolo'; } })(),
-  escolher(id) { this.atual = id; try { localStorage.setItem('sniff3r2-livro', id); } catch (e) {} },
-  de(id) { return LIVROS.find(l => l.id === id) || LIVROS[0]; },
+  _atual: (() => { try { return localStorage.getItem('sniff3r2-livro') || 'idolo'; } catch (e) { return 'idolo'; } })(),
+  // Telas sem a capa Homebrew (itens, habilidades, vocações, mecânicas) nunca começam nela
+  get atual() { return this._atual === 'homebrew' ? 'idolo' : this._atual; },
+  atualComHb() { return this._atual; },
+  escolher(id) { this._atual = id; try { localStorage.setItem('sniff3r2-livro', id); } catch (e) {} },
+  de(id) { return id === 'homebrew' ? LIVRO_HB : (LIVROS.find(l => l.id === id) || LIVROS[0]); },
 };
 
 // Abas com a capa de cada livro, como no Sniff3r 1
-UI.fontes = function (sel, aoEscolher) {
+UI.fontes = function (sel, aoEscolher, comHomebrew) {
   const d = document.createElement('div'); d.className = 'fontes';
-  const L = Livros.de(sel);
-  d.innerHTML = `<div class="fontes-trilho">${LIVROS.map(l => `<button class="fonte capa ${l.id === sel ? 'on' : ''}" data-l="${l.id}" title="${esc(l.nome)}" aria-label="${esc(l.nome)}" style="background-image:url('${l.img}')"></button>`).join('')}</div><div class="fontes-nota">${esc(L.nota)}</div>`;
+  const L = Livros.de(sel), lista = comHomebrew ? [...LIVROS, LIVRO_HB] : LIVROS;
+  d.innerHTML = `<div class="fontes-trilho">${lista.map(l => `<button class="fonte capa ${l.id === sel ? 'on' : ''}" data-l="${l.id}" title="${esc(l.nome)}" aria-label="${esc(l.nome)}" style="background-image:url('${l.img}')"></button>`).join('')}</div><div class="fontes-nota">${esc(L.nota)}</div>`;
   $$('.fonte', d).forEach(b => b.onclick = () => { Livros.escolher(b.dataset.l); aoEscolher(b.dataset.l); });
   return d;
 };
