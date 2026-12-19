@@ -527,3 +527,16 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .pts-pm button:hover { border-color: var(--roxo); background: #17305c; color: #fff; }
 .pts-pm button:active { transform: scale(.92); }
 @media (max-width: 760px) { .pts-pm button { width: 22px; height: 19px; font-size: 14px; } }
+
+/* Vínculos seguem a cor da Personalização da ficha (--roxo da ficha) */
+.ficha .vin2 { border-color: color-mix(in srgb, var(--roxo) 35%, #141b28); border-left: 3px solid var(--roxo); }
+.ficha .vin-foto { border-color: var(--roxo); box-shadow: 0 0 10px color-mix(in srgb, var(--roxo) 30%, transparent); }
+.ficha .vin-foto:hover { border-color: color-mix(in srgb, var(--roxo) 55%, #fff); }
+.ficha .vin-foto-ph { color: color-mix(in srgb, var(--roxo) 70%, #fff); }
+.ficha .vin-foto-ph svg { fill: var(--roxo); }
+.ficha .vin-nome { border-bottom-color: color-mix(in srgb, var(--roxo) 40%, #1c2638); }
+.ficha .vb { border-color: color-mix(in srgb, var(--roxo) 55%, #fff); }
+.ficha .vb.on { background: var(--roxo); border-color: color-mix(in srgb, var(--roxo) 55%, #fff); box-shadow: 0 0 8px color-mix(in srgb, var(--roxo) 70%, transparent); }
+.ficha .vin2 .mini-b[data-mot] { border-color: var(--roxo); color: color-mix(in srgb, var(--roxo) 45%, #fff); }
+.ficha .vin2 .mini-b[data-mot]:hover { background: color-mix(in srgb, var(--roxo) 25%, transparent); color: #fff; }
+.ficha .vin-desc { border-color: color-mix(in srgb, var(--roxo) 25%, #1a2436); }
