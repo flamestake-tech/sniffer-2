@@ -15,11 +15,13 @@ const Mecanicas = {
     UI.modal({ titulo: 'Mecânicas Úteis', corpo, classe: 'grande' });
   },
   montar(host) {
-    const abas = ['Testes', 'Investigação', 'Combate', 'Personagem', 'Paranormal', 'Itens', 'Interlúdio', 'Beta (medieval)'];
-    host.innerHTML = `<div class="tabs grandes mec-tabs"></div><div class="mec-corpo"></div>`;
-    const tabs = () => { const t = $('.mec-tabs', host); t.innerHTML = abas.map(a => `<button class="${a === this._aba ? 'on' : ''}">${a}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { this._aba = b.textContent; tabs(); corpo(); }); };
-    const corpo = () => { const c = $('.mec-corpo', host); c.innerHTML = this[{ Testes: 'testes', 'Investigação': 'investigacao', Combate: 'combate', Personagem: 'personagem', Paranormal: 'paranormal', Itens: 'itens', 'Interlúdio': 'interludio', 'Beta (medieval)': 'beta' }[this._aba]](); c.scrollTop = 0; };
-    tabs(); corpo();
+    const abas = ['Testes', 'Investigação', 'Combate', 'Personagem', 'Paranormal', 'Itens', 'Interlúdio'];
+    let livro = Livros.atual;
+    host.innerHTML = `<div class="fs" style="margin-bottom:16px"></div><div class="tabs grandes mec-tabs"></div><div class="mec-corpo"></div>`;
+    const fontes = () => { const fs = $('.fs', host); fs.innerHTML = ''; fs.appendChild(UI.fontes(livro, n => { livro = n; fontes(); tabs(); corpo(); })); };
+    const tabs = () => { const t = $('.mec-tabs', host); t.style.display = livro === 'vigilia' ? 'none' : ''; t.innerHTML = abas.map(a => `<button class="${a === this._aba ? 'on' : ''}">${a}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { this._aba = b.textContent; tabs(); corpo(); }); };
+    const corpo = () => { const c = $('.mec-corpo', host); if (livro === 'vigilia') { c.innerHTML = this.beta(); c.scrollTop = 0; return; } if (!abas.includes(this._aba)) this._aba = 'Testes'; c.innerHTML = this[{ Testes: 'testes', 'Investigação': 'investigacao', Combate: 'combate', Personagem: 'personagem', Paranormal: 'paranormal', Itens: 'itens', 'Interlúdio': 'interludio', 'Beta (medieval)': 'beta' }[this._aba]](); c.scrollTop = 0; };
+    fontes(); tabs(); corpo();
   },
   bloco(titulo, html) { return `<div class="mec-bloco"><h3>${titulo}</h3>${html}</div>`; },
   HB: '<span class="tag-hb">HB</span>',
@@ -106,7 +108,7 @@ const Mecanicas = {
   // Playtest beta (Contos da Vigília: O Pântano dos Afogados e A Caverna de Cruachan)
   beta() {
     const t = (cab, linhas) => `<table class="mec-tabela"><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr>${linhas.map(l => `<tr>${l.map((c, i) => `<td>${i ? c : '<b>' + c + '</b>'}</td>`).join('')}</tr>`).join('')}</table>`;
-    return `<p class="mec-intro">Regras novas ou mudadas no <b>playtest beta</b> (livro <i>Contos da Vigília</i>, cenário medieval). Onde conflitar com as outras abas, estas são as mais recentes.</p>
+    return `<p class="mec-intro">Regras novas ou mudadas no <b>playtest beta</b> (livro <i>Contos da Vigília</i>, cenário medieval). Onde conflitar com as regras do Ídolo de Pedra, estas são as mais recentes.</p>
     ${this.bloco('Perícias do cenário medieval', `<p>Use a chave <b>Perícias medievais</b> embaixo das perícias da ficha. Entram <b>Animais</b> (Emoção: manejar e acalmar animais, cavalgar), <b>Inspecionar</b> (Mente: examinar documentos e evidências) e <b>Ofício</b> (Mente: fabricar e consertar itens; no livro também aparece como Metalurgia). Saem Máquinas, Pesquisar e Tecnologia. Ocultismo também aparece como Bruxaria.</p>
       <p>Áreas de <b>Aptidão</b>: Artes, <b>Erudição</b> (conhecimento formal; com d6 ou mais o personagem sabe ler, abaixo disso é analfabeto), <b>Folclore</b> (costumes e lendas), <b>Guerra</b> (estratégia militar), <b>Nobreza</b> (etiqueta, leis, heráldica) e <b>Religião</b> (deuses, mitos, cerimônias).</p>
       <p><b>Vocações das fichas prontas:</b> Ferreira (Segredo do aço), Adestrador (parceiro animal — o lobo Espectro dá +d6 nos ataques corpo a corpo), Herborista (Arsenal de herborista), Professor (Mentoria), Explorador, Viking (Sorrateiro), Talentosa e Aristocrata (Herança). Todas estão na lista de vocações da ficha; Viking e Aristocrata são os nomes medievais de Infiltrador e Magnata.</p>
@@ -172,7 +174,7 @@ const Mecanicas = {
     ${this.bloco('Investigação', `<ul class="mec-lista"><li><b>Recapitular:</b> interprete o personagem relembrando as pistas e faça Intuição DT 10 para uma pista nova (uma vez por cena, depois de alguém passar).</li>
       <li><b>Compartilhar:</b> explique uma pista a um aliado; ele faz Pesquisar (ou Inspecionar, no medieval) DT 10 como ação livre para deduzir outra (uma vez por cena).</li>
       <li><b>Examinar</b> sem informação nova: perde 1 PD.</li></ul>`)}
-    ${this.bloco('Itens do cenário medieval', `<p>Estão na aba <b>Medieval</b> do catálogo de itens da ficha: martelo de forja, gládio, corselete de couro, elmo de legionário, cota de malha, tenaz, bálsamo de confrei, aljava, runa de proteção, tocha dourada e balista. As criaturas (afogado, aughisk, cria da floresta e Ellén Trechend) estão em Ameaças.</p>`)}`;
+    ${this.bloco('Itens do cenário medieval', `<p>Estão no catálogo de itens da ficha, na capa de <b>Contos da Vigília</b>: martelo de forja, gládio, corselete de couro, elmo de legionário, cota de malha, tenaz, bálsamo de confrei, aljava, runa de proteção, tocha dourada e balista. As criaturas (afogado, aughisk, cria da floresta e Ellén Trechend) estão em Ameaças, também na capa de Contos da Vigília.</p>`)}`;
   },
   interludio() {
     return `

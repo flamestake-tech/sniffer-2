@@ -44,18 +44,22 @@ const Catalogo = {
   // ---------- Habilidades ----------
   async habilidades(aoAdd) {
     const meus = await this.meus('habilidade');
-    let modo = 'base', grupo = 'Executor', sub = '', f = '';
+    let modo = 'base', grupo = 'Executor', sub = '', f = '', livro = Livros.atual;
     const corpo = document.createElement('div');
-    const subs = g => [...new Set(HABILIDADES.filter(h => h.grupo === g).map(h => h.sub))];
+    const doL = () => HABILIDADES.filter(h => doLivro(h, livro));
+    const grupos = () => GRUPOS_HAB.filter(g => doL().some(h => h.grupo === g));
+    const subs = g => [...new Set(doL().filter(h => h.grupo === g).map(h => h.sub))];
     const desenhar = () => {
+      if (!grupos().includes(grupo)) grupo = grupos()[0];
       if (!subs(grupo).includes(sub)) sub = subs(grupo)[0];
       corpo.innerHTML = '';
       const t = document.createElement('div'); t.className = 'tabs cheias'; t.style.margin = '0 0 10px';
       t.innerHTML = `<button class="${modo === 'base' ? 'on' : ''}">Habilidades</button><button class="${modo === 'meus' ? 'on' : ''}">Minhas Habilidades</button>`;
       $$('button', t).forEach((b, i) => b.onclick = () => { modo = i ? 'meus' : 'base'; desenhar(); }); corpo.appendChild(t);
       if (modo === 'base') {
+        corpo.appendChild(UI.fontes(livro, l => { livro = l; sub = ''; desenhar(); }));
         const g = document.createElement('div'); g.className = 'tabs';
-        g.innerHTML = GRUPOS_HAB.map(x => `<button class="${x === grupo ? 'on' : ''}" style="font-size:13px">${x}</button>`).join('');
+        g.innerHTML = grupos().map(x => `<button class="${x === grupo ? 'on' : ''}" style="font-size:13px">${x}</button>`).join('');
         $$('button', g).forEach(b => b.onclick = () => { grupo = b.textContent; sub = ''; desenhar(); }); corpo.appendChild(g);
         const ch = document.createElement('div'); ch.className = 'chips';
         ch.innerHTML = subs(grupo).map(s => `<button class="${s === sub ? 'on' : ''}">${s}</button>`).join('');
@@ -65,7 +69,7 @@ const Catalogo = {
       const box = document.createElement('div'); box.style.marginTop = '10px'; corpo.appendChild(box);
       const lista = () => {
         box.innerHTML = '';
-        let L = modo === 'base' ? HABILIDADES.filter(h => f ? true : (h.grupo === grupo && h.sub === sub)) : meus;
+        let L = modo === 'base' ? doL().filter(h => f ? true : (h.grupo === grupo && h.sub === sub)) : meus;
         if (f) L = L.filter(h => normal(h.nome + ' ' + (h.grupo || '')).includes(f));
         if (!L.length) box.innerHTML = `<div class="vazio">${modo === 'meus' ? 'Crie habilidades na página Homebrew.' : 'Nada encontrado.'}</div>`;
         L.forEach(h => {
@@ -126,15 +130,22 @@ const Catalogo = {
   // ---------- Itens ----------
   async itens(aoAdd) {
     const meus = await this.meus('item');
-    let modo = 'base', aba = 'Armas', f = '';
-    const abas = { Armas: ARMAS, Armaduras: ARMADURAS, Geral: GERAIS, Medieval: MEDIEVAIS };
+    let modo = 'base', aba = 'Armas', f = '', livro = Livros.atual, abas;
+    const porLivro = () => {
+      const todos = [...ARMAS, ...ARMADURAS, ...GERAIS, ...MEDIEVAIS].filter(i => doLivro(i, livro));
+      const ab = { Armas: todos.filter(i => i.tipoItem === 'arma'), Armaduras: todos.filter(i => i.tipoItem === 'armadura'), Geral: todos.filter(i => i.tipoItem !== 'arma' && i.tipoItem !== 'armadura') };
+      Object.keys(ab).forEach(k => { if (!ab[k].length) delete ab[k]; });
+      return ab;
+    };
     const corpo = document.createElement('div');
     const desenhar = () => {
+      abas = porLivro(); if (!abas[aba]) aba = Object.keys(abas)[0];
       corpo.innerHTML = '';
       const t = document.createElement('div'); t.className = 'tabs cheias'; t.style.margin = '0 0 10px';
       t.innerHTML = `<button class="${modo === 'base' ? 'on' : ''}">Itens</button><button class="${modo === 'meus' ? 'on' : ''}">Meus Itens</button>`;
       $$('button', t).forEach((b, i) => b.onclick = () => { modo = i ? 'meus' : 'base'; desenhar(); }); corpo.appendChild(t);
       if (modo === 'base') {
+        corpo.appendChild(UI.fontes(livro, l => { livro = l; desenhar(); }));
         const g = document.createElement('div'); g.className = 'tabs'; g.style.marginBottom = '10px';
         g.innerHTML = Object.keys(abas).map(x => `<button class="${x === aba ? 'on' : ''}" style="font-size:12px">${x}</button>`).join('');
         $$('button', g).forEach(b => b.onclick = () => { aba = b.textContent; desenhar(); }); corpo.appendChild(g);

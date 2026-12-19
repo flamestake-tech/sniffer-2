@@ -385,3 +385,13 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 @media (min-width: 761px) { body:has(.res-gaveta) .toasts { right: 396px; } }
 @keyframes rg-entra { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rg-painel { animation: none; } }
+
+/* Abas de livro com capa (Ídolo de Pedra / Contos da Vigília) */
+.fontes { margin-bottom: 12px; background: #0b1220; border: 1px solid #1f3250; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.fontes .fontes-trilho { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.fontes .fontes-trilho::-webkit-scrollbar { display: none; }
+.fontes .fonte.capa { flex: none; width: 128px; height: 62px; border-radius: 4px; border: 1px solid #1f3250; background-size: cover; background-position: center; cursor: pointer; opacity: .5; filter: grayscale(.4); transition: opacity .15s, filter .15s, box-shadow .15s; padding: 0; }
+.fontes .fonte.capa:hover { opacity: .85; filter: none; }
+.fontes .fonte.capa.on { opacity: 1; filter: none; border-color: var(--roxo); box-shadow: 0 0 0 1px var(--roxo); }
+.fontes .fontes-nota { font-size: 12px; color: #9fb0c8; line-height: 1.4; }
+@media (max-width: 760px) { .fontes .fonte.capa { width: 112px; height: 54px; } }

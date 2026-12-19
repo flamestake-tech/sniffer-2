@@ -149,20 +149,23 @@ const Agentes = {
   },
   pVocacao(c, st, desenhar) {
     c.innerHTML = `<div class="cria-txt"><p>A <b>vocação</b> é o que o seu personagem faz de melhor — pode ser uma profissão (médico, policial) ou algo mais abstrato (dedicado, talentoso). Cada vocação dá uma habilidade, que pode ser aprimorada com Treinamento.</p><p style="font-size:11px;font-weight:700">Vocações marcadas como HB são homebrew do documento da comunidade, não oficiais.</p></div><div class="cria-lista"></div>`;
-    const L = $('.cria-lista', c); let f = '', aba = 'Oficiais';
+    const L = $('.cria-lista', c); let f = '', aba = 'Oficiais', livro = Livros.atual;
+    const fx = document.createElement('div'); fx.style.marginBottom = '12px'; L.appendChild(fx);
     const t = document.createElement('div'); t.className = 'tabs cheias'; t.style.margin = '0 0 10px'; L.appendChild(t);
     const bb = UI.busca('Buscar', v => { f = normal(v); lista(); }); bb.style.margin = '8px 0 22px'; L.appendChild(bb);
     const box = document.createElement('div'); L.appendChild(box);
-    const abas = () => { t.innerHTML = ['Oficiais', 'Homebrew'].map(x => `<button class="${x === aba ? 'on' : ''}">${x}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { aba = b.textContent; abas(); lista(); }); };
+    const doL = () => VOCACOES.filter(v => doLivro(v, livro));
+    const fontes = () => { fx.innerHTML = ''; fx.appendChild(UI.fontes(livro, l => { livro = l; aba = 'Oficiais'; fontes(); abas(); lista(); })); };
+    const abas = () => { t.style.display = doL().some(v => v.hb) ? '' : 'none'; t.innerHTML = ['Oficiais', 'Homebrew'].map(x => `<button class="${x === aba ? 'on' : ''}">${x}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { aba = b.textContent; abas(); lista(); }); };
     const lista = () => {
       box.innerHTML = '';
-      VOCACOES.filter(v => (f ? true : (aba === 'Homebrew') === v.hb) && (!f || normal(v.nome + ' ' + v.hab).includes(f))).forEach((v, i) => {
+      doL().filter(v => (f ? true : (aba === 'Homebrew') === v.hb) && (!f || normal(v.nome + ' ' + v.hab).includes(f))).forEach((v, i) => {
         const b = document.createElement('button'); b.className = 'btn'; b.textContent = st.vocacao === v.nome ? 'Escolhida' : 'Escolher';
         b.onclick = e => { e.stopPropagation(); st.vocacao = v.nome; st.passo = 2; desenhar(); };
         box.appendChild(UI.acc({ titulo: v.nome, sub: v.hb ? '<span class="tag-hb">HB</span>' : '', aberto: i === 0 && !f, corpo: `<p><span class="roxo">${esc(v.hab)}.</span> ${esc(v.desc)}</p><p><span class="roxo">Aprimorado.</span> ${esc(v.aprimorado)}</p>`, direita: b }));
       });
     };
-    abas(); lista();
+    fontes(); abas(); lista();
   },
   pAttr(c, st, desenhar) {
     const resto = () => 2 - this._aumentos(st);

@@ -88,13 +88,14 @@ const Ameacas = {
   },
 
   pagina(root) {
-    let el = 'Todos', f = '';
-    root.innerHTML = `<div class="ameacas-wrap"><div class="banner-roxo">Essa página é para consulta das fichas.<br>Para usar uma ficha em jogo, vá na página da campanha, crie um combate e adicione a ficha nele.</div><div class="nota-regra" style="margin:14px 0">No Ordem 2, os PV das criaturas também medem a dificuldade do combate (como o antigo VD). Criaturas usam Físico, Mente e Emoção e perícias como os agentes; a presença perturbadora causa dano emocional no início da cena.</div><div class="tabs grandes els" style="margin:6px 0 22px;gap:22px"></div><div class="bs"></div><div class="lst" style="margin-top:36px"></div></div>`;
+    let el = 'Todos', f = '', livro = Livros.atual;
+    root.innerHTML = `<div class="ameacas-wrap"><div class="fs" style="margin-bottom:14px"></div><div class="banner-roxo">Essa página é para consulta das fichas.<br>Para usar uma ficha em jogo, vá na página da campanha, crie um combate e adicione a ficha nele.</div><div class="nota-regra" style="margin:14px 0">No Ordem 2, os PV das criaturas também medem a dificuldade do combate (como o antigo VD). Criaturas usam Físico, Mente e Emoção e perícias como os agentes; a presença perturbadora causa dano emocional no início da cena.</div><div class="tabs grandes els" style="margin:6px 0 22px;gap:22px"></div><div class="bs"></div><div class="lst" style="margin-top:36px"></div></div>`;
     $('.bs', root).appendChild(UI.busca('Buscar', v => { f = normal(v); lista(); }));
     let todas = [];
     const tabs = () => { const t = $('.els', root); t.innerHTML = ['Todos', ...ELEMENTOS, 'Homebrew'].map(x => `<button class="${x === el ? 'on' : ''}">${x}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { el = b.textContent; tabs(); lista(); }); };
-    const lista = () => { const l = $('.lst', root); l.innerHTML = ''; todas.filter(a => (el === 'Homebrew' ? !a.base : (a.base && (el === 'Todos' || a.elemento === el))) && (!f || normal(a.nome).includes(f))).forEach(a => l.appendChild(this.card(a, [['Ficha', 'btn btn-red', () => this.ficha(a)]]))); if (!l.children.length) l.innerHTML = '<div class="vazio" style="text-align:center">Nenhuma ameaça.</div>'; };
-    tabs(); this.todas().then(t => { todas = t; lista(); });
+    const lista = () => { const l = $('.lst', root); l.innerHTML = ''; todas.filter(a => (el === 'Homebrew' ? !a.base : (a.base && doLivro(a, livro) && (el === 'Todos' || a.elemento === el))) && (!f || normal(a.nome).includes(f))).forEach(a => l.appendChild(this.card(a, [['Ficha', 'btn btn-red', () => this.ficha(a)]]))); if (!l.children.length) l.innerHTML = '<div class="vazio" style="text-align:center">Nenhuma ameaça.</div>'; };
+    const fontes = () => { const fs = $('.fs', root); fs.innerHTML = ''; fs.appendChild(UI.fontes(livro, n => { livro = n; if (el === 'Homebrew') el = 'Todos'; fontes(); tabs(); lista(); })); };
+    fontes(); tabs(); this.todas().then(t => { todas = t; lista(); });
   },
 
   editar(a, ok) {

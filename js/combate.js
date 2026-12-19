@@ -21,9 +21,9 @@ const Combate = {
     if (!camp || camp.owner !== DB.user.uid) { root.innerHTML = '<div class="vazio" style="text-align:center">Só o mestre pode montar combates.</div>'; return; }
     const cb = combId && combId !== 'novo' ? await DB.get('campaigns/' + campId + '/combats/' + combId) : { nome: 'Novo combate', ameacas: [] };
     const todas = await Ameacas.todas();
-    let el = 'Todos', f = '';
+    let el = 'Todos', f = '', livro = Livros.atual;
     root.innerHTML = `<div class="montador"><div class="mont-top"><div class="fld"><label style="font-size:13px">Nome*</label><input class="nm" style="width:356px;background:#1a1a1a;border:1px solid #333;padding:9px" value="${esc(cb.nome)}"></div><div class="vd"><label style="font-size:13px">PV total (dificuldade)</label><b></b></div><div class="acs"><button class="btn-sec sair">Sair sem salvar</button><button class="btn salvar">Salvar</button></div></div>
-      <div class="mont-grid"><div><div class="painel"><h4>Lista de Ameaças</h4><div class="bs"></div><div class="tabs els" style="margin-top:12px;gap:14px"></div></div><div class="painel lst"></div></div>
+      <div class="mont-grid"><div><div class="painel"><h4>Lista de Ameaças</h4><div class="fs" style="margin-bottom:10px"></div><div class="bs"></div><div class="tabs els" style="margin-top:12px;gap:14px"></div></div><div class="painel lst"></div></div>
       <div class="painel" style="min-height:600px"><div class="sel-tit">Ameaças Selecionadas</div><div class="sels"></div></div></div></div>`;
     $('.bs', root).appendChild(UI.busca('Buscar', v => { f = normal(v); lista(); }));
     $('.nm', root).oninput = e => cb.nome = e.target.value;
@@ -35,11 +35,12 @@ const Combate = {
     };
     const lista = () => {
       const l = $('.lst', root); l.innerHTML = '';
-      todas.filter(a => (el === 'Homebrew' ? !a.base : (a.base && (el === 'Todos' || a.elemento === el))) && (!f || normal(a.nome).includes(f)))
+      todas.filter(a => (el === 'Homebrew' ? !a.base : (a.base && doLivro(a, livro) && (el === 'Todos' || a.elemento === el))) && (!f || normal(a.nome).includes(f)))
         .forEach(a => l.appendChild(Ameacas.card(a, [['Ficha', 'btn-ghost', () => Ameacas.ficha(a)], ['Adicionar', 'btn btn-red', () => { cb.ameacas.push(clone(a)); sels(); }]])));
       if (!l.children.length) l.innerHTML = '<div class="vazio">Nenhuma ameaça encontrada.</div>';
     };
-    tabs(); lista(); sels();
+    const fontes = () => { const fs = $('.fs', root); fs.innerHTML = ''; fs.appendChild(UI.fontes(livro, n => { livro = n; if (el === 'Homebrew') el = 'Todos'; fontes(); tabs(); lista(); })); };
+    fontes(); tabs(); lista(); sels();
     $('.sair', root).onclick = () => location.hash = '#/campanha/' + campId + '/escudo';
     $('.salvar', root).onclick = async () => {
       if (!cb.nome.trim()) return UI.toast('Dê um nome ao combate.');
