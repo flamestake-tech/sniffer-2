@@ -7,8 +7,8 @@ function cardAgente(a, opts = {}) {
     <button class="gear">${IC.gear}</button>
     <div class="ca-nome">${esc(a.nome || '[Sem nome]')}</div><div class="ca-classe">${a.perfil ? `<span style="color:${(PERFIS[a.perfil] || {}).cor || '#fff'};font-weight:700">${esc(a.perfil)}</span>` : ''}${a.perfil && a.vocacao ? ' · ' : ''}${esc(a.vocacao || '')}${a.nivel ? ' · Nível ' + a.nivel : ''}</div>
     <div class="ca-data">Registrado em ${dataBR(a.criado)}</div>
-    <div class="ca-acoes"><button class="btn">Acessar Ficha</button></div></div>`;
-  $('.btn', d).onclick = () => location.hash = '#/ficha/' + a.id;
+    <div class="ca-acoes">${opts.semFicha ? '' : '<button class="btn">Acessar Ficha</button>'}</div></div>`;
+  const bf = $('.ca-acoes .btn', d); if (bf) bf.onclick = () => location.hash = '#/ficha/' + a.id;
   const g = $('.gear', d);
   if (opts.menu) g.onclick = e => { e.stopPropagation(); UI.menu(g, opts.menu(a)); }; else g.remove();
   return d;

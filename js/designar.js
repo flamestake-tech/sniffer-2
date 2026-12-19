@@ -12,6 +12,12 @@ const Designar = {
   // Agente da campanha que está com um jogador (pode ser devolvido ou recolhido)
   comJogador: a => !!(a && a.daCampanha && a.campanhaId && a.owner !== a.mestre),
   proprios: l => l.filter(a => !Designar.comCampanha(a)),
+  // Ficha de agente da campanha: só o mestre, quem está com ela e quem foi designado para ela podem abrir
+  podeVer(a, donoCamp) {
+    if (!a || !a.daCampanha) return true;
+    const eu = DB.user && DB.user.uid; if (!eu) return false;
+    return a.owner === eu || a.mestre === eu || donoCamp === eu || a.designadoPara === eu;
+  },
 
   async cabe(uid) {
     const l = await DB.query('agents', [['owner', '==', uid]]);
