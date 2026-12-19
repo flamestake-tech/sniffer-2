@@ -698,7 +698,7 @@ const Ficha = {
     this.filtro(c, 'Filtrar ataques', v => { f = v; lista(); });
     const rr = document.createElement('div'); rr.className = 'rolar-row';
     rr.innerHTML = `<input class="sheet-input livre" placeholder="Rolar dados (ex.: 1d8+1d6, 2d6+3)"><button class="roll-d20">${d20()}</button>`;
-    const ir = $('input', rr); const go = () => { if (ir.value.trim()) this.rolarLivre(ir.value); };
+    const ir = $('input', rr); const go = () => { if (ir.value.trim()) this.rolarLivre(ir.value); else { UI.toast('Digite os dados no campo, ex.: 1d8+1d6'); ir.focus(); } };
     ir.onkeydown = e => { if (e.key === 'Enter') go(); }; $('button', rr).onclick = go; c.appendChild(rr);
     const dir = document.createElement('div'); dir.className = 'dir'; dir.innerHTML = '<button class="btn-sec so-edicao">Novo Ataque</button>'; c.appendChild(dir);
     $('button', dir).onclick = () => this.modalAtaque();
