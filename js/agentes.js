@@ -122,8 +122,8 @@ const Agentes = {
   async criar(root) {
     const n = await DB.query('agents', [['owner', '==', DB.user.uid]]);
     if (n.length >= LIMITE_AGENTES) { UI.toast('Limite de agentes atingido.'); location.hash = '#/agentes'; return; }
-    const per = {}; PERICIAS.forEach(p => { if (p.id !== 'aptidao') per[p.id] = 4; });
-    const st = { passo: 0, conceito: '', perfil: '', vocacao: '', attrs: { fis: 6, men: 6, emo: 6 }, distribuicao: 'Equilibrado', per, apt: { area: '', d: 4 }, dedicada: '', nome: '', jogador: '', desc: {} };
+    const per = {}; [...PERICIAS, ...PERICIAS_MEDIEVAL].forEach(p => { if (p.id !== 'aptidao') per[p.id] = 4; });
+    const st = { passo: 0, conceito: '', perfil: '', vocacao: '', attrs: { fis: 6, men: 6, emo: 6 }, distribuicao: 'Equilibrado', per, apt: { area: '', d: 4 }, medieval: false, dedicada: '', nome: '', jogador: '', desc: {} };
     const passos = ['Perfil', 'Vocação', 'Atributos', 'Perícias', 'Toques Finais'];
     const desenhar = () => {
       root.innerHTML = `<div class="passos">${passos.map((p, i) => `${i ? '<span class="linha"></span>' : ''}<button class="${i === st.passo ? 'on' : ''}" data-p="${i}">${p}</button>`).join('')}</div><div class="cp"></div>`;
@@ -135,7 +135,7 @@ const Agentes = {
   },
   // Aumentos de atributo usados (cada passo acima de d6)
   _aumentos(st) { return Object.values(st.attrs).reduce((s, f) => s + Math.max(0, idxDado(f) - 1), 0); },
-  _pontos(st) { const ded = st.vocacao === 'Dedicado' && st.dedicada; return (st.attrs.men + 2) - Object.entries(st.per).reduce((s, [id, f]) => s + (ded && id === st.dedicada ? 0 : custoPericia(f)), 0) - custoPericia(st.apt.d); },
+  _pontos(st) { const ded = st.vocacao === 'Dedicado' && st.dedicada; const ids = listaPericias(st).map(p => p.id).filter(id => id !== 'aptidao'); return (st.attrs.men + 2) - ids.reduce((s, id) => s + (ded && id === st.dedicada ? 0 : custoPericia(st.per[id])), 0) - custoPericia(st.apt.d); },
   pPerfil(c, st, desenhar) {
     c.innerHTML = `<div class="cria-txt" style="max-width:860px"><p>Comece pelo <b>conceito</b>: o esqueleto do personagem em uma frase. Depois escolha o <b>perfil</b>, a forma natural de ele resolver problemas — agindo, pensando ou se adaptando. O perfil não limita o que você pode fazer, só define o que te beneficia. Nenhum é melhor que o outro: escolha o que parecer mais divertido.</p>
       <div class="fld" style="margin:12px 0 6px"><label>Conceito</label><input class="wfull conc" placeholder="Ex.: professora de química que perdeu o irmão para algo que ninguém explica" value="${esc(st.conceito)}"></div></div>
@@ -189,15 +189,22 @@ const Agentes = {
     const ded = st.vocacao === 'Dedicado';
     if (ded && st.dedicada) st.per[st.dedicada] = 10;
     c.innerHTML = `<div class="cria-txt" style="max-width:860px"><p>Toda perícia começa em <b>d4</b> (destreinado). Você tem <b>pontos de perícia</b> iguais ao valor da sua Mente (d${st.attrs.men} = ${st.attrs.men}) mais 2 do nível 1. Cada ponto sobe uma perícia um passo; no nível 1 (patamar Iniciante) o máximo é <b>d6</b>.</p>
-      ${ded ? `<p><b>Dedicação:</b> escolha a perícia que começa em d10 <select class="w160 ded"><option value="">—</option>${PERICIAS.filter(p => p.id !== 'aptidao').map(p => `<option value="${p.id}" ${st.dedicada === p.id ? 'selected' : ''}>${p.nome}</option>`).join('')}</select></p>` : ''}
-      <div class="pontos-rest" style="text-align:left">Pontos restantes: <b>${this._pontos(st)}</b></div></div>
-      <div class="cria-per">${PERICIAS.map(p => {
+      ${ded ? `<p><b>Dedicação:</b> escolha a perícia que começa em d10 <select class="w160 ded"><option value="">—</option>${listaPericias(st).filter(p => p.id !== 'aptidao').map(p => `<option value="${p.id}" ${st.dedicada === p.id ? 'selected' : ''}>${p.nome}</option>`).join('')}</select></p>` : ''}
+      <div class="pontos-rest" style="text-align:left">Pontos restantes: <b>${this._pontos(st)}</b></div>
+      <label class="chave-med" title="Troca a lista pelas perícias do cenário medieval (Contos da Vigília)"><input type="checkbox" class="med-chk" ${st.medieval ? 'checked' : ''}><span class="chave"></span>Perícias medievais</label></div>
+      <datalist id="apt-areas-cria">${areasAptidao(st).map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
+      <div class="cria-per">${listaPericias(st).map(p => {
         const apt = p.id === 'aptidao', f = apt ? st.apt.d : st.per[p.id], fixa = ded && st.dedicada === p.id;
-        return `<div class="cper ${f > 4 ? 'on' : ''}"><span class="cp-d">${dadoSVG(f)}</span><div class="cp-n"><b>${p.nome}${apt ? ` <select class="apt-area">${['', ...APTIDAO_AREAS].map(x => `<option ${st.apt.area === x ? 'selected' : ''} value="${x}">${x || 'área…'}</option>`).join('')}</select>` : ''}</b><small>${ATTR_NOME[p.attr]} · ${esc(p.desc)}</small></div>
+        return `<div class="cper ${f > 4 ? 'on' : ''}"><span class="cp-d">${dadoSVG(f)}</span><div class="cp-n"><b>${p.nome}${apt ? ` <input class="apt-area" list="apt-areas-cria" value="${esc(st.apt.area)}" placeholder="escolha ou digite a área" autocomplete="off">` : ''}</b><small>${ATTR_NOME[p.attr]} · ${esc(p.desc)}</small></div>
           ${fixa ? '<small class="fixa">Dedicação</small>' : `<div class="cp-b"><button data-pid="${p.id}" data-d="-1">−</button><button data-pid="${p.id}" data-d="1">+</button></div>`}</div>`;
       }).join('')}</div><div style="text-align:center;margin:18px 0"><button class="btn prox">Próximo</button></div>`;
     const sd = $('.ded', c); if (sd) sd.onchange = () => { if (st.dedicada) st.per[st.dedicada] = 4; st.dedicada = sd.value; desenhar(); };
-    const aa = $('.apt-area', c); if (aa) aa.onchange = () => { st.apt.area = aa.value; };
+    const aa = $('.apt-area', c); if (aa) aa.oninput = aa.onchange = () => { st.apt.area = aa.value; };
+    const mc = $('.med-chk', c); if (mc) mc.onchange = () => {
+      st.medieval = mc.checked;
+      if (st.dedicada && !listaPericias(st).some(p => p.id === st.dedicada)) { st.per[st.dedicada] = 4; st.dedicada = ''; }
+      desenhar(); UI.toast(st.medieval ? 'Perícias medievais ligadas.' : 'Perícias normais de volta.');
+    };
     $$('[data-pid]', c).forEach(b => b.onclick = () => {
       const id = b.dataset.pid, d = +b.dataset.d, apt = id === 'aptidao';
       const atual = apt ? st.apt.d : st.per[id], nv = passoDado(atual, d);
@@ -220,7 +227,8 @@ const Agentes = {
       if (!st.vocacao) { st.passo = 1; UI.toast('Escolha uma vocação.'); return desenhar(); }
       if (this._pontos(st) < 0) { st.passo = 3; UI.toast('Você gastou mais pontos de perícia do que tem.'); return desenhar(); }
       const a = novoAgente({ nome: st.nome, jogador: st.jogador || DB.user.nome, conceito: st.conceito, perfil: st.perfil, vocacao: st.vocacao, attrs: clone(st.attrs), distribuicao: st.distribuicao, nivel: 1, nex: 0, dedicada: st.dedicada });
-      Object.entries(st.per).forEach(([id, f]) => a.pericias[id].d = f);
+      a.medieval = !!st.medieval;
+      listaPericias(st).forEach(p => { if (p.id !== 'aptidao') a.pericias[p.id] = Object.assign({ d: 4, attr: p.attr, passo: 0 }, a.pericias[p.id], { d: st.per[p.id] }); });
       a.aptidoes = [{ area: st.apt.area, d: st.apt.d, attr: 'men', passo: 0 }];
       a.desc = Object.assign(a.desc, st.desc);
       try { const cn = JSON.parse(sessionStorage.getItem('o2-campNova') || 'null'); if (cn && cn.id) { a.campanhaId = cn.id; a.campanhaNome = cn.nome || ''; } sessionStorage.removeItem('o2-campNova'); } catch (e) {}
