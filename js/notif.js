@@ -11,6 +11,7 @@ const Notif = {
     this.parar(); this._uid = u.uid;
     try {
       this._un = DB.watchQuery('notificacoes', [['para', '==', u.uid]], l => {
+        if (!Array.isArray(l)) return;
         this.lista = l.sort((x, y) => (y.criado || 0) - (x.criado || 0));
         this.pintarBadge();
         if (this._painel && this._painel.isConnected) this._desenharPainel();

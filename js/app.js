@@ -143,7 +143,7 @@ const App = {
     app.innerHTML = this.header(ativo) + '<div class="main"></div>';
     const ub = $('.user-btn', app); if (ub) ub.onclick = e => { e.stopPropagation(); this.userMenu(ub); };
     const hb = $('.hamb', app); if (hb) hb.onclick = () => this.gaveta(ativo);
-    Notif.iniciar(); Notif.pintarBadge();
+    try { Notif.iniciar(); Notif.pintarBadge(); } catch (e) { console.warn('Notificações', e); }
     const main = $('.main', app);
     $$('.entrar-btn:not(.gv-entrar)', app).forEach(b => b.onclick = () => DB.login());
     // Sem login: o Início é aberto a todos; o resto pede login

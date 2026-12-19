@@ -54,12 +54,15 @@ const Campanhas = {
 
   async entrar(root, id, code) {
     root.innerHTML = '<div class="vazio" style="text-align:center">Entrando na campanha…</div>';
-    const c = await DB.get('campaigns/' + id);
-    if (!c || c.inviteCode !== code) { root.innerHTML = '<div class="vazio" style="text-align:center">Link de convite inválido ou expirado.</div>'; return; }
+    const erro = (etapa, e) => { console.error('Entrar na campanha:', etapa, e); root.innerHTML = `<div class="vazio" style="text-align:center;line-height:1.6">Não consegui entrar na campanha (${esc(etapa)}).<br><small style="color:#e99">${esc((e && (e.code || e.message)) || String(e))}</small><br><br><button class="btn tentar">Tentar de novo</button></div>`; const b = $('.tentar', root); if (b) b.onclick = () => this.entrar(root, id, code); };
+    let c;
+    try { c = await DB.get('campaigns/' + id); } catch (e) { return erro('ler a campanha', e); }
+    if (!c || c.inviteCode !== code) { root.innerHTML = '<div class="vazio" style="text-align:center">Link de convite inválido ou expirado. Peça um link novo para o mestre.</div>'; return; }
     if (c.owner !== DB.user.uid && !(c.players || []).includes(DB.user.uid)) {
-      const pi = Object.assign({}, c.playersInfo || {}); pi[DB.user.uid] = { nome: DB.user.nome, foto: DB.user.foto || '' };
-      await DB.update('campaigns/' + id, { players: [...(c.players || []), DB.user.uid], playersInfo: pi });
-      Notif.enviar({ para: c.owner, tipo: 'entrou', texto: `${DB.user.nome || 'Alguém'} entrou na sua campanha ${c.nome}.`, link: '#/campanha/' + id, campanhaId: id });
+      const pi = Object.assign({}, c.playersInfo || {}); pi[DB.user.uid] = { nome: DB.user.nome || 'Jogador', foto: DB.user.foto || '' };
+      try { await DB.update('campaigns/' + id, { players: [...(c.players || []), DB.user.uid], playersInfo: pi }); }
+      catch (e) { return erro('entrar na lista de jogadores', e); }
+      try { Notif.enviar({ para: c.owner, tipo: 'entrou', texto: `${DB.user.nome || 'Alguém'} entrou na sua campanha ${c.nome}.`, link: '#/campanha/' + id, campanhaId: id }); } catch (e) {}
       UI.toast('Você entrou em ' + c.nome + '.');
     }
     location.hash = '#/campanha/' + id;

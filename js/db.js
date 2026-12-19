@@ -187,13 +187,13 @@ const DB = {
   watchDoc(path, cb, comPendentes) {
     path = caminhoO2(path);
     if (this.modo === 'local') { let vivo = true; const f = () => this.get(path).then(d => vivo && cb(d)); this._watchers.add(f); f(); return () => { vivo = false; this._watchers.delete(f); }; }
-    return this.fs.doc(path).onSnapshot(s => { if (comPendentes || !s.metadata.hasPendingWrites) cb(s.exists ? Object.assign({ id: s.id }, s.data()) : null); });
+    return this.fs.doc(path).onSnapshot(s => { if (comPendentes || !s.metadata.hasPendingWrites) cb(s.exists ? Object.assign({ id: s.id }, s.data()) : null); }, e => console.warn('Leitura bloqueada:', path, e && e.code));
   },
   watchQuery(col, where, cb) {
     col = caminhoO2(col);
     if (this.modo === 'local') { let vivo = true; const f = () => vivo && cb(this._localQuery(col, where)); this._watchers.add(f); Promise.resolve().then(f); return () => { vivo = false; this._watchers.delete(f); }; }
     let q = this.fs.collection(col); (where || []).forEach(w => { q = q.where(w[0], w[1], w[2]); });
-    return q.onSnapshot(s => cb(s.docs.map(d => Object.assign({ id: d.id }, d.data()))));
+    return q.onSnapshot(s => cb(s.docs.map(d => Object.assign({ id: d.id }, d.data()))), e => console.warn('Leitura bloqueada:', col, e && e.code));
   },
 
   // Fichas que ficaram no modo local deste navegador (antes de ligar o Firebase)
