@@ -60,7 +60,6 @@ const Dados = {
     const r = { valores: vals, fixo: num(fixo), dt, aviso };
     if (num(pavor)) r.pavor = { f: num(pavor), v: this.d(num(pavor)) };
     this._avaliar(r, critMin);
-    if (r.falhaCritica) { const k = this.d(8); r.efeitoFalha = [k].concat(FALHA_CRITICA[k - 1]); }
     return r;
   },
   _avaliar(t, critMin = 6) {
@@ -87,8 +86,8 @@ const Dados = {
   recalcular(t, critMin = 6, dt) {
     if (dt !== undefined) t.dt = dt;
     this._avaliar(t, critMin);
-    if (!t.falhaCritica) delete t.efeitoFalha;
-    else if (!t.efeitoFalha) { const k = this.d(8); t.efeitoFalha = [k].concat(FALHA_CRITICA[k - 1]); }
+    // A consequência da falha crítica é do mestre (ele escolhe ou rola): a ficha não rola mais sozinha
+    delete t.efeitoFalha;
     return t;
   },
 
@@ -139,7 +138,7 @@ const Rolagens = {
     const sk = r.skin || this.skinPadrao; t.style.setProperty('--skin', sk.cor && sk.cor.startsWith('#') ? sk.cor : '#5a8ae6');
     if (r.tipo === 'o2' || r.tipo === 'ataque2') {
       const tt = r.teste;
-      const fal = tt.efeitoFalha ? `<div class="tr-fc"><b>${tt.efeitoFalha[0]}. ${esc(tt.efeitoFalha[1])}:</b> ${esc(tt.efeitoFalha[2])}</div>` : '';
+      const fal = '';
       const dano = r.tipo === 'ataque2' && r.dano ? `<div class="cel dano"><b>${r.dano.total}</b><small>DANO</small><div class="tip">${esc(r.dano.tip)}</div></div>` : '';
       t.innerHTML = `${hexSkin(sk)}<div class="tr-main"><div class="tr-tit">${esc(r.titulo)}${this.selos(tt)}</div><div class="tr-chips">${this.chips(tt)}</div><div class="tr-rarb">RA ${tt.ra} · RB ${tt.rb}${r.nota ? ' · ' + esc(r.nota) : ''}</div>${tt.todosAnulados ? '<div class="tr-av">O pavor anulou todos os dados.</div>' : ''}${tt.pavorVencido ? '<div class="tr-pav">O dado de pavor saiu 1: o medo passou.</div>' : ''}${fal}${tt.aviso ? `<div class="tr-av">${esc(tt.aviso)}</div>` : ''}</div>
         <div class="tr-res2"><div class="cel ${tt.critico ? 'crit' : ''} ${tt.falhaCritica ? 'fcrit' : ''}"><b>${tt.total}</b><small>${r.tipo === 'ataque2' ? 'ATAQUE' : 'TOTAL'}</small></div>${dano}</div><button class="icon-btn x">${IC.x}</button>`;
@@ -161,7 +160,7 @@ const Rolagens = {
     let corpo;
     if (r.tipo === 'o2' || r.tipo === 'ataque2') {
       const tt = r.teste || {};
-      corpo = `<div class="t"><b>${esc(r.titulo)} ${this.selos(tt)}</b><small>${esc(this.linhaTxt(tt))}</small>${tt.efeitoFalha ? `<small>Falha crítica: ${esc(tt.efeitoFalha[1])}</small>` : ''}${r.dano ? `<small>Dano: ${esc(r.dano.tip)}</small>` : ''}</div>`
+      corpo = `<div class="t"><b>${esc(r.titulo)} ${this.selos(tt)}</b><small>${esc(this.linhaTxt(tt))}</small>${r.dano ? `<small>Dano: ${esc(r.dano.tip)}</small>` : ''}</div>`
         + (r.tipo === 'ataque2' && r.dano ? `<div class="ad"><div><b>${tt.total}</b><small>ATAQUE</small></div><div><b>${r.dano.total}</b><small>DANO</small></div></div>` : `<span class="eq">=</span><span class="r">${tt.total}</span>`);
     } else {
       corpo = `<div class="t"><b>${esc(r.titulo)}</b><small>${esc(r.det)}</small>${r.expr ? `<small>${esc(r.expr)}</small>` : ''}</div>${r.semTotal ? '' : `<span class="eq">=</span><span class="r">${r.total}</span>`}`;
