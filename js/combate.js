@@ -62,7 +62,7 @@ const Combate = {
       await DB.update('campaigns/' + c.id + '/combats/' + c.combateAtivo, { ativo: false }).catch(() => {});
     }
     const ags = await DB.query('agents', [['campanhaId', '==', c.id]]);
-    const ps = [...ags.filter(a => !Designar.comCampanha(a)).map(a => this.participanteAgente(Object.assign(novoAgente(), a, { id: a.id }))), ...(cb.ameacas || []).map(a => this.participanteAmeaca(a))];
+    const ps = [...ags.map(a => this.participanteAgente(Object.assign(novoAgente(), a, { id: a.id }))), ...(cb.ameacas || []).map(a => this.participanteAmeaca(a))];
     await DB.update('campaigns/' + c.id + '/combats/' + cb.id, { ativo: true, rodada: 1, fase: 0, participantes: ps, mostrarPv: false });
     await DB.update('campaigns/' + c.id, { combateAtivo: cb.id });
     this.sel = null; UI.toast('Combate iniciado: ' + cb.nome);
@@ -91,7 +91,7 @@ const Combate = {
     const agMap = {}; agentes.forEach(a => agMap[a.id] = Object.assign(novoAgente(), a, { id: a.id }));
     const g = document.createElement('div'); g.className = 'combate-grid'; el.appendChild(g);
     const barras = p => {
-      if (p.tipo === 'agente') { const a = agMap[p.ref]; if (!a) return '<span style="color:#888">fora da campanha</span>'; return `<span style="color:#e55">${a.pv.a} / ${a.pv.m}</span><span style="color:#2cb3d4">${a.pd.a} / ${a.pd.m}</span>`; }
+      if (p.tipo === 'agente') { const a = agMap[p.ref]; if (!a) return '<span style="color:#888">—</span>'; return `<span style="color:#e55">${a.pv.a} / ${a.pv.m}</span><span style="color:#2cb3d4">${a.pd.a} / ${a.pd.m}</span>`; }
       return (dm || cb.mostrarPv) ? `<span style="color:#e55">${p.pv.a} / ${p.pv.m}</span>` : '<span style="color:#e55">? / ?</span>';
     };
     g.innerHTML = `<div><div class="cb-titulo"><h2>${esc(cb.nome)}</h2></div><div class="ini-painel"><div class="ini-head"><div><b>Rodada ${cb.rodada || 1} · ${FASES[cb.fase || 0]}</b></div>${dm ? '<div class="bts"><button class="btn-sec vt">Voltar fase</button><button class="btn prox-fase">Próxima fase</button></div>' : ''}</div><small class="ini-nota">Sem iniciativa: quem começou o conflito age primeiro e os lados se alternam. Marque quem já agiu.</small><div class="ini-lista"></div></div></div>
@@ -100,11 +100,12 @@ const Combate = {
     ps.forEach((p, i) => {
       const ag = p.tipo === 'agente' ? agMap[p.ref] : null, meu = ag && ag.owner === DB.user.uid;
       const d = document.createElement('div'); d.className = 'ini-item' + (p.agiu ? ' agiu' : '') + (this.sel === p.key ? ' sel' : '') + (ag && estadoAgente(ag) ? ' est-' + estadoAgente(ag) : '');
-      d.innerHTML = `${this.retrato(p, ag)}<div class="nm"><b>${esc((ag ? ag.nome : p.nome) || '[Sem nome]')}</b><small>${barras(p)}</small></div><div class="iv">${dm ? `<button class="icon-btn ord" data-o="-1" title="Subir">▲</button><button class="icon-btn ord" data-o="1" title="Descer">▼</button>` : ''}${dm && p.tipo === 'ameaca' ? `<button class="icon-btn rm" title="Remover do combate">${IC.sair}</button>` : ''}<label class="agiu-chk" title="Já agiu nesta rodada"><input type="checkbox" ${p.agiu ? 'checked' : ''} ${dm ? '' : 'disabled'}> agiu</label></div>`;
+      d.innerHTML = `${this.retrato(p, ag)}<div class="nm"><b>${esc((ag ? ag.nome : p.nome) || '[Sem nome]')}</b><small>${barras(p)}</small></div><div class="iv">${dm ? `<button class="icon-btn ord" data-o="-1" title="Subir">▲</button><button class="icon-btn ord" data-o="1" title="Descer">▼</button>` : ''}${dm ? `<button class="icon-btn rm" title="Tirar do combate">${IC.sair}</button>` : ''}<label class="agiu-chk" title="${dm || meu ? 'Marcar que já agiu nesta rodada' : 'Só o mestre ou o dono do agente marcam'}"><input type="checkbox" ${p.agiu ? 'checked' : ''} ${dm || meu ? '' : 'disabled'}> agiu</label></div>`;
       d.onclick = e => { if (e.target.closest('input,label,.rm,.ord')) return; this.sel = p.key; el.innerHTML = ''; this.abaEscudo(el, c, agentes, combates, dm); };
-      $('.agiu-chk input', d).onchange = e => { p.agiu = e.target.checked; DB.update(caminho, { participantes: ps }).catch(() => UI.toast('Só o mestre pode marcar no combate.')); };
+      const chk = $('.agiu-chk input', d);
+      chk.onchange = e => { e.stopPropagation(); p.agiu = chk.checked; d.classList.toggle('agiu', p.agiu); DB.update(caminho, { participantes: ps }).catch(() => { p.agiu = !p.agiu; chk.checked = p.agiu; d.classList.toggle('agiu', p.agiu); UI.toast('Não consegui marcar. Peça para o mestre publicar as regras novas do Firebase.'); }); };
       $$('.ord', d).forEach(b => b.onclick = () => { const j = i + +b.dataset.o; if (j < 0 || j >= ps.length) return; [ps[i], ps[j]] = [ps[j], ps[i]]; DB.update(caminho, { participantes: ps }); });
-      const rm = $('.rm', d); if (rm) rm.onclick = async () => { if (!(await UI.confirmar('Remover ' + esc(p.nome) + ' do combate?', 'Remover'))) return; ps.splice(i, 1); DB.update(caminho, { participantes: ps }); };
+      const rm = $('.rm', d); if (rm) rm.onclick = async () => { if (!(await UI.confirmar('Tirar ' + esc((ag ? ag.nome : p.nome) || 'este participante') + ' do combate?', 'Tirar'))) return; ps.splice(i, 1); if (this.sel === p.key) this.sel = null; DB.update(caminho, { participantes: ps }); };
       lst.appendChild(d);
     });
     if (!ps.length) lst.innerHTML = '<div class="vazio">Ninguém no combate. Use "Adicionar".</div>';

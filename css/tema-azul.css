@@ -505,3 +505,8 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .agiu-chk { gap: 5px; margin-left: 4px; cursor: pointer; }
 .agiu-chk input { width: 15px; height: 15px; accent-color: var(--roxo); margin: 0; }
 .ini-item .ini-el img.ame-sym { width: 34px; height: 34px; object-fit: contain; }
+.ini-item { user-select: none; -webkit-user-select: none; }
+.ini-item.agiu { opacity: .6; }
+.ini-item.agiu .nm b { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4); }
+.agiu-chk input:disabled { opacity: .35; cursor: not-allowed; }
+.ini-item .rm svg { width: 13px; fill: #e24b4b; }

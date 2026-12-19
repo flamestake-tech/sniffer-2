@@ -111,6 +111,8 @@ service cloud.firestore {
       match /combats/{x} {
         allow read: if ehMembro2(c);
         allow write: if ehMestre2(c);
+        // Jogador da mesa marca "agiu" no próprio agente (só a lista de participantes muda)
+        allow update: if ehMembro2(c) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantes']);
       }
     }
 
