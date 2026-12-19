@@ -18,7 +18,10 @@ const DB = {
         firebase.initializeApp(cfg);
         this.fs = firebase.firestore();
         // Guarda os dados no aparelho: as listas abrem na hora com o que já foi baixado e depois sincronizam
-        try { this.fs.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
+        // Sem "synchronizeTabs": com várias abas abertas, uma aba parada em segundo plano podia segurar
+        // as gravações das outras (ex.: entrar na campanha pelo link ficava carregando para sempre).
+        // Agora só a primeira aba usa o cache do aparelho; as outras falam direto com o servidor.
+        try { this.fs.enablePersistence().catch(() => {}); } catch (e) {}
         this.modo = 'firebase';
         await new Promise(res => firebase.auth().onAuthStateChanged(async u => {
           this.user = u ? { uid: u.uid, nome: u.displayName || 'Agente', foto: u.photoURL || '' } : null;
