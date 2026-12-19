@@ -196,7 +196,9 @@ const DB = {
   watchDoc(path, cb, comPendentes) {
     path = caminhoO2(path);
     if (this.modo === 'local') { let vivo = true; const f = () => this.get(path).then(d => vivo && cb(d)); this._watchers.add(f); f(); return () => { vivo = false; this._watchers.delete(f); }; }
-    return this.fs.doc(path).onSnapshot(s => { if (comPendentes || !s.metadata.hasPendingWrites) cb(s.exists ? Object.assign({ id: s.id }, _decArr(s.data())) : null); }, e => console.warn('Leitura bloqueada:', path, e && e.code));
+    // includeMetadataChanges: sem isso, a confirmação do servidor de uma gravação feita aqui não avisava de novo
+    // e a tela ficava com o dado velho (ex.: iniciar/encerrar combate no Escudo).
+    return this.fs.doc(path).onSnapshot({ includeMetadataChanges: !comPendentes }, s => { if (comPendentes || !s.metadata.hasPendingWrites) cb(s.exists ? Object.assign({ id: s.id }, _decArr(s.data())) : null); }, e => console.warn('Leitura bloqueada:', path, e && e.code));
   },
   watchQuery(col, where, cb) {
     col = caminhoO2(col);

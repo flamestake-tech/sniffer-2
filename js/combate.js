@@ -52,16 +52,20 @@ const Combate = {
     };
   },
 
-  participanteAgente(a) { return { key: 'ag-' + a.id, tipo: 'agente', ref: a.id, nome: a.nome, foto: a.foto, agiu: false }; },
+  participanteAgente(a) { return { key: 'ag-' + a.id, tipo: 'agente', ref: a.id, nome: a.nome || '', agiu: false }; },   // a foto vem da ficha (não copia para não pesar o combate)
   participanteAmeaca(a) { return { key: 'am-' + DB.id(), tipo: 'ameaca', ref: a.id || '', nome: a.nome, foto: a.imagem || '', agiu: false, pv: { a: num(a.pv), m: num(a.pv) }, dados: a }; },
 
   async iniciar(c, cb) {
-    if (c.combateAtivo && !(await UI.confirmar('Já existe um combate em andamento. Encerrar e iniciar este?', 'Iniciar'))) return;
+    try { const atual = await DB.get('campaigns/' + c.id); if (atual) c = Object.assign(c, atual, { id: c.id }); } catch (e) {}
+    if (c.combateAtivo && c.combateAtivo !== cb.id) {
+      if (!(await UI.confirmar('Já existe um combate em andamento. Encerrar e iniciar este?', 'Iniciar'))) return;
+      await DB.update('campaigns/' + c.id + '/combats/' + c.combateAtivo, { ativo: false }).catch(() => {});
+    }
     const ags = await DB.query('agents', [['campanhaId', '==', c.id]]);
-    const ps = [...ags.map(a => this.participanteAgente(Object.assign(novoAgente(), a, { id: a.id }))), ...(cb.ameacas || []).map(a => this.participanteAmeaca(a))];
+    const ps = [...ags.filter(a => !Designar.comCampanha(a)).map(a => this.participanteAgente(Object.assign(novoAgente(), a, { id: a.id }))), ...(cb.ameacas || []).map(a => this.participanteAmeaca(a))];
     await DB.update('campaigns/' + c.id + '/combats/' + cb.id, { ativo: true, rodada: 1, fase: 0, participantes: ps, mostrarPv: false });
     await DB.update('campaigns/' + c.id, { combateAtivo: cb.id });
-    Rolagens.publicar(c.id, { tipo: 'teste', titulo: 'Combate iniciado: ' + cb.nome, det: `Rodada 1 · Fase geral · ${ps.length} participante${ps.length === 1 ? '' : 's'}`, total: ps.length, semTotal: true, autor: 'DM', skin: { nome: 'Quartzo', cor: '#fff' } });
+    this.sel = null; UI.toast('Combate iniciado: ' + cb.nome);
     Campanhas._abaEscudo = 'COMBATES'; location.hash = '#/campanha/' + c.id + '/escudo';
   },
 
@@ -107,7 +111,12 @@ const Combate = {
     if (dm) {
       $('.prox-fase', g).onclick = () => { let f = (cb.fase || 0) + 1, r = cb.rodada || 1; if (f >= FASES.length) { f = 0; r++; ps.forEach(p => p.agiu = false); } DB.update(caminho, { fase: f, rodada: r, participantes: ps }); };
       $('.vt', g).onclick = () => { let f = (cb.fase || 0) - 1, r = cb.rodada || 1; if (f < 0) { if (r > 1) { r--; f = FASES.length - 1; } else f = 0; } DB.update(caminho, { fase: f, rodada: r }); };
-      $('.enc', g).onclick = async () => { if (!(await UI.confirmar('Encerrar o combate?', 'Encerrar'))) return; await DB.update(caminho, { ativo: false }); await DB.update('campaigns/' + c.id, { combateAtivo: '' }); this.sel = null; };
+      $('.enc', g).onclick = async () => {
+        if (!(await UI.confirmar('Encerrar o combate?', 'Encerrar'))) return;
+        this.sel = null;
+        try { await DB.update(caminho, { ativo: false }); await DB.update('campaigns/' + c.id, { combateAtivo: '' }); UI.toast('Combate encerrado.'); }
+        catch (e) { UI.toast('Não consegui encerrar: ' + ((e && (e.code || e.message)) || e)); }
+      };
       $('.cfg', g).onclick = () => { const corpo = document.createElement('div'); corpo.innerHTML = '<div class="fld"><label style="font-size:14px">Mostrar a vida das ameaças para os jogadores</label><div class="tg"></div></div>'; $('.tg', corpo).appendChild(UI.toggle(cb.mostrarPv, v => DB.update(caminho, { mostrarPv: v }))); UI.modal({ titulo: 'Configurações', corpo, classe: 'medio' }); };
       $('.add', g).onclick = () => this.modalAdicionar(c, cb, ps, agentes, caminho);
     }
