@@ -55,12 +55,14 @@ const Campanhas = {
   async entrar(root, id, code) {
     root.innerHTML = '<div class="vazio" style="text-align:center">Entrando na campanha…</div>';
     const erro = (etapa, e) => { console.error('Entrar na campanha:', etapa, e); root.innerHTML = `<div class="vazio" style="text-align:center;line-height:1.6">Não consegui entrar na campanha (${esc(etapa)}).<br><small style="color:#e99">${esc((e && (e.code || e.message)) || String(e))}</small><br><br><button class="btn tentar">Tentar de novo</button></div>`; const b = $('.tentar', root); if (b) b.onclick = () => this.entrar(root, id, code); };
+    // Se o servidor não responder, avisa em vez de ficar carregando para sempre
+    const comPrazo = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: 'sem resposta do servidor em ' + Math.round(ms / 1000) + 's. Feche outras abas do Sniff3r 2, recarregue e tente de novo' }), ms))]);
     let c;
-    try { c = await DB.get('campaigns/' + id); } catch (e) { return erro('ler a campanha', e); }
+    try { c = await comPrazo(DB.get('campaigns/' + id), 12000); } catch (e) { return erro('ler a campanha', e); }
     if (!c || c.inviteCode !== code) { root.innerHTML = '<div class="vazio" style="text-align:center">Link de convite inválido ou expirado. Peça um link novo para o mestre.</div>'; return; }
     if (c.owner !== DB.user.uid && !(c.players || []).includes(DB.user.uid)) {
       const pi = Object.assign({}, c.playersInfo || {}); pi[DB.user.uid] = { nome: DB.user.nome || 'Jogador', foto: DB.user.foto || '' };
-      try { await DB.update('campaigns/' + id, { players: [...(c.players || []), DB.user.uid], playersInfo: pi }); }
+      try { await comPrazo(DB.update('campaigns/' + id, { players: [...(c.players || []), DB.user.uid], playersInfo: pi }), 12000); }
       catch (e) { return erro('entrar na lista de jogadores', e); }
       try { Notif.enviar({ para: c.owner, tipo: 'entrou', texto: `${DB.user.nome || 'Alguém'} entrou na sua campanha ${c.nome}.`, link: '#/campanha/' + id, campanhaId: id }); } catch (e) {}
       UI.toast('Você entrou em ' + c.nome + '.');
