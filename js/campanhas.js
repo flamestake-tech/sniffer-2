@@ -67,7 +67,16 @@ const Campanhas = {
   // ---------- Página da campanha ----------
   pagina(root, id) {
     let c = null, agentes = [], aba = 'Agentes', combates = [];
-    const unC = DB.watchDoc('campaigns/' + id, d => { c = d; desenhar(); });
+    // Nomes e fotos vêm do perfil atual de cada um (users/{uid}), não do nome salvo quando entrou
+    let perfis = {}, uidsPerfis = '';
+    const carregarPerfis = () => {
+      const uids = [c.owner, ...(c.players || [])], chave = uids.join();
+      if (chave === uidsPerfis) return; uidsPerfis = chave;
+      Promise.all(uids.map(u => DB.get('users/' + u).then(p => [u, p]).catch(() => [u, null]))).then(l => {
+        l.forEach(([u, p]) => { if (p) perfis[u] = p; }); if (aba === 'Jogadores') desenhar();
+      });
+    };
+    const unC = DB.watchDoc('campaigns/' + id, d => { c = d; if (c) { carregarPerfis(); this.sincronizarNome(c); } desenhar(); });
     const unA = DB.watchQuery('agents', [['campanhaId', '==', id]], l => { agentes = l; desenhar(); });
     const unB = DB.watchQuery('campaigns/' + id + '/combats', [], l => { combates = l; if (aba === 'Combates') desenhar(); });
     App.aoSair = () => { unC(); unA(); unB(); };
@@ -97,7 +106,9 @@ const Campanhas = {
       }
       if (aba === 'Jogadores') {
         const g = document.createElement('div'); g.className = 'camp-cards-ag'; box.appendChild(g);
-        const jog = [[c.owner, { nome: (c.ownerNome || 'Mestre') + ' (Mestre)', foto: '' }], ...(c.players || []).map(u => [u, (c.playersInfo || {})[u] || { nome: 'Jogador' }])];
+        const info = (u, salvo) => { const p = perfis[u] || {}; return { nome: p.nome || salvo.nome || 'Jogador', foto: p.foto || salvo.foto || '' }; };
+        const mi = info(c.owner, { nome: c.ownerNome || 'Mestre' });
+        const jog = [[c.owner, { nome: mi.nome + ' (Mestre)', foto: mi.foto }], ...(c.players || []).map(u => [u, info(u, (c.playersInfo || {})[u] || {})])];
         jog.forEach(([u, p]) => { const d = document.createElement('div'); d.className = 'jog-card';
           const seus = agentes.filter(a => a.owner === u && !Designar.comCampanha(a)).map(a => esc(a.nome || '[Sem nome]'));
           const aguard = agentes.filter(a => Designar.comCampanha(a) && a.designadoPara === u).map(a => esc(a.nome || '[Sem nome]'));
@@ -123,6 +134,22 @@ const Campanhas = {
       }
     };
   },
+
+  // Atualiza o nome/foto salvos na campanha quando a pessoa mudou o próprio perfil no site
+  sincronizarNome(c) {
+    const u = DB.user; if (!u || !c) return Promise.resolve();
+    if (c.owner === u.uid) {
+      if (c.ownerNome !== u.nome) return DB.update('campaigns/' + c.id, { ownerNome: u.nome }).catch(() => {});
+    } else if ((c.players || []).includes(u.uid)) {
+      const atual = (c.playersInfo || {})[u.uid] || {};
+      if (atual.nome !== u.nome || (atual.foto || '') !== (u.foto || '')) {
+        const pi = Object.assign({}, c.playersInfo || {}); pi[u.uid] = { nome: u.nome, foto: u.foto || '' };
+        return DB.update('campaigns/' + c.id, { playersInfo: pi }).catch(() => {});
+      }
+    }
+    return Promise.resolve();
+  },
+  async sincronizarTodas() { try { const cs = await this.minhas(); await Promise.all(cs.map(c => this.sincronizarNome(c))); } catch (e) {} },
 
   // Menu (engrenagem) dos cards na aba Agentes da campanha
   menuCamp(ag, c, dm) {

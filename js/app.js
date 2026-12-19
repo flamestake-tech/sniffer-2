@@ -74,8 +74,8 @@ const App = {
     </div>`;
     $('.deslogar', main).onclick = () => DB.logout().then(() => location.hash = '#/agentes');
     const nome = $('.pf-nome', main);
-    nome.onchange = () => { const v = nome.value.trim() || 'Agente'; nome.value = v; DB.atualizarPerfil({ nome: v }); UI.toast('Nome salvo.'); };
-    $('.perfil-foto', main).onclick = async () => { const img = await UI.escolherImagem(300); if (img) { DB.atualizarPerfil({ foto: img }); this.perfil(main); } };
+    nome.onchange = () => { const v = nome.value.trim() || 'Agente'; nome.value = v; DB.atualizarPerfil({ nome: v }).then(() => Campanhas.sincronizarTodas()); UI.toast('Nome salvo.'); };
+    $('.perfil-foto', main).onclick = async () => { const img = await UI.escolherImagem(300); if (img) { DB.atualizarPerfil({ foto: img }).then(() => Campanhas.sincronizarTodas()); this.perfil(main); } };
     const el = $('.env-locais', main); if (el) el.onclick = async () => { el.disabled = true; el.textContent = 'Enviando…'; try { const n = await DB.enviarLocais(); UI.toast(n + ' ficha(s) enviada(s) pra sua conta.'); } catch (e) { console.warn(e); UI.toast('Não consegui enviar. Tente de novo.'); } this.perfil(main); };
     const ex = $('.exp', main); if (ex) ex.onclick = () => { const b = new Blob([DB.exportar()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'sniff3r-2-backup.json'; a.click(); };
     const im = $('.imp', main); if (im) im.onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = () => { const r = new FileReader(); r.onload = () => { try { DB.importar(r.result); UI.toast('Backup importado.'); } catch (e) { UI.toast('Arquivo inválido.'); } }; r.readAsText(i.files[0]); }; i.click(); };
