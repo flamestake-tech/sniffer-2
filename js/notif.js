@@ -49,23 +49,47 @@ const Notif = {
     const d = Math.floor(s / 86400); return d === 1 ? 'ontem' : d + ' dias';
   },
 
+  // Painel lateral (direita): notificações empilhadas e, embaixo, Ver Perfil e Desconectar
   abrir() {
-    const corpo = document.createElement('div'); corpo.className = 'notif-painel'; this._painel = corpo;
-    this._modal = UI.modal({ titulo: 'Notificações', corpo, classe: 'medio', aoFechar: () => { this._painel = null; } });
+    if (this._painel && this._painel.isConnected) return this.fechar();
+    const p = document.createElement('aside'); p.className = 'notif-lateral'; p.setAttribute('aria-label', 'Notificações');
+    const u = DB.user || {};
+    p.innerHTML = `<div class="nl-topo"><div class="nl-user">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio">${esc((u.nome || '?')[0])}</span>`}<b>${esc(u.nome || '')}</b></div><button class="icon-btn nl-x" aria-label="Fechar">${IC.x}</button></div>
+      <div class="nl-cab"><h3>Notificações</h3><button class="btn-txt todas">Marcar todas como lidas</button></div>
+      <div class="notif-lista"></div>
+      <div class="nl-rodape"><button class="btn-txt limpar">Apagar as lidas</button>
+        <div class="nl-menu"><button data-m="perfil"><span class="um-ic">${IC.perfil}</span>Ver Perfil</button><button data-m="sair"><span class="um-ic">${IC.sairp}</span>Desconectar</button></div></div>`;
+    document.body.appendChild(p); this._painel = p;
+    requestAnimationFrame(() => p.classList.add('on'));
+    $('.nl-x', p).onclick = () => this.fechar();
+    $('[data-m="perfil"]', p).onclick = () => { this.fechar(); location.hash = '#/perfil'; };
+    $('[data-m="sair"]', p).onclick = () => { this.fechar(); DB.logout().then(() => location.hash = '#/home'); };
+    $('.todas', p).onclick = () => { this.lista.filter(n => !n.lida).forEach(n => this.marcarLida(n)); this.pintarBadge(); this._desenharPainel(); };
+    $('.limpar', p).onclick = async () => { const lidas = this.lista.filter(n => n.lida); this.lista = this.lista.filter(n => !n.lida); this._desenharPainel(); await Promise.all(lidas.map(n => DB.del('notificacoes/' + n.id).catch(() => {}))); };
+    this._esc = e => { if (e.key === 'Escape') this.fechar(); };
+    this._fora = e => { if (!p.contains(e.target) && !e.target.closest('.user-btn, .gv-user')) this.fechar(); };
+    document.addEventListener('keydown', this._esc);
+    setTimeout(() => document.addEventListener('mousedown', this._fora), 0);
     this._desenharPainel();
+  },
+  fechar() {
+    const p = this._painel; this._painel = null;
+    document.removeEventListener('keydown', this._esc); document.removeEventListener('mousedown', this._fora);
+    if (p) { p.classList.remove('on'); setTimeout(() => p.remove(), 180); }
   },
   _desenharPainel() {
     const c = this._painel; if (!c) return;
-    const l = this.lista.slice(0, 60);
-    c.innerHTML = `${l.length ? `<div class="notif-acoes"><button class="btn-txt todas" ${this.naoLidas() ? '' : 'disabled'}>Marcar todas como lidas</button><button class="btn-txt limpar" ${l.some(n => n.lida) ? '' : 'disabled'}>Apagar as lidas</button></div>` : ''}<div class="notif-lista">${l.length ? '' : '<div class="vazio" style="text-align:center">Você não tem notificações.</div>'}</div>`;
-    const box = $('.notif-lista', c);
+    const l = this.lista.slice(0, 60), box = $('.notif-lista', c);
+    $('.todas', c).disabled = !this.naoLidas();
+    $('.limpar', c).disabled = !l.some(n => n.lida);
+    box.innerHTML = l.length ? '' : '<div class="nl-vazio">Você não tem notificações.</div>';
     l.forEach(n => {
-      const d = document.createElement('button'); d.className = 'notif-item' + (n.lida ? '' : ' nova');
-      d.innerHTML = `<span class="ni-ic">${this.ICONE[n.tipo] || '🔔'}</span><span class="ni-txt"><span>${esc(n.texto || '')}</span><small>${this.quando(n.criado)}${n.link ? ' · toque para abrir' : ''}</small></span>${n.lida ? '' : '<span class="ni-dot"></span>'}`;
-      d.onclick = () => { this.marcarLida(n); if (n.link) { this._modal && this._modal.fechar(); location.hash = n.link; } else this._desenharPainel(); };
+      const d = document.createElement('div'); d.className = 'notif-item' + (n.lida ? '' : ' nova'); d.tabIndex = 0;
+      d.innerHTML = `<span class="ni-ic">${this.ICONE[n.tipo] || '🔔'}</span><span class="ni-txt"><span>${esc(n.texto || '')}</span><small>${this.quando(n.criado)}${n.link ? ' · clique para abrir' : ''}</small></span>${n.lida ? '' : '<button class="ni-ler" title="Marcar como lida" aria-label="Marcar como lida">✓</button>'}`;
+      const ir = () => { this.marcarLida(n); this.pintarBadge(); if (n.link) { this.fechar(); location.hash = n.link; } else this._desenharPainel(); };
+      d.onclick = ir; d.onkeydown = e => { if (e.key === 'Enter') ir(); };
+      const lr = $('.ni-ler', d); if (lr) lr.onclick = e => { e.stopPropagation(); this.marcarLida(n); this.pintarBadge(); this._desenharPainel(); };
       box.appendChild(d);
     });
-    const t = $('.todas', c); if (t) t.onclick = () => { this.lista.filter(n => !n.lida).forEach(n => this.marcarLida(n)); this.pintarBadge(); this._desenharPainel(); };
-    const lp = $('.limpar', c); if (lp) lp.onclick = async () => { const lidas = this.lista.filter(n => n.lida); this.lista = this.lista.filter(n => !n.lida); this._desenharPainel(); await Promise.all(lidas.map(n => DB.del('notificacoes/' + n.id).catch(() => {}))); };
   },
 };
