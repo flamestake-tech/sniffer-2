@@ -61,10 +61,19 @@ const Ficha = {
     if (a.config && a.config.privada && !dono && !this.souMestre) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada.</div>'; return; }
     this.podeEditar = dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam;
     this.a = Object.assign(novoAgente(), a); delete this.a.id;
+    this._posse = this._pegarPosse(a);
     this.root = root; this.render();
     this._unsub && this._unsub();
     this._unsub = DB.watchDoc('agents/' + id, d => {
-      if (!d || this._sujo || App.rotaAtual !== 'ficha') return;
+      if (!d || App.rotaAtual !== 'ficha' || this.id !== id) return;
+      const donoAntes = (this._posse || {}).owner; this._posse = this._pegarPosse(d);
+      if (d.owner !== donoAntes) {   // a ficha mudou de dono (designada, devolvida, recolhida)
+        const cfg = d.config || {};
+        this.podeEditar = d.owner === DB.user.uid || (cfg.mestreEdita && this.souMestre) || cfg.todosEditam;
+        this._sujo = false; clearTimeout(this._t);
+        this.a = Object.assign(novoAgente(), d); delete this.a.id; this.render(); return;
+      }
+      if (this._sujo) return;
       const ae = document.activeElement; if (ae && this.root.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
       const novo = Object.assign(novoAgente(), d); delete novo.id;
       if (JSON.stringify(novo) !== JSON.stringify(this.a)) { this.a = novo; this.render(); }
@@ -73,7 +82,10 @@ const Ficha = {
   },
 
   salvar() { if (!this.podeEditar) return; this._sujo = true; clearTimeout(this._t); this._t = setTimeout(() => this.salvarJa(), 450); },
-  salvarJa() { if (!this._sujo) return; clearTimeout(this._t); this._sujo = false; return DB.set('agents/' + this.id, this.a).catch(e => UI.toast('Erro ao salvar: ' + e.message)); },
+  // Campos de posse/campanha: a ficha nunca grava por cima do que está no banco (podem mudar por fora, ex.: designar agente)
+  CAMPOS_POSSE: ['owner', 'mestre', 'daCampanha', 'designadoPara', 'designadoNome', 'pedidoPor', 'pedidoNome', 'campanhaId', 'campanhaNome'],
+  _pegarPosse(d) { const o = {}; this.CAMPOS_POSSE.forEach(k => { if (d[k] !== undefined) o[k] = d[k]; }); return o; },
+  salvarJa() { if (!this._sujo) return; clearTimeout(this._t); this._sujo = false; if (!this.podeEditar) return; return DB.set('agents/' + this.id, Object.assign({}, this.a, this._posse || {})).catch(e => UI.toast('Erro ao salvar: ' + e.message)); },
 
   // ---------- Rolagens ----------
   rolar(r) { r.autor = this.a.nome || 'Agente'; r.agenteId = this.id; r.skin = this.a.skin; r.t = Date.now(); this.logLocal.push(r); this.logLocal = this.logLocal.slice(-60); try { localStorage.setItem('sniff3r2-log-' + this.id, JSON.stringify(this.logLocal)); } catch (e) {} if (!this.a.campanhaId && this._pintarLog) this._pintarLog(this.logLocal); Rolagens.publicar(this.a.campanhaId, r); },

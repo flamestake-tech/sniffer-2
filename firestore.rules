@@ -21,20 +21,54 @@ service cloud.firestore {
     match /o2_agents/{a} {
       function cfg() { return resource.data.get('config', {}); }
       function campId() { return resource.data.get('campanhaId', ''); }
+      function mudou() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      // agente criado pelo mestre dentro da campanha, e que continua nela
+      function daCamp() {
+        return resource.data.get('daCampanha', false) == true && existeCamp2(campId())
+          && request.resource.data.get('campanhaId', '') == campId() && request.resource.data.get('daCampanha', false) == true;
+      }
+      // o agente ainda está com o mestre (ninguém assumiu)
+      function comMestre() { return resource.data.owner == camp2(campId()).owner; }
       // Abrir uma ficha pelo link: ficha não privada qualquer um vê (inclusive o retrato do OBS, sem login).
       // Ficha privada: só o dono e o mestre da campanha.
       allow get: if cfg().get('privada', false) != true
                  || (logado() && (resource.data.owner == uid() || ehMestre2(campId())));
       // Listas (meus agentes, agentes da campanha)
       allow list: if logado();
-      allow create: if logado() && request.resource.data.owner == uid();
+      // Agente da campanha (criado pelo mestre dentro da campanha): só o mestre dela pode criar
+      allow create: if logado() && request.resource.data.owner == uid()
+                    && (request.resource.data.get('daCampanha', false) != true || ehMestre2(request.resource.data.get('campanhaId', '')));
       allow delete: if logado() && resource.data.owner == uid();
-      allow update: if logado() && request.resource.data.owner == resource.data.owner && (
-        resource.data.owner == uid()
-        || cfg().get('todosEditam', false) == true
-        || (cfg().get('mestreEdita', false) == true && ehMestre2(campId()))
-        // o mestre pode tirar o agente da campanha / atualizar o nome dela
-        || (ehMestre2(campId()) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['campanhaId', 'campanhaNome']))
+      allow update: if logado() && (
+        (request.resource.data.owner == resource.data.owner && (
+          resource.data.owner == uid()
+          || cfg().get('todosEditam', false) == true
+          || (cfg().get('mestreEdita', false) == true && ehMestre2(campId()))
+          // o mestre pode tirar o agente da campanha / atualizar o nome dela
+          || (ehMestre2(campId()) && mudou().hasOnly(['campanhaId', 'campanhaNome']))
+          // jogador recusa um agente designado para ele
+          || (daCamp() && resource.data.get('designadoPara', '') == uid()
+              && mudou().hasOnly(['designadoPara', 'designadoNome']) && request.resource.data.get('designadoPara', '') == '')
+          // jogador da mesa pede para assumir um agente da campanha (ou cancela o próprio pedido)
+          || (daCamp() && comMestre() && uid() in camp2(campId()).get('players', [])
+              && mudou().hasOnly(['pedidoPor', 'pedidoNome'])
+              && resource.data.get('pedidoPor', '') in ['', uid()]
+              && request.resource.data.get('pedidoPor', '') in ['', uid()])
+        ))
+        // Troca de dono de um agente da campanha
+        || (daCamp() && request.resource.data.owner != resource.data.owner
+            && mudou().hasOnly(['owner', 'designadoPara', 'designadoNome', 'pedidoPor', 'pedidoNome', 'jogador', 'config']) && (
+          // jogador aceita o agente que o mestre designou
+          (comMestre() && resource.data.get('designadoPara', '') == uid() && request.resource.data.owner == uid()
+            && uid() in camp2(campId()).get('players', []))
+          // mestre aprova o pedido de um jogador da mesa
+          || (ehMestre2(campId()) && resource.data.owner == uid() && request.resource.data.owner == resource.data.get('pedidoPor', '')
+            && request.resource.data.owner in camp2(campId()).get('players', []))
+          // jogador devolve o agente para a campanha
+          || (resource.data.owner == uid() && request.resource.data.owner == camp2(campId()).owner)
+          // mestre recolhe o agente de volta para a campanha
+          || (ehMestre2(campId()) && request.resource.data.owner == uid())
+        ))
       );
     }
 

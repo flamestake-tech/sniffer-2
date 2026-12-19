@@ -21,9 +21,9 @@ const Campanhas = {
         d.innerHTML = `<div class="cc-membros">${IC.grupo} ${(c.players || []).length}</div>${dm ? `<button class="icon-btn cc-del">${IC.lixo}</button>` : ''}<div class="cc-info"><div><h3>${esc(c.nome)}</h3><small>Iniciada em: ${dataBR(c.criado)} | ${dm ? 'DM' : 'Jogador'}</small></div><button class="btn">Acessar</button></div>`;
         $('.btn', d).onclick = () => location.hash = '#/campanha/' + c.id;
         if (dm) $('.cc-del', d).onclick = async () => {
-          if (!(await UI.confirmar(`Excluir a campanha <b>${esc(c.nome)}</b>? Os agentes continuam existindo, mas saem da campanha.`, 'Excluir', true))) return;
+          if (!(await UI.confirmar(`Excluir a campanha <b>${esc(c.nome)}</b>? Os agentes dos jogadores continuam com eles, mas saem da campanha. Os agentes da campanha que ninguém assumiu são apagados.`, 'Excluir', true))) return;
           const ags = await DB.query('agents', [['campanhaId', '==', c.id]]);
-          await Promise.all(ags.map(a => DB.update('agents/' + a.id, { campanhaId: '', campanhaNome: '' }).catch(() => {})));
+          await Promise.all(ags.map(a => (Designar.comCampanha(a) && a.owner === DB.user.uid ? DB.del('agents/' + a.id) : DB.update('agents/' + a.id, { campanhaId: '', campanhaNome: '' })).catch(() => {})));
           await DB.del('campaigns/' + c.id); desenhar();
         };
         box.appendChild(d);
@@ -78,7 +78,7 @@ const Campanhas = {
       const abas = dm ? ['Agentes', 'Jogadores'] : ['Agentes', 'Jogadores'].concat((c.investigacoes || []).some(i => i.visivel) ? ['Investigação'] : []);
       if (!abas.includes(aba)) aba = 'Agentes';
       const botoes = dm
-        ? [['capa', 'Foto de Capa'], ['addag', 'Adicionar Agentes'], ['convite', 'Convidar Jogadores'], ['editar', 'Editar Campanha'], ['combate', 'Criar Combate'], ['escudo', 'Escudo do Mestre']]
+        ? [['capa', 'Foto de Capa'], ['criarag', 'Criar Agente da Campanha'], ['addag', 'Adicionar Agentes'], ['convite', 'Convidar Jogadores'], ['editar', 'Editar Campanha'], ['combate', 'Criar Combate'], ['escudo', 'Escudo do Mestre']]
         : [['sair', 'Sair da Campanha'], ['addag', 'Adicionar Agentes'], ['convite', 'Convidar Jogadores']].concat(c.escudoPrivado ? [] : [['escudo', 'Escudo do Mestre']]);
       root.innerHTML = `<div class="wrap" style="max-width:1000px"><div class="camp-botoes">${botoes.map(([k, n]) => `<button class="btn-sec" data-b="${k}">${n}</button>`).join('')}</div>
         <div class="camp-tit">${esc(c.nome)}</div>
@@ -91,16 +91,26 @@ const Campanhas = {
       const box = $('.aba', root);
       if (aba === 'Agentes') {
         const g = document.createElement('div'); g.className = 'camp-cards-ag'; box.appendChild(g);
-        if (!agentes.length) g.innerHTML = '<div class="vazio">Nenhum agente na campanha. Use "Adicionar Agentes".</div>';
-        agentes.forEach(a => g.appendChild(cardAgente(a, { menu: (dm || a.owner === DB.user.uid) ? ag => [
-          { ic: IC.share, txt: 'Compartilhar', fn: () => { navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0] + '#/ficha/' + ag.id); UI.toast('Link copiado.'); } },
-          { ic: IC.sair, txt: 'Remover da campanha', cls: 'del', fn: async () => { await DB.update('agents/' + ag.id, { campanhaId: '', campanhaNome: '' }); } }] : null })));
+        if (!agentes.length) g.innerHTML = `<div class="vazio">Nenhum agente na campanha. Use ${dm ? '"Criar Agente da Campanha" ou ' : ''}"Adicionar Agentes".</div>`;
+        const ord = agentes.slice().sort((x, y) => (Designar.comCampanha(x) ? 1 : 0) - (Designar.comCampanha(y) ? 1 : 0));
+        ord.forEach(a => g.appendChild(Designar.decorar(cardAgente(a, { menu: (dm || a.owner === DB.user.uid) ? ag => this.menuCamp(ag, c, dm) : null }), a, c)));
       }
       if (aba === 'Jogadores') {
         const g = document.createElement('div'); g.className = 'camp-cards-ag'; box.appendChild(g);
         const jog = [[c.owner, { nome: (c.ownerNome || 'Mestre') + ' (Mestre)', foto: '' }], ...(c.players || []).map(u => [u, (c.playersInfo || {})[u] || { nome: 'Jogador' }])];
-        jog.forEach(([u, p]) => { const d = document.createElement('div'); d.className = 'jog-card'; d.innerHTML = `${UI.avatar(p.foto)}<div style="flex:1"><b>${esc(p.nome)}</b><div style="font-size:11px;color:#aaa">${agentes.filter(a => a.owner === u).map(a => esc(a.nome)).join(', ') || 'sem agente'}</div></div>${dm && u !== c.owner ? `<button class="icon-btn" title="Remover">${IC.lixo}</button>` : ''}`;
-          const rb = $('.icon-btn', d); if (rb) rb.onclick = async () => { if (!(await UI.confirmar('Remover ' + esc(p.nome) + ' da campanha?', 'Remover', true))) return; const pi = Object.assign({}, c.playersInfo); delete pi[u]; await DB.update('campaigns/' + id, { players: c.players.filter(x => x !== u), playersInfo: pi }); agentes.filter(a => a.owner === u).forEach(a => DB.update('agents/' + a.id, { campanhaId: '', campanhaNome: '' }).catch(() => {})); };
+        jog.forEach(([u, p]) => { const d = document.createElement('div'); d.className = 'jog-card';
+          const seus = agentes.filter(a => a.owner === u && !Designar.comCampanha(a)).map(a => esc(a.nome || '[Sem nome]'));
+          const aguard = agentes.filter(a => Designar.comCampanha(a) && a.designadoPara === u).map(a => esc(a.nome || '[Sem nome]'));
+          d.innerHTML = `${UI.avatar(p.foto)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}</b><div style="font-size:11px;color:#aaa">${seus.join(', ') || 'sem agente'}${aguard.length ? `<span class="jog-aguarda"> · designado, aguardando: ${aguard.join(', ')}</span>` : ''}</div></div>${dm && u !== c.owner ? `<button class="btn-sec dsg">Designar agente</button><button class="icon-btn rm" title="Remover">${IC.lixo}</button>` : ''}`;
+          const ds = $('.dsg', d); if (ds) ds.onclick = () => Designar.escolher(c, agentes, u, p.nome);
+          const rb = $('.rm', d); if (rb) rb.onclick = async () => {
+            if (!(await UI.confirmar('Remover ' + esc(p.nome) + ' da campanha? Os agentes da campanha que estão com ele voltam para a campanha.', 'Remover', true))) return;
+            for (const a of agentes) {
+              if (a.owner === u) await (Designar.comJogador(a) ? Designar.recolher(a, true) : DB.update('agents/' + a.id, { campanhaId: '', campanhaNome: '' })).catch(() => {});
+              else if (Designar.comCampanha(a) && (a.designadoPara === u || a.pedidoPor === u)) await DB.update('agents/' + a.id, Designar.LIMPO).catch(() => {});
+            }
+            const pi = Object.assign({}, c.playersInfo); delete pi[u]; await DB.update('campaigns/' + id, { players: c.players.filter(x => x !== u), playersInfo: pi });
+          };
           g.appendChild(d); });
       }
       if (aba === 'Combates') {
@@ -112,6 +122,17 @@ const Campanhas = {
         (c.investigacoes || []).filter(i => i.visivel).forEach(i => { const d = document.createElement('div'); d.className = 'nota-card'; d.innerHTML = `<h3 style="font-size:15px;font-weight:500">${esc(i.titulo)}</h3>${i.imagem ? `<img src="${esc(i.imagem)}" style="max-width:100%;margin-top:8px">` : ''}<p style="white-space:pre-wrap;font-size:13px;line-height:1.6">${esc(i.texto)}</p>`; box.appendChild(d); });
       }
     };
+  },
+
+  // Menu (engrenagem) dos cards na aba Agentes da campanha
+  menuCamp(ag, c, dm) {
+    const compartilhar = { ic: IC.share, txt: 'Compartilhar', fn: () => { navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0] + '#/ficha/' + ag.id); UI.toast('Link copiado.'); } };
+    if (Designar.comCampanha(ag)) return dm ? [compartilhar, { ic: IC.lixo, txt: 'Apagar agente', cls: 'del', fn: async () => { if (await UI.confirmar(`Apagar <b>${esc(ag.nome || 'este agente')}</b>? Isso não pode ser desfeito.`, 'Apagar', true)) await DB.del('agents/' + ag.id); } }] : [compartilhar];
+    if (Designar.comJogador(ag)) {
+      if (ag.owner === DB.user.uid) return [compartilhar, { ic: IC.sair, txt: 'Devolver à campanha', cls: 'del', fn: () => Designar.devolver(ag) }];
+      if (dm) return [compartilhar, { ic: IC.sair, txt: 'Recolher agente', cls: 'del', fn: () => Designar.recolher(ag) }];
+    }
+    return [compartilhar, { ic: IC.sair, txt: 'Remover da campanha', cls: 'del', fn: async () => { await DB.update('agents/' + ag.id, { campanhaId: '', campanhaNome: '' }); } }];
   },
 
   // Link do mapa (Owlbear Rodeo ou outro): o mestre define, todos da mesa veem
@@ -136,8 +157,13 @@ const Campanhas = {
     if (k === 'editar') location.hash = '#/campanha/' + id + '/editar';
     if (k === 'combate') location.hash = '#/campanha/' + id + '/combate/novo';
     if (k === 'escudo') location.hash = '#/campanha/' + id + '/escudo';
-    if (k === 'sair') { if (!(await UI.confirmar('Sair da campanha? Seus agentes serão removidos dela.', 'Sair', true))) return;
-      for (const a of agentes.filter(a => a.owner === DB.user.uid)) await DB.update('agents/' + a.id, { campanhaId: '', campanhaNome: '' });
+    if (k === 'sair') { if (!(await UI.confirmar('Sair da campanha? Seus agentes saem dela, e os agentes da campanha que estão com você voltam para o mestre.', 'Sair', true))) return;
+      const eu = DB.user.uid;
+      for (const a of agentes) {
+        if (a.owner === eu) await (Designar.comJogador(a) ? Designar.devolver(a, true) : DB.update('agents/' + a.id, { campanhaId: '', campanhaNome: '' })).catch(() => {});
+        else if (Designar.comCampanha(a) && a.pedidoPor === eu) await DB.update('agents/' + a.id, { pedidoPor: '', pedidoNome: '' }).catch(() => {});
+        else if (Designar.comCampanha(a) && a.designadoPara === eu) await DB.update('agents/' + a.id, { designadoPara: '', designadoNome: '' }).catch(() => {});
+      }
       const pi = Object.assign({}, c.playersInfo); delete pi[DB.user.uid];
       await DB.update('campaigns/' + id, { players: (c.players || []).filter(u => u !== DB.user.uid), playersInfo: pi }); location.hash = '#/campanhas'; }
     if (k === 'convite') {
@@ -149,14 +175,15 @@ const Campanhas = {
       $('.cp', m.el).onclick = () => { navigator.clipboard && navigator.clipboard.writeText(link()); UI.toast('Link copiado.'); };
       const r = $('.res', m.el); if (r) r.onclick = async () => { c.inviteCode = DB.id(); await DB.update('campaigns/' + id, { inviteCode: c.inviteCode }); des(); UI.toast('Novo link gerado; o anterior deixou de funcionar.'); };
     }
+    if (k === 'criarag') { try { sessionStorage.setItem('o2-campNova', JSON.stringify({ id, nome: c.nome, daCampanha: true })); } catch (e) {} location.hash = '#/agentes/novo'; }
     if (k === 'addag') {
-      const meus = (await DB.query('agents', [['owner', '==', DB.user.uid]])).filter(a => a.campanhaId !== id);
+      const meus = Designar.proprios(await DB.query('agents', [['owner', '==', DB.user.uid]])).filter(a => a.campanhaId !== id && !Designar.comJogador(a));
       const corpo = document.createElement('div');
       corpo.innerHTML = `<div class="criar-nesta"><button class="btn criar-ag">+ Criar ficha nova nesta campanha</button></div>${meus.length ? '' : '<div class="vazio">Todos os seus agentes já estão nesta campanha (ou você ainda não criou nenhum).</div>'}`;
       $('.criar-ag', corpo).onclick = () => { try { sessionStorage.setItem('o2-campNova', JSON.stringify({ id, nome: c.nome })); } catch (e) {} $$('.overlay').forEach(o => o.remove()); location.hash = '#/agentes/novo'; };
       meus.forEach(a => { const d = document.createElement('div'); d.className = 'jog-card'; d.style.marginBottom = '8px';
         d.innerHTML = `${UI.avatar(a.foto)}<div style="flex:1"><b>${esc(a.nome || '[Sem nome]')}</b><div style="font-size:11px;color:#aaa">${esc([a.perfil, a.vocacao].filter(Boolean).join(' · '))}${a.campanhaId ? ' · em ' + esc(a.campanhaNome) : ''}</div></div><button class="btn">Adicionar</button>`;
-        $('.btn', d).onclick = async () => { await DB.update('agents/' + a.id, { campanhaId: id, campanhaNome: c.nome }); d.remove(); UI.toast(a.nome + ' adicionado.'); };
+        $('.btn', d).onclick = async () => { await DB.update('agents/' + a.id, Object.assign({ campanhaId: id, campanhaNome: c.nome }, a.daCampanha ? { daCampanha: false } : {})); d.remove(); UI.toast(a.nome + ' adicionado.'); };
         corpo.appendChild(d); });
       UI.modal({ titulo: 'Adicionar Agentes', corpo, classe: 'medio' });
     }

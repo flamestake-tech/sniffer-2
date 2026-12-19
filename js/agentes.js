@@ -16,7 +16,7 @@ function cardAgente(a, opts = {}) {
 
 const Agentes = {
   async lista(root) {
-    root.innerHTML = `<div class="wrap"><div class="lista-topo"><button class="btn-sec organizar">Organizar</button><button class="btn novo">Novo Agente</button></div><div class="contador"></div><div class="org-aviso" hidden>Arraste os cards pela alça <b>⠿</b> ou use as setas para mudar a ordem. A ordem é salva na hora e vale em todos os seus aparelhos.</div><div class="bslot"></div><div class="cards"></div></div>`;
+    root.innerHTML = `<div class="wrap"><div class="designados" hidden></div><div class="lista-topo"><button class="btn-sec organizar">Organizar</button><button class="btn novo">Novo Agente</button></div><div class="contador"></div><div class="org-aviso" hidden>Arraste os cards pela alça <b>⠿</b> ou use as setas para mudar a ordem. A ordem é salva na hora e vale em todos os seus aparelhos.</div><div class="bslot"></div><div class="cards"></div></div>`;
     let todos = null, f = '', organizando = false, ordem = [], ordemPronta = false;
     // Ordem salva no perfil do usuário (users/{uid}.ordemAgentesO2). Agentes novos aparecem primeiro.
     // Nada aqui espera a rede antes de montar a tela: lista e ordem chegam por "watch" e redesenham quando chegam.
@@ -96,7 +96,21 @@ const Agentes = {
     };
     $('.novo', root).onclick = () => location.hash = '#/agentes/novo';
     const un = DB.watchQuery('agents', [['owner', '==', DB.user.uid]], l => {
-      todos = l; if (!arr) desenhar();
+      todos = Designar.proprios(l); if (!arr) desenhar();
+    });
+    // Agentes que o mestre de alguma campanha designou para mim (preciso aceitar)
+    const unD = DB.watchQuery('agents', [['designadoPara', '==', DB.user.uid]], l => {
+      const box = $('.designados', root); if (!box) return;
+      l = l.filter(a => Designar.comCampanha(a));
+      box.hidden = !l.length; box.innerHTML = l.length ? `<h3>Agentes designados para você</h3><p>O mestre da campanha preparou ${l.length > 1 ? 'estes agentes' : 'este agente'} para você. Ao aceitar, a ficha vem para cá.</p><div class="dsg-lista"></div>` : '';
+      l.forEach(a => {
+        const d = document.createElement('div'); d.className = 'jog-card';
+        d.innerHTML = `${UI.avatar(a.foto)}<div style="flex:1;min-width:0"><b>${esc(a.nome || '[Sem nome]')}</b><div style="font-size:11px;color:#aaa">${esc([a.perfil, a.vocacao].filter(Boolean).join(' · '))}${a.campanhaNome ? ' · campanha ' + esc(a.campanhaNome) : ''}</div></div><div class="dsg-bts"><button class="btn-sec ver">Ver ficha</button><button class="btn-sec rec">Recusar</button><button class="btn ace">Aceitar</button></div>`;
+        $('.ver', d).onclick = () => location.hash = '#/ficha/' + a.id;
+        $('.rec', d).onclick = () => Designar.recusar(a);
+        $('.ace', d).onclick = () => Designar.aceitar(a);
+        $('.dsg-lista', box).appendChild(d);
+      });
     });
     // A ordem chega do perfil; se mudar em outro aparelho, a lista se atualiza sozinha
     let unU = () => {};
@@ -105,28 +119,29 @@ const Agentes = {
     // Garantia extra: lê o perfil direto do banco também (se o "watch" demorar, a ordem chega por aqui)
     DB.get('users/' + DB.user.uid).then(u => { if (u && Array.isArray(u.ordemAgentesO2) && !ordemPronta) ordemOk(u.ordemAgentesO2); }).catch(() => {});
     setTimeout(() => { if (!ordemPronta) ordemOk(null); }, 4000);   // sem resposta do perfil: mostra mesmo assim
-    App.aoSair = () => { un && un(); unU && unU(); };
+    App.aoSair = () => { un && un(); unU && unU(); unD && unD(); };
   },
   menuAgente(a) {
     return [
       { ic: IC.share, txt: 'Compartilhar', fn: () => { navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0] + '#/ficha/' + a.id); UI.toast('Link da ficha copiado.'); } },
       { ic: IC.copia, txt: 'Duplicar', fn: async () => {
-        const n = await DB.query('agents', [['owner', '==', DB.user.uid]]); if (n.length >= LIMITE_AGENTES) return UI.toast('Limite de agentes atingido.');
-        const c = clone(a); delete c.id; c.nome = (c.nome || 'Agente') + ' (cópia)'; c.criado = Date.now(); c.campanhaId = ''; c.campanhaNome = ''; await DB.add('agents', c); } },
+        if (!(await Designar.cabe(DB.user.uid))) return UI.toast('Limite de agentes atingido.');
+        const c = clone(a); delete c.id; c.nome = (c.nome || 'Agente') + ' (cópia)'; c.criado = Date.now(); c.campanhaId = ''; c.campanhaNome = ''; Object.assign(c, Designar.LIMPO, { daCampanha: false, mestre: '' }); await DB.add('agents', c); } },
       { ic: IC.video, txt: 'Portrait', fn: () => window.open(location.href.split('#')[0] + '#/portrait/' + a.id, '_blank') },
+      ...(Designar.comJogador(a) ? [{ ic: IC.sair, txt: 'Devolver à campanha', fn: () => Designar.devolver(a) }] : []),
       { ic: IC.lixo, txt: 'Deletar', cls: 'del', fn: async () => { if (await UI.confirmar(`Deletar <b>${esc(a.nome || 'este agente')}</b>? Isso não pode ser desfeito.`, 'Deletar', true)) await DB.del('agents/' + a.id); } },
     ];
   },
 
   // ---------- Criação em 5 etapas ----------
   async criar(root) {
-    const n = await DB.query('agents', [['owner', '==', DB.user.uid]]);
-    if (n.length >= LIMITE_AGENTES) { UI.toast('Limite de agentes atingido.'); location.hash = '#/agentes'; return; }
+    let cn = null; try { cn = JSON.parse(sessionStorage.getItem('o2-campNova') || 'null'); } catch (e) {}
+    if (!(cn && cn.daCampanha) && !(await Designar.cabe(DB.user.uid))) { UI.toast('Limite de agentes atingido.'); location.hash = '#/agentes'; return; }
     const per = {}; [...PERICIAS, ...PERICIAS_MEDIEVAL].forEach(p => { if (p.id !== 'aptidao') per[p.id] = 4; });
     const st = { passo: 0, conceito: '', perfil: '', vocacao: '', attrs: { fis: 6, men: 6, emo: 6 }, distribuicao: 'Equilibrado', per, apt: { area: '', d: 4 }, medieval: false, dedicada: '', nome: '', jogador: '', desc: {} };
     const passos = ['Perfil', 'Vocação', 'Atributos', 'Perícias', 'Toques Finais'];
     const desenhar = () => {
-      root.innerHTML = `<div class="passos">${passos.map((p, i) => `${i ? '<span class="linha"></span>' : ''}<button class="${i === st.passo ? 'on' : ''}" data-p="${i}">${p}</button>`).join('')}</div><div class="cp"></div>`;
+      root.innerHTML = `${cn && cn.daCampanha ? `<div class="cria-camp">Criando um <b>agente da campanha ${esc(cn.nome || '')}</b>. Ele não entra nos seus Agentes: fica na campanha até você designar para um jogador ou um jogador pedir para assumir.</div>` : ''}<div class="passos">${passos.map((p, i) => `${i ? '<span class="linha"></span>' : ''}<button class="${i === st.passo ? 'on' : ''}" data-p="${i}">${p}</button>`).join('')}</div><div class="cp"></div>`;
       $$('[data-p]', root).forEach(b => b.onclick = () => { st.passo = +b.dataset.p; desenhar(); });
       const ps = $('.passos', root), on = $('.passos button.on', root); if (ps && on) ps.scrollLeft = on.offsetLeft - (ps.clientWidth - on.offsetWidth) / 2;
       [this.pPerfil, this.pVocacao, this.pAttr, this.pPericias, this.pToques][st.passo].call(this, $('.cp', root), st, desenhar);
@@ -231,7 +246,7 @@ const Agentes = {
       listaPericias(st).forEach(p => { if (p.id !== 'aptidao') a.pericias[p.id] = Object.assign({ d: 4, attr: p.attr, passo: 0 }, a.pericias[p.id], { d: st.per[p.id] }); });
       a.aptidoes = [{ area: st.apt.area, d: st.apt.d, attr: 'men', passo: 0 }];
       a.desc = Object.assign(a.desc, st.desc);
-      try { const cn = JSON.parse(sessionStorage.getItem('o2-campNova') || 'null'); if (cn && cn.id) { a.campanhaId = cn.id; a.campanhaNome = cn.nome || ''; } sessionStorage.removeItem('o2-campNova'); } catch (e) {}
+      try { const cn = JSON.parse(sessionStorage.getItem('o2-campNova') || 'null'); if (cn && cn.id) { a.campanhaId = cn.id; a.campanhaNome = cn.nome || ''; if (cn.daCampanha) Object.assign(a, Designar.LIMPO, { daCampanha: true, mestre: DB.user.uid, jogador: st.jogador || '' }); } sessionStorage.removeItem('o2-campNova'); } catch (e) {}
       aplicarMaximos(a, true);
       const id = await DB.add('agents', a);
       location.hash = '#/ficha/' + id;
