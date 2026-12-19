@@ -65,7 +65,7 @@ const TRACOS_ESPECIAIS = [
 const REGRAS_ITENS = 'Itens do dia a dia custam 0. Cada traço especial adicionado aumenta o custo do item em 1 (máximo de 3 traços especiais por item). Armas somam o bônus de dano à RA do ataque (ataques desarmados usam a RB).';
 const REGRAS_ARMADURA = 'Cada armadura dá pontos de armadura (PA). Quando sofrer dano, você pode gastar 1 PA como ação livre para reduzir esse dano em 10. Consertar um item no interlúdio devolve os PA ao máximo.';
 
-function custoItem(it) { return num(it.custo) + (it.especiais || []).length; }
+function custoItem(it) { return num(it.custo) + (it.especiais || []).length + (it.tracosHB || []).filter(t => t.especial).length; }
 // Quantos "itens" ocupa no limite de inventário (Grande = 2, a menos que tenha o traço especial Leve)
 function pesoItem(it) {
   if (it.peso != null && it.peso !== '') return numDec(it.peso);

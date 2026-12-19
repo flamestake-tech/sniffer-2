@@ -14,7 +14,7 @@ function ataquesDoAgente(a) {
     const bonus = num(i.bonus) + esp.filter(e => e === 'Afiada' || e === 'Cruel').length + bonusVocacaoArma(a, i);
     return { id: 'inv-' + i.id, invId: i.id, nome: i.nome, pericia: i.distancia ? 'pontaria' : 'luta', dano: bonus ? 'RA+' + bonus : 'RA',
       atk: num(i.atk) + esp.filter(e => e === 'Certeira' || e === 'Precisa').length, critMin: esp.includes('Ameaçadora') ? 5 : (num(i.critMin) || 6),
-      tracos: (i.tracos || []).concat(esp), municao: i.municao || '', desc: i.desc || '', doInventario: true };
+      tracos: (i.tracos || []).concat(esp), tracosHB: i.tracosHB || [], municao: i.municao || '', desc: i.desc || '', doInventario: true };
   });
   const voc = a.vocacao === 'Lutador' ? (a.vocacaoAprimorada ? 'RA+3' : 'RA+1') : 'RB';
   const desarmado = { id: 'desarmado', nome: 'Ataque desarmado', pericia: 'luta', dano: voc, atk: 0, critMin: 6, tracos: [], desc: 'Ataques desarmados somam a RB no dano (em vez da RA).', fixo: true };
@@ -91,16 +91,17 @@ const Ficha = {
   // ---------- Rolagens ----------
   rolar(r) { r.autor = this.a.nome || 'Agente'; r.agenteId = this.id; r.skin = this.a.skin; r.t = Date.now(); this.logLocal.push(r); this.logLocal = this.logLocal.slice(-60); try { localStorage.setItem('sniff3r2-log-' + this.id, JSON.stringify(this.logLocal)); } catch (e) {} if (!this.a.campanhaId && this._pintarLog) this._pintarLog(this.logLocal); Rolagens.publicar(this.a.campanhaId, r); },
   // Monta e rola um teste: dado do atributo + dado da perícia + bônus da próxima rolagem
-  testar({ titulo, attr, pericia, dados, fixo = 0, dt, critMin = 6, tipo = 'o2', dano, nota, semMods, semPavor }) {
+  testar({ titulo, attr, pericia, dados, fixo = 0, dt, critMin = 6, tipo = 'o2', dano, nota, semMods, semPavor, passoExtra = 0, extras = [] }) {
     const a = this.a; const lista = [];
     if (dados) lista.push(...dados);
     else {
       const p = pericia ? periciaDe(a, pericia) : null;
       const at = attr || (p ? p.attr : 'fis');
       lista.push({ f: valorAttr(a, at), rot: ATTR_NOME[at].slice(0, 3).toUpperCase(), tipo: 'attr' });
-      if (p) { const f = passoDado(p.d, num(p.passo), num(p.d) >= 20); lista.push({ f, rot: p.nome, tipo: 'per' }); }
+      if (p) { const f = passoDado(p.d, num(p.passo) + num(passoExtra), num(p.d) >= 20); lista.push({ f, rot: p.nome, tipo: 'per' }); }
       else lista.push({ f: valorAttr(a, at), rot: ATTR_NOME[at].slice(0, 3).toUpperCase(), tipo: 'attr' });
     }
+    (extras || []).forEach(x => lista.push(x));
     if (!semMods) {
       this.mods.bonus.forEach(f => lista.push({ f, rot: '+d' + f, tipo: 'bonus' }));
       const af = afinidadeInfo(a); if (this.mods.sangue && af && af.el === 'Sangue') lista.push({ f: af.dado, rot: 'Sangue', tipo: 'sangue' });
@@ -190,17 +191,50 @@ const Ficha = {
     const r = Dados.expr(expr); if (!r) return UI.toast('Expressão inválida. Use algo como 2d6+3.');
     this.rolar({ tipo: 'teste', titulo: 'Resultado', det: r.det, expr, total: r.total });
   },
+  // Ataque: passos fixos do ataque + passos do botão na hora + efeitos dos traços homebrew.
+  // Efeitos "perguntar na hora" abrem uma janelinha antes de rolar.
+  _passoAtk: {},
   rolarAtaque(at, rajada) {
+    const ctx = { a: this.a, id: this.id, root: this.root, pe: this.podeEditar, log: this.logLocal };
+    const ef = TracosHB.efeitos(at), manual = num(this._passoAtk[at.id]);
+    const ir = marcados => {
+      const antes = { a: this.a, id: this.id, root: this.root, pe: this.podeEditar, log: this.logLocal };
+      Object.assign(this, { a: ctx.a, id: ctx.id, root: ctx.root, podeEditar: ctx.pe, logLocal: ctx.log });
+      try { this._rolarAtaque(at, rajada, [...ef.sempre, ...marcados], manual); }
+      finally { Object.assign(this, { a: antes.a, id: antes.id, root: antes.root, podeEditar: antes.pe, logLocal: antes.log }); }
+      if (manual) { delete this._passoAtk[at.id]; $$(`[data-atkp="${at.id}"] b`).forEach(b => { b.textContent = 'passo'; b.parentElement.classList.remove('on'); }); }
+    };
+    if (!ef.perguntar.length) return ir([]);
+    const corpo = document.createElement('div');
+    corpo.innerHTML = `<p style="margin:0 0 10px;font-size:13px;color:#bbb">Marque o que vale neste ataque:</p>${ef.perguntar.map((t, i) => `<label class="cond-atk"><input type="checkbox" data-c="${i}"><span><b>${esc(t.efeito.condicao || t.nome)}</b><small>${esc(TracosHB.textoEfeito(t).split(' · ')[0])} · ${esc(t.nome)}</small></span></label>`).join('')}`;
+    const m = UI.modal({ titulo: at.nome, corpo, classe: 'pequeno', rodape: '<button class="btn-txt cancel">Cancelar</button><button class="btn ok">Rolar</button>' });
+    $('.cancel', m.el).onclick = () => m.fechar();
+    $('.ok', m.el).onclick = () => { const mk = ef.perguntar.filter((t, i) => $(`[data-c="${i}"]`, corpo).checked); m.fechar(); ir(mk); };
+  },
+  _rolarAtaque(at, rajada, efeitos, manual) {
     const a = this.a, p = periciaDe(a, at.pericia || 'luta');
     const tr = at.tracos || [];
+    let passo = num(at.passo) + num(manual), fixo = num(at.atk), danoB = 0; const extras = [], notas = [];
+    if (num(at.passo)) notas.push(`${num(at.passo) > 0 ? '+' : ''}${num(at.passo)} passo do ataque`);
+    if (num(manual)) notas.push(`${num(manual) > 0 ? '+' : ''}${num(manual)} passo na hora`);
+    efeitos.forEach(t => {
+      const e = t.efeito, v = num(e.valor), rot = e.quando === 'perguntar' ? (e.condicao || t.nome) : t.nome;
+      if (e.tipo === 'passo') { passo += v; notas.push(`${rot}: ${v > 0 ? '+' : ''}${v} passo`); }
+      if (e.tipo === 'dado') { extras.push({ f: num(e.dado) || 4, rot, tipo: 'bonus' }); notas.push(`${rot}: +1d${num(e.dado) || 4}`); }
+      if (e.tipo === 'bonus') { fixo += v; notas.push(`${rot}: ${v > 0 ? '+' : ''}${v} no teste`); }
+      if (e.tipo === 'dano') { danoB += v; notas.push(`${rot}: ${v > 0 ? '+' : ''}${v} no dano`); }
+    });
+    const dBase = passoDado(p.d, num(p.passo), num(p.d) >= 20), dNovo = passoDado(p.d, num(p.passo) + passo, num(p.d) >= 20);
+    if (passo) notas.unshift(`${p.nome} d${dBase} → d${dNovo}${passo > 0 && dNovo === dBase ? ' (já no máximo)' : ''}`);
     const danoFn = t => {
       let d = Dados.dano(rajada ? String(at.dano).replace(/^RA/i, 'RB') : at.dano, t) || { total: 0, det: '' };
       let tip = `${rajada ? String(at.dano).replace(/^RA/i, 'RB') : at.dano} → ${d.det}`, total = d.total;
       if (tr.includes('Explosiva')) { const max = t.valores.find(x => x.v === x.f); if (max) { const e = Dados.d(max.f); total += e; tip += ` + explosão d${max.f}=${e}`; } }
+      if (danoB) { total += danoB; tip += ` ${danoB > 0 ? '+' : ''}${danoB} (traço)`; }
       return { total, tip };
     };
     const vezes = rajada ? 2 : 1;
-    for (let i = 0; i < vezes; i++) this.testar({ titulo: at.nome + (rajada ? ` (rajada ${i + 1}/2)` : ''), pericia: at.pericia || 'luta', fixo: num(at.atk), critMin: at.critMin || 6, tipo: 'ataque2', dano: danoFn, dt: null, nota: p.nome });
+    for (let i = 0; i < vezes; i++) this.testar({ titulo: at.nome + (rajada ? ` (rajada ${i + 1}/2)` : ''), pericia: at.pericia || 'luta', fixo, critMin: at.critMin || 6, tipo: 'ataque2', dano: danoFn, dt: null, nota: notas.length ? notas.join(' · ') : p.nome, passoExtra: passo, extras });
   },
 
   // ---------- Render ----------
@@ -665,12 +699,15 @@ const Ficha = {
       ats.forEach(at => {
         const p = periciaDe(a, at.pericia || 'luta');
         const rb = document.createElement('div'); rb.className = 'atk-bts';
-        rb.innerHTML = `${(at.tracos || []).includes('Automática') ? '<button class="mini-b rajada" title="Rajada: dois ataques com RB no dano">Rajada</button>' : ''}<button class="roll-d20" title="Atacar">${d20()}</button>`;
+        const pv = num(this._passoAtk[at.id]);
+        rb.innerHTML = `<span class="atk-passo ${pv ? 'on' : ''}" data-atkp="${esc(at.id)}" title="Passos no dado da perícia só neste próximo ataque"><button data-pd="-1" aria-label="Menos um passo">−</button><b>${pv ? (pv > 0 ? '+' : '') + pv + ' passo' : 'passo'}</b><button data-pd="1" aria-label="Mais um passo">+</button></span>${(at.tracos || []).includes('Automática') ? '<button class="mini-b rajada" title="Rajada: dois ataques com RB no dano">Rajada</button>' : ''}<button class="roll-d20" title="Atacar">${d20()}</button>`;
+        $$('[data-pd]', rb).forEach(b => b.onclick = e => { e.stopPropagation(); const v = Math.max(-3, Math.min(3, num(this._passoAtk[at.id]) + num(b.dataset.pd))); this._passoAtk[at.id] = v; const sp = $('.atk-passo', rb); sp.classList.toggle('on', !!v); $('b', sp).textContent = v ? (v > 0 ? '+' : '') + v + ' passo' : 'passo'; });
         $('.roll-d20', rb).onclick = e => { e.stopPropagation(); this.rolarAtaque(at); };
         const rj = $('.rajada', rb); if (rj) rj.onclick = e => { e.stopPropagation(); this.rolarAtaque(at, true); };
         const pac = (at.tracos || []).includes('Requer munição') ? pacoteDe(a, at) : null;
         const mun = (at.tracos || []).includes('Requer munição') ? `<span class="mun-linha">${pac ? `Munição ${num(pac.dado) ? dadoSVG(pac.dado, 'd' + pac.dado) : '<b style="color:#e55">acabou</b>'}` : '<span style="color:#e99">sem pacote de munição</span>'}</span>` : '';
-        const corpo = `<div class="linha"><b>Teste:</b> ${esc(p.nome)} (${ATTR_NOME[p.attr].slice(0, 3).toUpperCase()} d${valorAttr(a, p.attr)} + d${passoDado(p.d, num(p.passo))})${at.atk ? ` +${at.atk}` : ''}</div>
+        const corpo = `<div class="linha"><b>Teste:</b> ${esc(p.nome)} (${ATTR_NOME[p.attr].slice(0, 3).toUpperCase()} d${valorAttr(a, p.attr)} + d${passoDado(p.d, num(p.passo) + num(at.passo))})${at.atk ? ` +${at.atk}` : ''}${num(at.passo) ? ` <small style="color:#a9c4f2">(${num(at.passo) > 0 ? '+' : ''}${num(at.passo)} passo do ataque)</small>` : ''}</div>
+          ${(at.tracosHB || []).length ? `<div class="linha"><b>Traços homebrew:</b> ${at.tracosHB.map(t => TracosHB.tag(t)).join(' ')}</div>${at.tracosHB.map(t => TracosHB.textoEfeito(t) ? `<div class="linha" style="font-size:11px;color:#a9c4f2">${esc(t.nome)}: ${esc(TracosHB.textoEfeito(t))}</div>` : '').join('')}` : ''}
           <div class="linha"><b>Dano:</b> ${esc(at.dano)}</div>${(at.tracos || []).length ? `<div class="linha"><b>Traços:</b> ${at.tracos.map(t => `<span class="traco" title="${esc(TRACOS[t] || (TRACOS_ESPECIAIS.find(x => x.nome === t) || {}).desc || '')}">${esc(t)}</span>`).join(' ')}</div>` : ''}
           ${at.critMin && at.critMin < 6 ? `<div class="linha"><b>Crítico:</b> dados iguais ≥ ${at.critMin}</div>` : ''}
           ${at.desc ? `<div style="margin-top:6px">${at.desc}</div>` : ''}${at.doInventario ? '<div class="linha" style="color:#888;font-size:11px;margin-top:6px">Arma equipada no inventário.</div>' : ''}`;
@@ -686,16 +723,19 @@ const Ficha = {
     lista();
   },
   modalAtaque(at) {
-    const novo = !at; at = clone(at || { id: DB.id(), nome: 'Novo ataque', pericia: 'luta', dano: 'RA', atk: 0, critMin: 6, tracos: [], desc: '' });
+    const novo = !at; at = clone(at || { id: DB.id(), nome: 'Novo ataque', pericia: 'luta', dano: 'RA', atk: 0, critMin: 6, passo: 0, tracos: [], tracosHB: [], desc: '' });
     const corpo = document.createElement('div');
     corpo.innerHTML = `<div class="form-grid"><div class="fld"><label>Nome*</label><input class="w240" data-f="nome" value="${esc(at.nome)}"></div></div>
       <div class="form-grid"><div class="fld"><label>Perícia do teste</label><select class="w110" data-f="pericia">${['luta', 'pontaria', 'ocultismo', 'atletismo', 'acrobacia', 'sobrevivencia'].map(p => `<option value="${p}" ${at.pericia === p ? 'selected' : ''}>${acharPericia(p).nome}</option>`).join('')}</select></div>
         <div class="fld"><label>Dano* (RA, RB, RA+2, 1d6…)</label><input class="w110" data-f="dano" value="${esc(at.dano)}"></div>
         <div class="fld"><label>Bônus no teste</label><input class="w60" type="number" data-f="atk" value="${num(at.atk)}"></div>
-        <div class="fld"><label>Crítico com dados iguais ≥</label><input class="w60" type="number" data-f="critMin" value="${num(at.critMin) || 6}"></div></div>
+        <div class="fld"><label>Crítico com dados iguais ≥</label><input class="w60" type="number" data-f="critMin" value="${num(at.critMin) || 6}"></div>
+        <div class="fld"><label>Passos no teste</label><input class="w60" type="number" data-f="passo" value="${num(at.passo)}" title="Sobe (ou desce) o dado da perícia em todo ataque"></div></div>
+      <div class="hb-tr-slot"></div>
       <div class="fld" style="margin-top:8px"><label>Descrição</label><div class="rte-slot"></div></div>`;
     $$('[data-f]', corpo).forEach(i => i.oninput = i.onchange = () => { at[i.dataset.f] = i.type === 'number' ? num(i.value) : i.value; });
     $('.rte-slot', corpo).appendChild(UI.rte(at.desc, v => at.desc = v));
+    TracosHB.secao($('.hb-tr-slot', corpo), 'ataque', at);
     const m = UI.modal({ titulo: novo ? 'Novo ataque' : 'Editar', corpo, rodape: `<button class="btn-txt cancel">Cancelar</button><button class="btn ok">${novo ? 'Adicionar' : 'Salvar'}</button>` });
     $('.cancel', m.el).onclick = () => m.fechar();
     $('.ok', m.el).onclick = () => {

@@ -32,7 +32,9 @@ const Catalogo = {
     h += L('Custo', custoItem(it)) + L('Ocupa', fmtNum(pesoItem(it)) + ' item(ns)');
     if ((it.tracos || []).length) h += `<div class="linha"><b>Traços:</b> ${it.tracos.map(t => this.tracoTag(t)).join(' ')}</div>`;
     if ((it.especiais || []).length) h += `<div class="linha"><b>Traços especiais:</b> ${it.especiais.map(t => this.tracoTag(t)).join(' ')}</div>`;
+    if ((it.tracosHB || []).length) h += `<div class="linha"><b>Traços homebrew:</b> ${it.tracosHB.map(t => TracosHB.tag(t)).join(' ')}</div>`;
     const tdesc = [...(it.tracos || []), ...(it.especiais || [])].map(t => [t, TRACOS[t] || (TRACOS_ESPECIAIS.find(x => x.nome === t) || {}).desc]).filter(x => x[1]);
+    (it.tracosHB || []).forEach(t => { const tx = TracosHB.textoEfeito(t); if (t.desc || tx) tdesc.push([t.nome + ' (HB)', (t.desc || '') + (tx ? ` [${tx}]` : '')]); });
     return h + (it.desc ? `<div style="margin-top:6px">${it.desc}</div>` : '') + (tdesc.length ? `<div class="tracos-desc">${tdesc.map(([t, d]) => `<p><b>${esc(t)}.</b> ${esc(d)}</p>`).join('')}</div>` : '');
   },
   corpoHab(h) {
@@ -195,7 +197,8 @@ const Catalogo = {
       }
       const esps = TRACOS_ESPECIAIS.filter(x => x.alvo === alvo);
       if (esps.length) h += `<div class="sub-titulo">Traços especiais <small style="font-weight:400;color:#aaa">(+1 de custo cada, até 3)</small></div><div class="chips">${esps.map(x => `<button class="${it.especiais.includes(x.nome) ? 'on' : ''}" data-es="${esc(x.nome)}" title="${esc(x.desc)}">${esc(x.nome)}${x.repete ? ` ×${it.especiais.filter(e => e === x.nome).length}` : ''}</button>`).join('')}</div>`;
-      h += `<div class="fld" style="margin-top:10px"><label>Descrição</label><div class="rs"></div></div><div class="nota-regra" style="margin-top:8px">Custo total: <b>${custoItem(it)}</b> espaço(s) de compra.</div>`;
+      if (alvo === 'arma' || alvo === 'armadura') h += '<div class="hb-tr-slot"></div>';
+      h += `<div class="fld" style="margin-top:10px"><label>Descrição</label><div class="rs"></div></div><div class="nota-regra custo-tot" style="margin-top:8px">Custo total: <b>${custoItem(it)}</b> espaço(s) de compra.</div>`;
       corpo.innerHTML = h;
       $$('[data-f]', corpo).forEach(i => i.oninput = i.onchange = () => { it[i.dataset.f] = i.type === 'number' ? num(i.value) : i.value; });
       const ps = $('[data-peso]', corpo); ps.onchange = () => { it.peso = ps.value.trim() === '' ? null : numDec(ps.value); };
@@ -204,14 +207,15 @@ const Catalogo = {
       $$('[data-tr]', corpo).forEach(b => b.onclick = () => { const t = b.dataset.tr; it.tracos = it.tracos.includes(t) ? it.tracos.filter(x => x !== t) : [...it.tracos, t]; desenhar(); });
       $$('[data-es]', corpo).forEach(b => b.onclick = e => {
         const n = b.dataset.es, x = TRACOS_ESPECIAIS.find(y => y.nome === n);
-        if (x.repete) { if (e.shiftKey || it.especiais.filter(y => y === n).length >= 3) it.especiais = it.especiais.filter(y => y !== n); else if (it.especiais.length < 3) it.especiais.push(n); else return UI.toast('Máximo de 3 traços especiais.'); return desenhar(); }
+        if (x.repete) { if (e.shiftKey || it.especiais.filter(y => y === n).length >= 3) it.especiais = it.especiais.filter(y => y !== n); else if (it.especiais.length + (it.tracosHB || []).filter(t => t.especial).length < 3) it.especiais.push(n); else return UI.toast('Máximo de 3 traços especiais.'); return desenhar(); }
         if (it.especiais.includes(n)) { it.especiais = it.especiais.filter(y => y !== n && y !== TRACOS_ESPECIAIS.find(z => z.requer === n)?.nome); return desenhar(); }
-        if (it.especiais.length >= 3) return UI.toast('Máximo de 3 traços especiais.');
+        if (it.especiais.length + (it.tracosHB || []).filter(t => t.especial).length >= 3) return UI.toast('Máximo de 3 traços especiais.');
         if (x.requer && !it.especiais.includes(x.requer)) return UI.toast(n + ' exige ' + x.requer + '.');
         if (n === 'Leve' && !it.tracos.includes('Grande')) return UI.toast('Leve só vale para armas Grandes.');
         it.especiais.push(n); desenhar();
       });
       $('.rs', corpo).appendChild(UI.rte(it.desc, v => it.desc = v));
+      const hs = $('.hb-tr-slot', corpo); if (hs) TracosHB.secao(hs, alvo, it, () => { const c = $('.custo-tot b', corpo); if (c) c.textContent = custoItem(it); });
     };
     desenhar();
     const m = UI.modal({ titulo: novo ? 'Novo item' : 'Editar', corpo, rodape: `<button class="btn-txt cancel">Cancelar</button><button class="btn ok">${novo ? 'Adicionar' : 'Salvar'}</button>` });

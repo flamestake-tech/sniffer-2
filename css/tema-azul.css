@@ -422,3 +422,19 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
   .designados .dsg-bts { width: 100%; }
   .jog-card { flex-wrap: wrap; }
 }
+
+/* Passo no ataque e traços homebrew */
+.atk-passo { display: inline-flex; align-items: center; border: 1px solid #2c4263; border-radius: 999px; height: 24px; margin-right: 6px; background: #0b1220; font-size: 10.5px; color: #9fb0c8; white-space: nowrap; }
+.atk-passo button { background: none; border: 0; color: #cfe0ff; width: 22px; height: 22px; font-size: 14px; line-height: 1; padding: 0; cursor: pointer; }
+.atk-passo button:hover { color: #fff; }
+.atk-passo b { font-weight: 600; min-width: 34px; text-align: center; }
+.atk-passo.on { border-color: var(--roxo); background: #12234a; color: #fff; }
+.traco-hb small { font-size: 8px; margin-left: 3px; padding: 0 3px; border-radius: 2px; background: #1f3250; color: #a9c4f2; vertical-align: 1px; }
+.chips .chip-novo { border-style: dashed !important; color: #a9c4f2 !important; }
+.chips button small { font-size: 9px; opacity: .8; }
+.cond-atk { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid #1f3250; background: #0b1220; margin-bottom: 8px; cursor: pointer; }
+.cond-atk input { margin-top: 3px; accent-color: var(--roxo); width: 16px; height: 16px; }
+.cond-atk span { display: flex; flex-direction: column; gap: 2px; }
+.cond-atk b { font-size: 14px; }
+.cond-atk small { font-size: 11px; color: #9fb0c8; }
+.hb-wrap .tabs.grandes { flex-wrap: wrap; }

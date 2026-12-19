@@ -149,7 +149,7 @@ const Homebrew = {
   },
   pagina(root) {
     let aba = 'AMEAÇAS', f = '', itens = [];
-    const tipos = { 'AMEAÇAS': 'ameaca', 'HABILIDADES': 'habilidade', 'RITUAIS': 'ritual', 'ITENS': 'item' };
+    const tipos = { 'AMEAÇAS': 'ameaca', 'HABILIDADES': 'habilidade', 'RITUAIS': 'ritual', 'ITENS': 'item', 'TRAÇOS': 'traco' };
     root.innerHTML = `<div class="hb-wrap"><div class="tabs grandes"></div><div class="hb-top"><h3></h3><button class="btn add" style="padding:8px 7px">Adicionar</button></div><div class="bs"></div><div class="lst" style="margin-top:14px"></div></div>`;
     $('.bs', root).appendChild(UI.busca('Buscar', v => { f = normal(v); lista(); }));
     const tabs = () => { const t = $('.tabs', root); t.innerHTML = Object.keys(tipos).map(x => `<button class="${x === aba ? 'on' : ''}">${x}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { aba = b.textContent; f = ''; $('.bs input', root).value = ''; tabs(); lista(); }); };
@@ -159,6 +159,7 @@ const Homebrew = {
       if (t === 'ameaca') Ameacas.editar(h, ok);
       if (t === 'habilidade') Ficha.modalTexto(h ? 'Editar habilidade' : 'Nova habilidade', h, ok);
       if (t === 'ritual') Catalogo.editarRitual(h, ok);
+      if (t === 'traco') TracosHB.editar(h, ok);
       if (t === 'item') { if (h) Catalogo.editarItem(h, null, ok); else { const corpo = document.createElement('div'); corpo.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; [['arma', 'Arma'], ['armadura', 'Armadura'], ['municao', 'Munição'], ['geral', 'Geral']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'btn-sec'; b.textContent = n; b.onclick = () => { m.fechar(); Catalogo.editarItem(null, k, ok); }; corpo.appendChild(b); }); const m = UI.modal({ titulo: 'Tipo de item', corpo, classe: 'medio' }); } }
     };
     const lista = () => {
@@ -179,8 +180,8 @@ const Homebrew = {
         const dir = document.createElement('div'); dir.className = 'hb-acoes';
         const sh = document.createElement('button'); sh.className = 'icon-btn'; sh.title = 'Compartilhar'; sh.innerHTML = IC.share; sh.onclick = e => { e.stopPropagation(); compartilhar(h); }; dir.appendChild(sh);
         const g = document.createElement('button'); g.className = 'icon-btn'; g.innerHTML = IC.gear; g.onclick = e => { e.stopPropagation(); UI.menu(g, menu); }; dir.appendChild(g);
-        const corpo = h.tipo === 'ritual' ? Catalogo.corpoRitual(h.dados) : h.tipo === 'item' ? Catalogo.corpoItem(h.dados) : Catalogo.corpoHab(h.dados);
-        const meta = h.tipo === 'ritual' ? `<span><b>${esc(h.dados.elemento)}</b></span><span>PA ${num(h.dados.pa)}</span>` : h.tipo === 'item' ? `<span><b>Custo:</b> ${custoItem(h.dados)}</span>` : '';
+        const corpo = h.tipo === 'ritual' ? Catalogo.corpoRitual(h.dados) : h.tipo === 'item' ? Catalogo.corpoItem(h.dados) : h.tipo === 'traco' ? TracosHB.corpo(h.dados) : Catalogo.corpoHab(h.dados);
+        const meta = h.tipo === 'ritual' ? `<span><b>${esc(h.dados.elemento)}</b></span><span>PA ${num(h.dados.pa)}</span>` : h.tipo === 'item' ? `<span><b>Custo:</b> ${custoItem(h.dados)}</span>` : h.tipo === 'traco' ? `<span>${esc(TracosHB.textoEfeito(h.dados) || 'sem efeito automático')}</span>` : '';
         l.appendChild(UI.acc({ titulo: h.dados.nome, meta, corpo, direita: dir }));
       });
     };
@@ -197,13 +198,17 @@ const Homebrew = {
     let nome = 'Autor', foto = '';
     if (DB.user && DB.user.uid === h.owner) { nome = DB.user.nome || nome; foto = DB.user.foto || foto; }
     else { try { const u = await DB.get('users/' + h.owner); if (u) { nome = u.nome || nome; foto = u.foto || ''; } } catch (e) {} }
-    const rotulo = { ameaca: 'Ameaça Homebrew', habilidade: 'Habilidade Homebrew', ritual: 'Ritual Homebrew', item: 'Item Homebrew' }[h.tipo] || 'Homebrew';
+    const rotulo = { ameaca: 'Ameaça Homebrew', habilidade: 'Habilidade Homebrew', ritual: 'Ritual Homebrew', item: 'Item Homebrew', traco: 'Traço Homebrew' }[h.tipo] || 'Homebrew';
     const wrap = document.createElement('div'); wrap.className = 'wrap hb-share'; wrap.style.maxWidth = '720px';
     wrap.innerHTML = `<h3 class="hbs-tit">Autor</h3><div class="hbs-autor">${foto ? `<img src="${esc(foto)}">` : `<span class="avatar-vazio">${esc((nome || '?')[0])}</span>`}<b>${esc(nome)}</b></div><h3 class="hbs-tit">${rotulo}</h3><div class="hbs-corpo"></div>`;
     const box = $('.hbs-corpo', wrap);
     if (h.tipo === 'ameaca') { const a = Object.assign(novaAmeaca(), dados); box.appendChild(Ameacas.card(a, [['Ficha', 'btn btn-red', () => Ameacas.ficha(a)]])); }
     else if (h.tipo === 'ritual') box.appendChild(UI.acc({ titulo: dados.nome, meta: `<span><b>${esc(dados.elemento)}</b></span><span>PA ${num(dados.pa)}</span>`, corpo: Catalogo.corpoRitual(dados), aberto: true }));
     else if (h.tipo === 'item') box.appendChild(UI.acc({ titulo: dados.nome, corpo: Catalogo.corpoItem(dados), aberto: true }));
+    else if (h.tipo === 'traco') {
+      box.appendChild(UI.acc({ titulo: dados.nome, corpo: TracosHB.corpo(dados), aberto: true }));
+      if (DB.user && DB.user.uid !== h.owner) { const b = document.createElement('button'); b.className = 'btn'; b.style.marginTop = '12px'; b.textContent = 'Copiar para a minha Homebrew'; b.onclick = async () => { if (!(await Homebrew.podeCriar())) return; await DB.add('homebrew', { owner: DB.user.uid, tipo: 'traco', criado: Date.now(), dados: clone(dados) }); UI.toast('Traço copiado para a sua Homebrew.'); b.disabled = true; }; box.appendChild(b); }
+    }
     else box.appendChild(UI.acc({ titulo: dados.nome, corpo: Catalogo.corpoHab(dados), aberto: true }));
     main.innerHTML = ''; main.appendChild(wrap);
   },
