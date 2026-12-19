@@ -29,7 +29,8 @@ const Designar = {
     return Designar.proprios(l).length < LIMITE_AGENTES;
   },
   _entregar(a, uid, nome) {
-    return DB.update('agents/' + a.id, Object.assign({ owner: uid, jogador: nome || '', config: Object.assign({}, a.config, { mestreEdita: false }) }, this.LIMPO));
+    // A chave "mestre pode editar" vai do jeito que o mestre deixou na ficha antes de entregar
+    return DB.update('agents/' + a.id, Object.assign({ owner: uid, jogador: nome || '' }, this.LIMPO));
   },
   async _tentar(fn, ok) {
     try { await fn(); if (ok) UI.toast(ok); return true; }

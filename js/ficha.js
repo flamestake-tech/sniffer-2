@@ -60,7 +60,7 @@ const Ficha = {
     const dono = a.owner === DB.user.uid;
     if (a.config && a.config.privada && !dono && !this.souMestre) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada.</div>'; return; }
     if (!Designar.podeVer(a, camp && camp.owner)) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta é uma ficha de agente da campanha. Só o mestre e o jogador que está com ela podem abrir.</div>'; return; }
-    this.podeEditar = dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam;
+    this.podeEditar = !!(dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam);
     this.a = Object.assign(novoAgente(), a); delete this.a.id;
     this._posse = this._pegarPosse(a);
     this.root = root; this.render();
@@ -70,10 +70,13 @@ const Ficha = {
       const donoAntes = (this._posse || {}).owner; this._posse = this._pegarPosse(d);
       if (d.owner !== donoAntes) {   // a ficha mudou de dono (designada, devolvida, recolhida)
         const cfg = d.config || {};
-        this.podeEditar = d.owner === DB.user.uid || (cfg.mestreEdita && this.souMestre) || cfg.todosEditam;
+        this.podeEditar = !!(d.owner === DB.user.uid || (cfg.mestreEdita && this.souMestre) || cfg.todosEditam);
         this._sujo = false; clearTimeout(this._t);
         this.a = Object.assign(novoAgente(), d); delete this.a.id; this.render(); return;
       }
+      // Permissão muda na hora se o dono ligar/desligar "mestre pode editar" ou "qualquer pessoa edita"
+      const cfgN = d.config || {}, pode = !!(d.owner === DB.user.uid || (cfgN.mestreEdita && this.souMestre) || cfgN.todosEditam);
+      if (pode !== this.podeEditar) { this.podeEditar = pode; this._sujo = false; clearTimeout(this._t); this.a = Object.assign(novoAgente(), d); delete this.a.id; this.render(); return; }
       if (this._sujo) return;
       const ae = document.activeElement; if (ae && this.root.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
       const novo = Object.assign(novoAgente(), d); delete novo.id;
