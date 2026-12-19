@@ -399,6 +399,7 @@ const Ficha = {
     const barra = (k, rot, titulo) => { const v = a[k], n = Math.max(0, Math.min(150, num(v.m)));
       return `<div class="pts-row" data-pk="${k}" title="${titulo}"><span class="pts-tag">${rot}</span>
         <div class="pts-num"><input class="pa-i" type="number" data-bv="${k}" data-c="a" value="${v.a}" aria-label="${titulo} atual"><span class="pts-bar">/</span><input class="pm-i" type="number" data-bv="${k}" data-c="m" value="${v.m}" title="Máximo calculado; use Configurações para somar bônus" aria-label="${titulo} máximo"></div>
+        <div class="pts-pm"><button data-bar="${k}" data-d="1" title="+1 ${rot}" aria-label="Mais 1 ${rot}">+</button><button data-bar="${k}" data-d="-1" title="−1 ${rot}" aria-label="Menos 1 ${rot}">−</button></div>
         <span class="pts-div"></span>
         <div class="pts-grid" style="--cols:${Math.max(1, Math.min(Math.ceil(n / 2), 10))}">${Array.from({ length: n }, (_, i) => `<button class="pt ${i < v.a ? 'on' : ''}" data-pt="${k}" data-i="${i}" aria-label="${i + 1}"></button>`).join('')}</div></div>`; };
     const pat = patamarDe(a.nivel);

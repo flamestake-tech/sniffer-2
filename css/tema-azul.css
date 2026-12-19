@@ -521,3 +521,9 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .ini-vida { height: 4px; background: #2a1416; border-radius: 2px; margin-top: 5px; max-width: 150px; overflow: hidden; }
 .ini-vida i { display: block; height: 100%; background: linear-gradient(90deg, #b3161f, #e5484d); border-radius: 2px; transition: width .2s; }
 .ini-item .nm b .ini-perfil { font-size: 10.5px; font-weight: 700; margin-left: 6px; letter-spacing: .3px; }
+/* + e − pequenos ao lado do PV e do PD */
+.pts-pm { flex: none; display: flex; flex-direction: column; gap: 3px; }
+.pts-pm button { width: 18px; height: 16px; padding: 0; border: 1px solid #2c4263; background: #0e1626; color: #cfe0ff; font-size: 13px; line-height: 1; border-radius: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .12s, border-color .12s; }
+.pts-pm button:hover { border-color: var(--roxo); background: #17305c; color: #fff; }
+.pts-pm button:active { transform: scale(.92); }
+@media (max-width: 760px) { .pts-pm button { width: 22px; height: 19px; font-size: 14px; } }
