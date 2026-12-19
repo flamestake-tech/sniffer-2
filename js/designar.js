@@ -12,6 +12,11 @@ const Designar = {
   // Agente da campanha que está com um jogador (pode ser devolvido ou recolhido)
   comJogador: a => !!(a && a.daCampanha && a.campanhaId && a.owner !== a.mestre),
   proprios: l => l.filter(a => !Designar.comCampanha(a)),
+  // Um agente da campanha por jogador: já está com um, tem pedido em aberto ou designação aguardando
+  ocupado(agentes, uid, campId) {
+    return (agentes || []).some(a => a.daCampanha && (!campId || a.campanhaId === campId) && (
+      (this.comJogador(a) && a.owner === uid) || (this.comCampanha(a) && (a.pedidoPor === uid || a.designadoPara === uid))));
+  },
   // Ficha de agente da campanha: só o mestre, quem está com ela e quem foi designado para ela podem abrir
   podeVer(a, donoCamp) {
     if (!a || !a.daCampanha) return true;
@@ -82,7 +87,7 @@ const Designar = {
   },
 
   // Faixa de situação dentro do card do agente, na página da campanha
-  decorar(card, a, c) {
+  decorar(card, a, c, agentes) {
     if (!a.daCampanha) return card;
     const eu = DB.user.uid, dm = c.owner === eu, info = $('.ca-info', card), acoes = $('.ca-acoes', card);
     const d = document.createElement('div'); d.className = 'ca-posse';
@@ -96,6 +101,7 @@ const Designar = {
         if (a.designadoPara === eu) { txt = 'O mestre designou este agente para você'; bts = [['Aceitar', 'btn', () => this.aceitar(a)], ['Recusar', 'btn-sec', () => this.recusar(a)]]; }
         else if (a.pedidoPor === eu) { txt = 'Pedido enviado · aguardando o mestre'; bts = [['Cancelar', 'btn-sec', () => this.cancelarPedido(a)]]; }
         else if (a.pedidoPor || a.designadoPara) txt = 'Reservado';
+        else if (agentes && this.ocupado(agentes, eu, c.id)) txt = 'Disponível · você já tem um agente nesta campanha';
         else { txt = 'Disponível'; bts = [['Assumir agente', 'btn', () => this.pedir(a)]]; }
       }
     } else txt = `Agente da campanha · com <b>${esc(a.jogador || 'jogador')}</b>`;

@@ -108,7 +108,7 @@ const Campanhas = {
         const g = document.createElement('div'); g.className = 'camp-cards-ag'; box.appendChild(g);
         if (!agentes.length) g.innerHTML = `<div class="vazio">Nenhum agente na campanha. Use ${dm ? '"Criar Agente da Campanha" ou ' : ''}"Adicionar Agentes".</div>`;
         const ord = agentes.slice().sort((x, y) => (Designar.comCampanha(x) ? 1 : 0) - (Designar.comCampanha(y) ? 1 : 0));
-        ord.forEach(a => g.appendChild(Designar.decorar(cardAgente(a, { semFicha: !Designar.podeVer(a, c.owner), menu: (dm || a.owner === DB.user.uid) ? ag => this.menuCamp(ag, c, dm) : null }), a, c)));
+        ord.forEach(a => g.appendChild(Designar.decorar(cardAgente(a, { semFicha: !Designar.podeVer(a, c.owner), menu: (dm || a.owner === DB.user.uid) ? ag => this.menuCamp(ag, c, dm) : null }), a, c, agentes)));
       }
       if (aba === 'Jogadores') {
         const g = document.createElement('div'); g.className = 'camp-cards-ag'; box.appendChild(g);
@@ -118,7 +118,7 @@ const Campanhas = {
         jog.forEach(([u, p]) => { const d = document.createElement('div'); d.className = 'jog-card';
           const seus = agentes.filter(a => a.owner === u && !Designar.comCampanha(a)).map(a => esc(a.nome || '[Sem nome]'));
           const aguard = agentes.filter(a => Designar.comCampanha(a) && a.designadoPara === u).map(a => esc(a.nome || '[Sem nome]'));
-          d.innerHTML = `${UI.avatar(p.foto)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}</b><div style="font-size:11px;color:#aaa">${seus.join(', ') || 'sem agente'}${aguard.length ? `<span class="jog-aguarda"> · designado, aguardando: ${aguard.join(', ')}</span>` : ''}</div></div>${dm && u !== c.owner ? `<button class="btn-sec dsg">Designar agente</button><button class="icon-btn rm" title="Remover">${IC.lixo}</button>` : ''}`;
+          d.innerHTML = `${UI.avatar(p.foto)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}</b><div style="font-size:11px;color:#aaa">${seus.join(', ') || 'sem agente'}${aguard.length ? `<span class="jog-aguarda"> · designado, aguardando: ${aguard.join(', ')}</span>` : ''}</div></div>${dm && u !== c.owner ? `${Designar.ocupado(agentes, u, c.id) ? '' : '<button class="btn-sec dsg">Designar agente</button>'}<button class="icon-btn rm" title="Remover">${IC.lixo}</button>` : ''}`;
           const ds = $('.dsg', d); if (ds) ds.onclick = () => Designar.escolher(c, agentes, u, p.nome);
           const rb = $('.rm', d); if (rb) rb.onclick = async () => {
             if (!(await UI.confirmar('Remover ' + esc(p.nome) + ' da campanha? Os agentes da campanha que estão com ele voltam para a campanha.', 'Remover', true))) return;
