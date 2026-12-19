@@ -34,12 +34,21 @@ const Designar = {
   // ----- jogador -----
   async aceitar(a) {
     if (!(await this.cabe(DB.user.uid))) return UI.toast('Você atingiu o limite de agentes. Apague um para aceitar este.');
-    return this._tentar(() => this._entregar(a, DB.user.uid, DB.user.nome), (a.nome || 'Agente') + ' agora é seu. Ele está na sua aba Agentes.');
+    const ok = await this._tentar(() => this._entregar(a, DB.user.uid, DB.user.nome), (a.nome || 'Agente') + ' agora é seu. Ele está na sua aba Agentes.');
+    if (ok) { Notif.marcarPor('designado', a.id); this._avisar(a, a.mestre, 'aceitou', `${DB.user.nome || 'O jogador'} aceitou o agente ${a.nome || ''} na campanha ${a.campanhaNome || ''}.`); }
+    return ok;
   },
-  recusar(a) { return this._tentar(() => DB.update('agents/' + a.id, { designadoPara: '', designadoNome: '' }), 'Designação recusada.'); },
+  _avisar(a, para, tipo, texto, link) { Notif.enviar({ para, tipo, texto, link: link || (a.campanhaId ? '#/campanha/' + a.campanhaId : ''), campanhaId: a.campanhaId || '', agenteId: a.id }); },
+  async recusar(a) {
+    const ok = await this._tentar(() => DB.update('agents/' + a.id, { designadoPara: '', designadoNome: '' }), 'Designação recusada.');
+    if (ok) { Notif.marcarPor('designado', a.id); this._avisar(a, a.mestre, 'recusou', `${DB.user.nome || 'O jogador'} recusou o agente ${a.nome || ''} na campanha ${a.campanhaNome || ''}.`); }
+    return ok;
+  },
   async pedir(a) {
     if (!(await this.cabe(DB.user.uid))) return UI.toast('Você atingiu o limite de agentes. Apague um para assumir este.');
-    return this._tentar(() => DB.update('agents/' + a.id, { pedidoPor: DB.user.uid, pedidoNome: DB.user.nome || 'Jogador' }), 'Pedido enviado. O mestre precisa aprovar.');
+    const ok = await this._tentar(() => DB.update('agents/' + a.id, { pedidoPor: DB.user.uid, pedidoNome: DB.user.nome || 'Jogador' }), 'Pedido enviado. O mestre precisa aprovar.');
+    if (ok) this._avisar(a, a.mestre, 'pedido', `${DB.user.nome || 'Um jogador'} quer assumir o agente ${a.nome || ''} na campanha ${a.campanhaNome || ''}. Aprove ou recuse na aba Agentes da campanha.`);
+    return ok;
   },
   cancelarPedido(a) { return this._tentar(() => DB.update('agents/' + a.id, { pedidoPor: '', pedidoNome: '' }), 'Pedido cancelado.'); },
   async devolver(a, semPerguntar) {
@@ -48,13 +57,25 @@ const Designar = {
   },
 
   // ----- mestre -----
-  designar(a, uid, nome) { return this._tentar(() => DB.update('agents/' + a.id, { designadoPara: uid, designadoNome: nome || 'Jogador', pedidoPor: '', pedidoNome: '' }), `${a.nome || 'Agente'} designado. ${nome || 'O jogador'} precisa aceitar.`); },
+  async designar(a, uid, nome) {
+    const ok = await this._tentar(() => DB.update('agents/' + a.id, { designadoPara: uid, designadoNome: nome || 'Jogador', pedidoPor: '', pedidoNome: '' }), `${a.nome || 'Agente'} designado. ${nome || 'O jogador'} precisa aceitar.`);
+    if (ok) this._avisar(a, uid, 'designado', `O mestre da campanha ${a.campanhaNome || ''} designou o agente ${a.nome || ''} para você. Aceite ou recuse na sua aba Agentes.`, '#/agentes');
+    return ok;
+  },
   cancelarDesignacao(a) { return this._tentar(() => DB.update('agents/' + a.id, { designadoPara: '', designadoNome: '' }), 'Designação cancelada.'); },
   async aprovar(a) {
     if (!(await this.cabe(a.pedidoPor))) return UI.toast((a.pedidoNome || 'O jogador') + ' está no limite de agentes.');
-    return this._tentar(() => this._entregar(a, a.pedidoPor, a.pedidoNome), `${a.nome || 'Agente'} agora é de ${a.pedidoNome || 'o jogador'}.`);
+    const para = a.pedidoPor;
+    const ok = await this._tentar(() => this._entregar(a, a.pedidoPor, a.pedidoNome), `${a.nome || 'Agente'} agora é de ${a.pedidoNome || 'o jogador'}.`);
+    if (ok) { Notif.marcarPor('pedido', a.id); this._avisar(a, para, 'aprovado', `O mestre aprovou: o agente ${a.nome || ''} agora é seu (campanha ${a.campanhaNome || ''}).`, '#/agentes'); }
+    return ok;
   },
-  negar(a) { return this._tentar(() => DB.update('agents/' + a.id, { pedidoPor: '', pedidoNome: '' }), 'Pedido recusado.'); },
+  async negar(a) {
+    const para = a.pedidoPor;
+    const ok = await this._tentar(() => DB.update('agents/' + a.id, { pedidoPor: '', pedidoNome: '' }), 'Pedido recusado.');
+    if (ok) { Notif.marcarPor('pedido', a.id); this._avisar(a, para, 'negado', `O mestre recusou seu pedido para assumir o agente ${a.nome || ''} (campanha ${a.campanhaNome || ''}).`); }
+    return ok;
+  },
   async recolher(a, semPerguntar) {
     if (!semPerguntar && !(await UI.confirmar(`Recolher <b>${esc(a.nome || 'este agente')}</b>? Ele sai da aba Agentes de ${esc(a.jogador || 'quem está com ele')} e volta para a campanha.`, 'Recolher', true))) return;
     return this._tentar(() => DB.update('agents/' + a.id, Object.assign({ owner: DB.user.uid, jogador: '' }, this.LIMPO)), semPerguntar ? '' : 'Agente recolhido para a campanha.');

@@ -31,17 +31,17 @@ const App = {
     $$('nav a', bg).forEach(a => a.onclick = fechar);
     const gu = $('.gv-user', bg); if (gu) gu.onclick = e => { e.stopPropagation(); this.userMenu(gu); };
     const ge = $('.gv-entrar', bg); if (ge) ge.onclick = () => { fechar(); DB.login(); };
-    document.body.appendChild(bg); requestAnimationFrame(() => bg.classList.add('on'));
+    document.body.appendChild(bg); Notif.pintarBadge(); requestAnimationFrame(() => bg.classList.add('on'));
   },
   userMenu(btn) {
     const m = document.createElement('div'); m.className = 'user-menu';
     const itens = [
       ['perfil', 'Ver Perfil', () => location.hash = '#/perfil'],
-      ['sino', 'Notificações', () => UI.toast('Você não tem notificações.')],
+      ['sino', 'Notificações<span class="um-notif-n"></span>', () => Notif.abrir()],
       ['sairp', 'Desconectar', () => DB.logout().then(() => location.hash = '#/home')],
     ];
     itens.forEach(([ic, t, fn]) => { const b = document.createElement('button'); b.innerHTML = `<span class="um-ic">${IC[ic]}</span>${t}`; b.onclick = () => { m.remove(); fn(); }; m.appendChild(b); });
-    document.body.appendChild(m);
+    document.body.appendChild(m); Notif.pintarBadge();
     setTimeout(() => document.addEventListener('click', function f(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', f); } }), 0);
   },
 
@@ -143,6 +143,7 @@ const App = {
     app.innerHTML = this.header(ativo) + '<div class="main"></div>';
     const ub = $('.user-btn', app); if (ub) ub.onclick = e => { e.stopPropagation(); this.userMenu(ub); };
     const hb = $('.hamb', app); if (hb) hb.onclick = () => this.gaveta(ativo);
+    Notif.iniciar(); Notif.pintarBadge();
     const main = $('.main', app);
     $$('.entrar-btn:not(.gv-entrar)', app).forEach(b => b.onclick = () => DB.login());
     // Sem login: o Início é aberto a todos; o resto pede login

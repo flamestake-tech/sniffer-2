@@ -59,6 +59,7 @@ const Campanhas = {
     if (c.owner !== DB.user.uid && !(c.players || []).includes(DB.user.uid)) {
       const pi = Object.assign({}, c.playersInfo || {}); pi[DB.user.uid] = { nome: DB.user.nome, foto: DB.user.foto || '' };
       await DB.update('campaigns/' + id, { players: [...(c.players || []), DB.user.uid], playersInfo: pi });
+      Notif.enviar({ para: c.owner, tipo: 'entrou', texto: `${DB.user.nome || 'Alguém'} entrou na sua campanha ${c.nome}.`, link: '#/campanha/' + id, campanhaId: id });
       UI.toast('Você entrou em ' + c.nome + '.');
     }
     location.hash = '#/campanha/' + id;

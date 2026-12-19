@@ -72,6 +72,22 @@ service cloud.firestore {
       );
     }
 
+    // Notificações (sino no menu do avatar)
+    match /o2_notificacoes/{n} {
+      // Cada um só vê, marca como lida e apaga as próprias
+      allow read: if logado() && resource.data.para == uid();
+      allow delete: if logado() && resource.data.para == uid();
+      allow update: if logado() && resource.data.para == uid()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida']);
+      // Só dá para avisar alguém da mesma campanha (mestre <-> jogadores)
+      allow create: if logado() && request.resource.data.de == uid()
+                    && request.resource.data.para is string && request.resource.data.para != uid()
+                    && request.resource.data.lida == false
+                    && ehMembro2(request.resource.data.get('campanhaId', ''))
+                    && (request.resource.data.para == camp2(request.resource.data.campanhaId).owner
+                        || request.resource.data.para in camp2(request.resource.data.campanhaId).get('players', []));
+    }
+
     // Campanhas
     match /o2_campaigns/{c} {
       allow read: if logado();

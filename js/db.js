@@ -1,7 +1,7 @@
 // ===== Camada de dados: Firebase (Auth Google + Firestore) ou modo local (navegador) =====
 // Coleções do Sniff3r 2 ficam separadas das do Sniff3r (Ordem 1) no mesmo projeto Firebase.
 // O perfil (users) é compartilhado: mesmo login, mesmo nome e foto.
-const COLECOES_O2 = ['agents', 'campaigns', 'homebrew', 'textos'];
+const COLECOES_O2 = ['agents', 'campaigns', 'homebrew', 'textos', 'notificacoes'];
 const caminhoO2 = p => { const s = String(p || ''); const i = s.indexOf('/'), c = i < 0 ? s : s.slice(0, i); return COLECOES_O2.includes(c) ? 'o2_' + s : s; };
 const DB = {
   modo: 'local', user: null, fs: null, _watchers: new Set(), _ready: null,
