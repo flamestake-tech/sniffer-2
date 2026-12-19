@@ -114,6 +114,16 @@ service cloud.firestore {
         // Jogador da mesa marca "agiu" no próprio agente (só a lista de participantes muda)
         allow update: if ehMembro2(c) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantes']);
       }
+      // Anexos das fichas de investigação (imagens e PDFs guardados em partes).
+      // O mestre envia e apaga; os jogadores só leem os anexos das fichas marcadas como visíveis.
+      match /anexos/{x} {
+        allow read: if ehMestre2(c) || (ehMembro2(c) && resource.data.get('visivel', false) == true);
+        allow write: if ehMestre2(c);
+        match /partes/{p} {
+          allow read: if ehMestre2(c) || (ehMembro2(c) && get(/databases/$(database)/documents/o2_campaigns/$(c)/anexos/$(x)).data.get('visivel', false) == true);
+          allow write: if ehMestre2(c) && request.resource.data.get('d', '').size() <= 800000;
+        }
+      }
     }
 
     // Textos do catálogo que cada pessoa corrigiu pra si

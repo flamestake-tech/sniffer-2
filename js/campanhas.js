@@ -136,7 +136,13 @@ const Campanhas = {
         combates.forEach(cb => g.appendChild(Combate.cardCombate(c, cb)));
       }
       if (aba === 'Investigação') {
-        (c.investigacoes || []).filter(i => i.visivel).forEach(i => { const d = document.createElement('div'); d.className = 'nota-card'; d.innerHTML = `<h3 style="font-size:15px;font-weight:500">${esc(i.titulo)}</h3>${i.imagem ? `<img src="${esc(i.imagem)}" style="max-width:100%;margin-top:8px">` : ''}<p style="white-space:pre-wrap;font-size:13px;line-height:1.6">${esc(i.texto)}</p>`; box.appendChild(d); });
+        // Fichas de investigação liberadas pelo mestre, em cartões lado a lado
+        const gi = document.createElement('div'); gi.className = 'invest-grid'; box.appendChild(gi);
+        (c.investigacoes || []).filter(i => i.visivel).forEach(i => {
+          const d = document.createElement('div'); d.className = 'inv-card';
+          d.innerHTML = `<div class="inv-topo"><h3>${esc(i.titulo || 'Sem título')}</h3><small>${dataBR(i.criado)}${(i.anexos || []).length ? ` · ${i.anexos.length} anexo${i.anexos.length > 1 ? 's' : ''}` : ''}</small></div>${i.imagem ? `<img class="inv-img" src="${esc(i.imagem)}" alt="">` : ''}${i.texto ? `<p>${esc(i.texto)}</p>` : ''}<div class="anexos-box"></div>`;
+          Anexos.desenhar($('.anexos-box', d), c.id, i, null); gi.appendChild(d);
+        });
       }
     };
   },
@@ -321,11 +327,23 @@ const Campanhas = {
       lista.forEach((n, i) => {
         const d = document.createElement('div'); d.className = 'nota-card';
         d.innerHTML = `<input class="tit" value="${esc(n.titulo)}" placeholder="Título">${n.imagem ? `<img src="${esc(n.imagem)}" style="max-width:100%;max-height:220px;margin-top:8px;display:block">` : ''}<textarea placeholder="${investigacao ? 'Pistas, descrições, documentos encontrados...' : 'O que aconteceu na missão...'}">${esc(n.texto)}</textarea>
-          <div class="nl"><span>${dataBR(n.criado)}</span><span style="display:flex;gap:8px;align-items:center">${investigacao ? '<span>Visível para jogadores</span><span class="tg"></span><button class="btn-sec im">Imagem</button>' : ''}<button class="icon-btn del" title="Excluir">${IC.lixo}</button></span></div>`;
+          ${investigacao ? '<div class="anexos-box"></div>' : ''}<div class="nl"><span>${dataBR(n.criado)}</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${investigacao ? `<span>Visível para jogadores</span><span class="tg"></span><button class="btn-sec im" title="Imagens ou PDFs: até ${Anexos.MAX_POR_FICHA} por ficha, ${Anexos.mb(Anexos.MAX_ARQUIVO)} cada">Anexar (${(n.anexos || []).length}/${Anexos.MAX_POR_FICHA})</button>` : ''}<button class="icon-btn del" title="Excluir">${IC.lixo}</button></span></div>`;
         $('.tit', d).oninput = e => { n.titulo = e.target.value; salvar(); };
         $('textarea', d).oninput = e => { n.texto = e.target.value; salvar(); };
-        $('.del', d).onclick = async () => { if (await UI.confirmar('Excluir este registro?', 'Excluir', true)) { lista.splice(i, 1); DB.update('campaigns/' + c.id, { [campo]: lista }); desenhar(); } };
-        if (investigacao) { $('.tg', d).appendChild(UI.toggle(n.visivel, v => { n.visivel = v; salvar(); }, ['NÃO', 'SIM'], 'peq')); $('.im', d).onclick = async () => { const im = await UI.escolherImagem(700, null); if (im) { n.imagem = im; salvar(); desenhar(); } }; }
+        $('.del', d).onclick = async () => { if (await UI.confirmar('Excluir este registro?' + ((n.anexos || []).length ? ' Os anexos dele também serão apagados.' : ''), 'Excluir', true)) { lista.splice(i, 1); DB.update('campaigns/' + c.id, { [campo]: lista }); desenhar(); for (const a of (n.anexos || [])) await Anexos.apagar(c.id, a); } };
+        if (investigacao) {
+          $('.tg', d).appendChild(UI.toggle(n.visivel, v => { n.visivel = v; salvar(); Anexos.visibilidade(c.id, n); }, ['NÃO', 'SIM'], 'peq'));
+          const gravar = () => { clearTimeout(this._nt); return DB.update('campaigns/' + c.id, { [campo]: lista }); };
+          Anexos.desenhar($('.anexos-box', d), c.id, n, async a => { n.anexos = (n.anexos || []).filter(x => x.id !== a.id); await gravar(); desenhar(); Anexos.apagar(c.id, a); });
+          $('.im', d).onclick = async () => {
+            if ((n.anexos || []).length >= Anexos.MAX_POR_FICHA) return UI.toast(`Cada ficha aceita até ${Anexos.MAX_POR_FICHA} anexos.`);
+            const fs = await Anexos.escolher(); if (!fs.length) return;
+            const b = $('.im', d); b.disabled = true; b.textContent = 'Enviando…';
+            const ok = await Anexos.enviar(c, n, fs); if (ok) { await gravar(); UI.toast(ok + ' anexo(s) adicionados.'); }
+            desenhar();
+          };
+          if (n.imagem) { const im = $('img', d); if (im) { im.title = 'Imagem antiga (clique duas vezes para remover)'; im.ondblclick = async () => { if (await UI.confirmar('Remover esta imagem?', 'Remover', true)) { n.imagem = ''; gravar(); desenhar(); } }; } }
+        }
         p.appendChild(d);
       });
     };
