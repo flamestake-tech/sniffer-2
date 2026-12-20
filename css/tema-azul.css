@@ -562,3 +562,9 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .inv-card .inv-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 3px; margin-bottom: 8px; }
 .inv-card p { white-space: pre-wrap; font-weight: 400; font-size: 13px; line-height: 1.6; margin: 0; color: #dfe7f5; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .invest-grid { grid-template-columns: 1fr; } }
+
+/* Cores claras da ficha (amarelo, rosa pastel, branco): texto escuro em cima da cor */
+.ficha[data-clara] .btn:not(.btn-sec):not(.btn-txt), .ficha[data-clara] .mini-b.on, .ficha[data-clara] .chip-b, .ficha[data-clara] .pilula.on,
+.ficha[data-clara] .toggle button.on, .ficha[data-clara] .tabs.cheias button.on, .ficha[data-clara] .fcm-btn { color: #15120a; }
+.ficha[data-clara] .add-plus svg { fill: #15120a; }
+.cores-ficha { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -1,6 +1,7 @@
 // ===== Catálogos (Adicionar habilidades / rituais / itens) e editores =====
 const SKINS = {
   Cores: [['Ametista', '#8a2be2'], ['Esmeralda', '#90ee90'], ['Lápis Lazuli', '#0055cc'], ['Obsidiana', '#111'], ['Quartzo', '#fff'], ['Rubi', '#ff0a54']],
+  Tons: [['Coral', '#ff6f61'], ['Âmbar', '#ff8a00'], ['Citrino', '#f5c400'], ['Ouro', '#d4a017'], ['Jade', '#10b26c'], ['Turquesa', '#14c8d4'], ['Safira', '#2f6bff'], ['Lavanda', '#b79cf5'], ['Rosa Quartzo', '#f6a5c8'], ['Prata', '#b8c0cc']],
   Relíquias: [['Anfitrião', '#7d3cff', '#2ad2a0'], ['O Deus da Morte', '#3a0a0a', '#e02020'], ['O Diabo', '#8b0000', '#ff4040'], ['Máscara do Desespero', '#555', '#e0a030']],
   Elementos: [['Conhecimento', '#e6a800'], ['Energia', '#9b30ff'], ['Morte', '#111'], ['Sangue', '#8b0000'], ['Medo', '#0b0b3a']],
   Orgulho: [['Arco-íris', 'linear'], ['Trans', 'trans'], ['Bi', 'bi']],

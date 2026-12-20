@@ -250,7 +250,7 @@ const Ficha = {
   render() {
     const a = this.a, r = this.root;
     const perfil = PERFIS[a.perfil];
-    r.innerHTML = `<div class="estado-slot"></div><div class="ficha o2" data-sec="${this.secao}"${a.corFicha ? ` style="--roxo:${esc(a.corFicha)}"` : ''}>
+    r.innerHTML = `<div class="estado-slot"></div><div class="ficha o2" data-sec="${this.secao}"${a.corFicha ? ` style="--roxo:${esc(a.corFicha)}"` : ''}${corClara(a.corFicha) ? ' data-clara' : ''}>
       <div class="ficha-topo">
         <button class="ficha-foto" data-act="foto">${a.foto ? `<img src="${esc(a.foto)}">` : `<div class="avatar-vazio" style="width:100%;height:100%">+</div>`}</button>
         <div class="info-cols">
@@ -1015,7 +1015,7 @@ const Ficha = {
 
   modalSkins() {
     const a = this.a, corpo = document.createElement('div'); corpo.className = 'skins-sec';
-    const cores = [['Azul', ''], ['Roxo', '#B24DED'], ['Rosa', '#ec4899'], ['Verde', '#22c55e'], ['Vermelho', '#ef4444'], ['Branco', '#e5e7eb']];
+    const cores = [['Azul', ''], ['Vermelho', '#ef4444'], ['Laranja', '#f97316'], ['Amarelo', '#facc15'], ['Verde', '#22c55e'], ['Roxo', '#B24DED'], ['Rosa', '#ec4899'], ['Rosa pastel', '#f9a8d4'], ['Branco', '#e5e7eb']];
     const corAtual = a.corFicha || '';
     const corCss = v => v || '#5A8AE6';
     corpo.innerHTML = `<h3>Cor da ficha</h3><div class="cores-ficha">${cores.map(([nome, hex]) =>
@@ -1027,7 +1027,7 @@ const Ficha = {
     $$('.cor-fic', corpo).forEach(b => b.onclick = () => {
       a.corFicha = b.dataset.cor; this.salvar();
       $$('.cor-fic', corpo).forEach(x => x.classList.remove('on')); b.classList.add('on');
-      const f = $('.ficha', this.root); if (f) { if (a.corFicha) f.style.setProperty('--roxo', a.corFicha); else f.style.removeProperty('--roxo'); }
+      const f = $('.ficha', this.root); if (f) { if (a.corFicha) f.style.setProperty('--roxo', a.corFicha); else f.style.removeProperty('--roxo'); f.toggleAttribute('data-clara', corClara(a.corFicha)); }
     });
     $$('.skin', corpo).forEach(b => b.onclick = () => { a.skin = JSON.parse(b.dataset.s); a.skinEscolhida = true; this.salvar(); $$('.skin', corpo).forEach(x => x.classList.remove('on')); b.classList.add('on'); Rolagens.mostrar({ tipo: 'teste', titulo: 'Prévia', det: '[8] + [6]', total: 14, skin: a.skin }); });
   },
