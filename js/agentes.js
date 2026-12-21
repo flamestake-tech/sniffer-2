@@ -5,7 +5,7 @@ function cardAgente(a, opts = {}) {
   const d = document.createElement('div'); d.className = 'card-agente' + (estadoAgente(a) ? ' est-' + estadoAgente(a) : '');
   d.innerHTML = `${a.foto ? `<img class="ca-img" src="${esc(a.foto)}">` : ''}<div class="ca-info">
     <button class="gear">${IC.gear}</button>
-    <div class="ca-nome">${esc(a.nome || '[Sem nome]')}</div><div class="ca-classe">${a.perfil ? `<span style="color:${(PERFIS[a.perfil] || {}).cor || '#fff'};font-weight:700">${esc(a.perfil)}</span>` : ''}${a.perfil && a.vocacao ? ' · ' : ''}${esc(a.vocacao || '')}${a.nivel ? ' · Nível ' + a.nivel : ''}</div>
+    <div class="ca-nome" title="${esc(a.nome || '')}">${esc(a.nome || '[Sem nome]')}</div><div class="ca-classe">${a.perfil ? `<span style="color:${(PERFIS[a.perfil] || {}).cor || '#fff'};font-weight:700">${esc(a.perfil)}</span>` : ''}${a.perfil && a.vocacao ? ' · ' : ''}${esc(a.vocacao || '')}${a.nivel ? ' · Nível ' + a.nivel : ''}</div>
     <div class="ca-data">Registrado em ${dataBR(a.criado)}</div>
     <div class="ca-acoes">${opts.semFicha ? '' : '<button class="btn">Acessar Ficha</button>'}</div></div>`;
   const bf = $('.ca-acoes .btn', d); if (bf) bf.onclick = () => location.hash = '#/ficha/' + a.id;

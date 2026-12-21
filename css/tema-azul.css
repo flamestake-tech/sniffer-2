@@ -572,3 +572,11 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .dist-esc { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .dist-esc .pilula { width: auto !important; min-width: 0; }
 @media (max-width: 760px) { .dist-esc { grid-template-columns: 1fr 1fr; } }
+
+/* Cards de agente: nunca passam da tela, mesmo com nome grande (o nome corta com "…") */
+.wrap { max-width: 1120px; padding: 0 12px; box-sizing: border-box; }
+.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 28px; }
+.camp-cards, .camp-cards-ag { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card-agente { min-width: 0; }
+@media (max-width: 1000px) { .cards, .camp-cards, .camp-cards-ag { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
+@media (max-width: 760px) { .cards, .camp-cards, .camp-cards-ag { grid-template-columns: minmax(0, 1fr); } .wrap { padding: 0; } }
