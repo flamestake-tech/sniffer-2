@@ -181,6 +181,11 @@ const TABELA_NIVEL = [
 ];
 // Distribuição de PV e PD por nível
 const DISTRIBUICOES = { Forte: [4, 2], Equilibrado: [3, 3], Resoluto: [2, 4] };
+// "Personalizado": a pessoa define quanto PV e PD ganha por nível (começa em 3/3 e ajusta depois na ficha)
+function distribuicaoDe(a) {
+  if (a && a.distribuicao === 'Personalizado') return [Math.max(0, num(a.distPv != null ? a.distPv : 3)), Math.max(0, num(a.distPd != null ? a.distPd : 3))];
+  return DISTRIBUICOES[a && a.distribuicao] || DISTRIBUICOES.Equilibrado;
+}
 const treinosAte = nivel => [3, 5, 7, 9].filter(n => n <= num(nivel)).length;
 const aumentosAtributoAte = nivel => 2 + [4, 8].filter(n => n <= num(nivel)).length;
 
@@ -216,7 +221,7 @@ function vocacaoBonus(a) {
 }
 function calcMaximos(a) {
   const nv = Math.max(1, Math.min(10, num(a.nivel) || 1));
-  const [pvN, pdN] = DISTRIBUICOES[a.distribuicao] || DISTRIBUICOES.Equilibrado;
+  const [pvN, pdN] = distribuicaoDe(a);
   const nexB = nexFaixas(a.nex) * 2, vb = vocacaoBonus(a);
   return {
     pv: valorAttr(a, 'fis') + pvN * nv + nexB + vb.pv + num(a.pvOutros),

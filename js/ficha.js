@@ -440,7 +440,12 @@ const Ficha = {
       if (!this.podeEditar) return;
       if (k === 'nivel') UI.dropdown(b, Array.from({ length: 10 }, (_, i) => String(i + 1)), v => { a.nivel = +v; aplicarMaximos(a); this.salvar(); this.renderStats(); this.renderPericias(); if (this.aba === 'INVENTÁRIO' || this.aba === 'HABILIDADES') this.renderAba(); });
       if (k === 'nex') UI.dropdown(b, NEX_VALORES.map(v => v + '%'), v => { a.nex = num(v); aplicarMaximos(a); if (a.nex >= 50 && !a.afinidade) UI.toast('NEX 50%: escolha uma afinidade na caixa de Afinidade.'); this.salvar(); this.renderStats(); if (this.aba === 'RITUAIS') this.renderAba(); }, false, 'lista-nex');
-      if (k === 'dist') UI.dropdown(b, Object.keys(DISTRIBUICOES).map(x => `${x} (${DISTRIBUICOES[x][0]} PV / ${DISTRIBUICOES[x][1]} PD)`), v => { a.distribuicao = v.split(' ')[0]; aplicarMaximos(a); this.salvar(); this.renderStats(); });
+      if (k === 'dist') { const [pp, pd] = distribuicaoDe(Object.assign({}, a, { distribuicao: 'Personalizado' }));
+        UI.dropdown(b, [...Object.keys(DISTRIBUICOES).map(x => `${x} (${DISTRIBUICOES[x][0]} PV / ${DISTRIBUICOES[x][1]} PD)`), `Personalizado (${pp} PV / ${pd} PD)`], v => {
+          a.distribuicao = v.split(' ')[0];
+          if (a.distribuicao === 'Personalizado') return this.modalDistribuicao();
+          aplicarMaximos(a); this.salvar(); this.renderStats();
+        }); }
     });
     $$('.pt[data-pt]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const v = a[b.dataset.pt], i = +b.dataset.i; v.a = i < v.a ? i : i + 1; this.salvar(); this.atualizarBarra(b.dataset.pt); });
     $$('[data-bar]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const v = a[b.dataset.bar]; v.a = Math.max(-99, Math.min(v.m, v.a + +b.dataset.d)); this.salvar(); this.atualizarBarra(b.dataset.bar); });
@@ -1011,6 +1016,19 @@ const Ficha = {
     $('[data-conc]', d).oninput = e => { a.conceito = e.target.value; this.salvar(); };
     $$('[data-d]', d).forEach(t => t.oninput = () => { a.desc[t.dataset.d] = t.value; this.salvar(); });
     c.appendChild(d);
+  },
+
+  // Distribuição personalizada: quanto PV e PD o agente ganha por nível
+  modalDistribuicao() {
+    const a = this.a, [pp, pd] = distribuicaoDe(Object.assign({}, a, { distribuicao: 'Personalizado' }));
+    const corpo = document.createElement('div');
+    corpo.innerHTML = `<p style="margin:0 0 12px;font-size:13px;color:#bbb;line-height:1.5">PV começa no valor do Físico e PD no da Emoção. Escolha quanto o agente ganha a cada nível.</p>
+      <div class="form-grid"><div class="fld"><label>PV por nível</label><input class="w80" type="number" min="0" data-dp="pv" value="${pp}"></div><div class="fld"><label>PD por nível</label><input class="w80" type="number" min="0" data-dp="pd" value="${pd}"></div></div>
+      <p style="margin:10px 0 0;font-size:11.5px;color:#8aa0c0">Também dá para digitar o máximo direto no número de PV/PD da ficha.</p>`;
+    const m = UI.modal({ titulo: 'Distribuição personalizada', corpo, classe: 'pequeno', rodape: '<button class="btn ok">Salvar</button>' });
+    const ok = () => { a.distribuicao = 'Personalizado'; a.distPv = Math.max(0, num($('[data-dp="pv"]', corpo).value)); a.distPd = Math.max(0, num($('[data-dp="pd"]', corpo).value)); aplicarMaximos(a); this.salvar(); this.renderStats(); m.fechar(); };
+    $('.ok', m.el).onclick = ok;
+    $$('input', corpo).forEach(i => i.onkeydown = e => { if (e.key === 'Enter') ok(); });
   },
 
   modalSkins() {

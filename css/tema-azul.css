@@ -568,3 +568,7 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .ficha[data-clara] .toggle button.on, .ficha[data-clara] .tabs.cheias button.on, .ficha[data-clara] .fcm-btn { color: #15120a; }
 .ficha[data-clara] .add-plus svg { fill: #15120a; }
 .cores-ficha { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Distribuição de PV/PD: 4 opções (com Personalizado) */
+.dist-esc { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.dist-esc .pilula { width: auto !important; min-width: 0; }
+@media (max-width: 760px) { .dist-esc { grid-template-columns: 1fr 1fr; } }
