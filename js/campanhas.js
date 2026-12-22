@@ -310,9 +310,9 @@ const Campanhas = {
     const lk = $('.lnk', d); if (lk) lk.onclick = () => location.hash = '#/ficha/' + a.id;
     const pv = $('[data-pav]', d); if (pv) pv.onclick = e => { e.stopPropagation(); UI.dropdown(pv, ['Sem pavor', 'd4', 'd6', 'd8', 'd10', 'd12'], async v => { try { await DB.update('agents/' + a.id, { pavor: num(String(v).replace('d', '')) }); } catch (er) { UI.toast('Sem permissão para editar esta ficha.'); } }); };
     if (podeMexer) $$('[data-b]', d).forEach(b => b.onclick = async () => {
-      const k = b.dataset.b, v = await UI.prompt('Alterar ' + ({ pv: 'Vida', pd: 'Determinação' })[k], a[k].a, `Valor atual (máx. ${a[k].m}). Use -5 ou +3 para somar.`);
+      const k = b.dataset.b, v = await UI.prompt('Alterar ' + ({ pv: 'Vida', pd: 'Determinação' })[k], a[k].a, `Valor atual (máx. ${a[k].m}, pode passar). Use -5 ou +3 para somar.`);
       if (v == null || v === '') return; const s = String(v).trim(); const nv = /^[+\-]/.test(s) ? a[k].a + num(s) : num(s);
-      try { await DB.update('agents/' + a.id, { [k + '.a']: Math.min(a[k].m, nv) }); } catch (e) { UI.toast('Sem permissão para editar esta ficha.'); }
+      try { await DB.update('agents/' + a.id, { [k + '.a']: nv }); } catch (e) { UI.toast('Sem permissão para editar esta ficha.'); }
     });
     return d;
   },

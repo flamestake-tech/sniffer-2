@@ -587,3 +587,8 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 @media (max-width: 760px) { .pts-grid { max-width: calc(var(--cols, 10) * 19px); grid-template-columns: repeat(auto-fill, 15px); } }
 /* Barrinha "/" entre os números e os quadradinhos: fica dentro do próprio espaço, mesmo com muitas linhas */
 .pts-div { width: 12px; transform: none; box-shadow: none; background: linear-gradient(to top left, transparent calc(50% - 1.2px), #5A8AE6 calc(50% - 1.2px), #5A8AE6 calc(50% + 1.2px), transparent calc(50% + 1.2px)); filter: drop-shadow(0 0 3px rgba(90, 138, 230, .7)); }
+
+/* Celular: tocar rápido num botão não dá zoom na tela nem seleciona texto */
+button, .pt, [data-bar] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.pts-pm button, .pts-grid .pt { -webkit-user-select: none; user-select: none; }
+.caixa-grip, .org-alca, .crop-stage { touch-action: none; }

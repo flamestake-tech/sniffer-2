@@ -270,7 +270,7 @@ function novoAgente(base = {}) {
 // Recalcula PV, PD e pontos de armadura. Barras cheias continuam cheias.
 function aplicarMaximos(a, forcar) {
   const m = calcMaximos(a);
-  ['pv', 'pd'].forEach(k => { a[k] = a[k] || { a: 0, m: 0 }; const cheio = a[k].a >= a[k].m; a[k].m = m[k]; if (cheio || forcar) a[k].a = m[k]; });
+  ['pv', 'pd'].forEach(k => { a[k] = a[k] || { a: 0, m: 0 }; const extra = num(a[k].a) - num(a[k].m); a[k].m = m[k]; if (forcar) a[k].a = m[k]; else if (extra >= 0) a[k].a = m[k] + extra; });   // quem está acima do máximo mantém o extra
   const pa = paArmaduras(a);
   a.armadura = a.armadura || { a: 0, m: 0 };
   const cheioPa = a.armadura.a >= a.armadura.m; a.armadura.m = pa; if (cheioPa || forcar || a.armadura.a > pa) a.armadura.a = pa;
