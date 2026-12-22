@@ -592,3 +592,17 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 button, .pt, [data-bar] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .pts-pm button, .pts-grid .pt { -webkit-user-select: none; user-select: none; }
 .caixa-grip, .org-alca, .crop-stage { touch-action: none; }
+
+/* Cards de agente no tamanho do C.R.I.S. (igual ao Sniff3r 1): mais altos, foto e letra maiores */
+.card-agente { height: 115px; }
+.card-agente .ca-img { width: 115px; height: 115px; }
+.card-agente .ca-info { padding: 8px 7px 6px 12px; }
+.ca-nome { font-size: 20px; margin-top: 7px; line-height: 1.25; }
+.ca-classe { font-size: 13px; font-weight: 400; margin-top: 3px; }
+.ca-data { font-size: 10px; margin-top: 6px; }
+.ca-acoes .btn { font-size: 11px; padding: 4px 6px; }
+.card-agente.ca-dacamp { height: auto; min-height: 115px; }
+.card-agente.ca-dacamp .ca-img { height: auto; min-height: 115px; }
+@media (min-width: 1001px) { .cards, .camp-cards-ag { gap: 36px clamp(24px, 4.6vw, 61px); } }
+@media (max-width: 1000px) { .cards, .camp-cards-ag { gap: 20px; } }
+@media (min-width: 1001px) { .camp-cards-ag { gap: 28px; } }
