@@ -580,3 +580,10 @@ button.attr-l:hover .attr-dado { transform: scale(1.12) rotate(6deg); }
 .card-agente { min-width: 0; }
 @media (max-width: 1000px) { .cards, .camp-cards, .camp-cards-ag { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
 @media (max-width: 760px) { .cards, .camp-cards, .camp-cards-ag { grid-template-columns: minmax(0, 1fr); } .wrap { padding: 0; } }
+
+/* Quadradinhos de PV/PD: só cabem quantos couberem na linha; o resto desce (não invade as perícias) */
+.pts-row { min-width: 0; max-width: 100%; }
+.pts-grid { flex: 1 1 auto; min-width: 0; max-width: calc(var(--cols, 10) * 17px); grid-template-columns: repeat(auto-fill, 13px); }
+@media (max-width: 760px) { .pts-grid { max-width: calc(var(--cols, 10) * 19px); grid-template-columns: repeat(auto-fill, 15px); } }
+/* Barrinha "/" entre os números e os quadradinhos: fica dentro do próprio espaço, mesmo com muitas linhas */
+.pts-div { width: 12px; transform: none; box-shadow: none; background: linear-gradient(to top left, transparent calc(50% - 1.2px), #5A8AE6 calc(50% - 1.2px), #5A8AE6 calc(50% + 1.2px), transparent calc(50% + 1.2px)); filter: drop-shadow(0 0 3px rgba(90, 138, 230, .7)); }
