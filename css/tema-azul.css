@@ -606,3 +606,48 @@ button, .pt, [data-bar] { touch-action: manipulation; -webkit-tap-highlight-colo
 @media (min-width: 1001px) { .cards, .camp-cards-ag { gap: 36px clamp(24px, 4.6vw, 61px); } }
 @media (max-width: 1000px) { .cards, .camp-cards-ag { gap: 20px; } }
 @media (min-width: 1001px) { .camp-cards-ag { gap: 28px; } }
+
+/* ===== Tamanho da interface no computador (mesma escala do Sniff3r 1) =====
+   --z = escala de cada página. Para deixar maior ou menor, é só mexer nos números. O celular não muda. */
+@media (min-width: 1200px) {
+  .main { --z: 1; zoom: var(--z); }
+  .main[data-pag="mesa"] { --z: 1.06; }
+  .main[data-pag="novo"] { --z: 1.16; }
+  .main[data-pag="ameacas"], .main[data-pag="homebrew"], .main[data-pag="hb"] { --z: 1.2; }
+  .main[data-pag="mecanicas"], .main[data-pag="patente"], .main[data-pag="perfil"], .main[data-pag="campanhas"] { --z: 1.1; }
+  .main[data-pag="ficha"] { --z: 1.04; }
+  .modal:not(:has(.crop-stage)) { zoom: 1.12; max-height: calc(88vh / 1.12); }
+  .fa-body { max-height: 40vh; }
+  .toasts, .res-gaveta { zoom: 1.12; }
+  .main .resultados { max-height: calc((100vh - 30px) / var(--z, 1)); min-height: min(680px, calc((100vh - 30px) / var(--z, 1))); }
+  /* Ficha: medidas de base iguais às do Sniff3r 1; quem aumenta é a escala */
+  .main[data-pag="ficha"] .ficha.o2 { grid-template-columns: 300px 270px minmax(0, 1fr); gap: 0 24px; max-width: 1240px; padding: 18px 18px 22px; }
+  .main[data-pag="ficha"] .ficha.o2 .ficha-foto { width: 66px; height: 66px; }
+  .main[data-pag="ficha"] .ficha.o2 .info-cols { gap: 8px 20px; }
+  .main[data-pag="ficha"] .ficha.o2 .sheet-input { font-size: 12px; }
+  .main[data-pag="ficha"] .ficha.o2 .attr-l .an { font-size: 40px; }
+  .main[data-pag="ficha"] .ficha.o2 .attr-l .attr-dado { width: 36px; height: 36px; }
+  .main[data-pag="ficha"] .ficha.o2 table.pericias th { font-size: 8px; }
+  .main[data-pag="ficha"] .ficha.o2 table.pericias td { font-size: 12px; height: 24px; }
+  .main[data-pag="ficha"] .ficha.o2 table.pericias td input { font-size: 12px; }
+  .main[data-pag="ficha"] .ficha.o2 .pts-num input:not(.pm-i) { font-size: 26px; width: 34px; }
+  .main[data-pag="ficha"] .col-tabs .tabs.maius { flex-wrap: nowrap; justify-content: space-between; gap: 4px; }
+  .main[data-pag="ficha"] .col-tabs .tabs.maius button { font-size: 11.5px; letter-spacing: 0; }
+  .main[data-pag="ficha"] .ficha-tools { min-width: 0; gap: 5px; flex-wrap: nowrap; }
+  .main[data-pag="ficha"] .ficha-tools .esp { display: none; }
+  .main[data-pag="ficha"] .ficha-tools .camp-link { min-width: 0; flex: 1 1 0; white-space: nowrap; overflow: hidden; }
+  .main[data-pag="ficha"] .ficha-tools .camp-link b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .main[data-pag="ficha"] .ficha-tools > button { flex: none; }
+}
+/* A ficha cresce aos poucos para as três colunas sempre caberem; de 1400px em diante fica igual à do Sniff3r 1 */
+@media (min-width: 1270px) { .main[data-pag="ficha"] { --z: 1.1; } }
+@media (min-width: 1320px) { .main[data-pag="ficha"] { --z: 1.16; } }
+@media (min-width: 1350px) { .main[data-pag="ficha"] { --z: 1.2; } }
+@media (min-width: 1400px) { .main[data-pag="ficha"] { --z: 1.22; } }
+@media (min-width: 1340px) {
+  .main[data-pag="mesa"] { --z: 1.14; }
+  .main[data-pag="novo"] { --z: 1.24; }
+  .main[data-pag="ameacas"], .main[data-pag="homebrew"], .main[data-pag="hb"] { --z: 1.24; }
+}
+@media (min-width: 1840px) { .main[data-pag="novo"] { --z: 1.3; } }
+.mont-grid > *, .combate-grid > *, .escudo-grid > * { min-width: 0; }

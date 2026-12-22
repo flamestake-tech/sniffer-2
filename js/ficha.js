@@ -498,8 +498,8 @@ const Ficha = {
       g.onclick = e => e.preventDefault();
       g.onpointerdown = e => {
         e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {}
-        const y0 = e.clientY, h0 = t.offsetHeight; let moveu = false, h = h0;
-        const mv = ev => { ev.preventDefault(); const d = ev.clientY - y0; if (Math.abs(d) > 4) moveu = true; if (moveu) { h = Math.max(minH(), h0 + d); t.style.height = h + 'px'; t.style.overflowY = 'auto'; } };
+        const y0 = e.clientY, h0 = t.offsetHeight, esc0 = (t.getBoundingClientRect().height / h0) || 1; let moveu = false, h = h0;
+        const mv = ev => { ev.preventDefault(); const d = (ev.clientY - y0) / esc0; if (Math.abs(d) > 4) moveu = true; if (moveu) { h = Math.max(minH(), h0 + d); t.style.height = h + 'px'; t.style.overflowY = 'auto'; } };
         const up = () => {
           g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
           if (moveu) guardar(h); else if (t.offsetHeight > minH() + 4) guardar(minH()); else { const c = caber(); guardar(Math.max(c, 110)); }

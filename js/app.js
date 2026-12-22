@@ -140,7 +140,9 @@ const App = {
     const app = $('#app');
     if (h[0] === 'portrait') { this.rotaAtual = 'portrait'; app.innerHTML = '<div class="pr"></div>'; return Agentes.portrait($('.pr', app), h[1]); }
     const ativo = { home: 'home', agentes: 'agentes', ficha: 'agentes', campanhas: 'campanhas', campanha: 'campanhas', entrar: 'campanhas', ameacas: 'ameacas', homebrew: 'homebrew', hb: 'homebrew', mecanicas: 'mecanicas', patente: 'mecanicas', perfil: '' }[h[0]] ?? 'home';
-    app.innerHTML = this.header(ativo) + '<div class="main"></div>';
+    // data-pag: usado no CSS para o tamanho da interface de cada página (computador)
+    const pag = h[0] === 'agentes' && h[1] === 'novo' ? 'novo' : h[0] === 'campanha' && h[2] ? 'mesa' : (h[0] || 'home').replace(/[^a-z]/g, '');
+    app.innerHTML = this.header(ativo) + `<div class="main" data-pag="${pag}"></div>`;
     const ub = $('.user-btn', app); if (ub) ub.onclick = e => { e.stopPropagation(); Notif.abrir(); };
     const hb = $('.hamb', app); if (hb) hb.onclick = () => this.gaveta(ativo);
     try { Notif.iniciar(); Notif.pintarBadge(); } catch (e) { console.warn('Notificações', e); }
