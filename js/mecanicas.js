@@ -88,7 +88,7 @@ const Mecanicas = {
 
   paranormal() {
     return `
-    ${this.bloco('NEX ' + this.HB, `<p>O NEX mede o poder paranormal, de 0% a 99%, como uma segunda barra de progressão. A cada 10% de NEX: <b>+2 PV e +2 PD</b>.</p><table class="mec-tabela"><tr><th>NEX</th><th>Benefício</th></tr>${TABELA_NEX.map(([n, t]) => `<tr><td>${n}%</td><td>${t}</td></tr>`).join('')}</table>
+    ${this.bloco('NEX ' + this.HB, `<p>O NEX mede o poder paranormal, de 0% a 99%, como uma segunda barra de progressão, e sobe de 5 em 5%. A cada 10% de NEX: <b>+2 PV e +2 PD</b>.</p><table class="mec-tabela"><tr><th>NEX</th><th>Benefício</th></tr>${TABELA_NEX.map(([n, t]) => `<tr><td>${n}%</td><td>${t}</td></tr>`).join('')}</table>
       <p class="mec-obs">Poder paranormal: aprender uma habilidade de elemento (ou, com afinidade, a versão de Afinidade de uma que já tem). Alterações de 20% e 40% são universais; depois dos 50% vêm do elemento da afinidade.</p>`)}
     ${this.bloco('Afinidade (NEX 50%) ' + this.HB, `<p>Escolha Sangue, Morte, Conhecimento ou Energia. Cada afinidade muda um atributo para cima e outro para baixo, dá uma habilidade própria e alterações em 60%, 80% e 99%, e reduz em 5 a PA dos rituais do elemento.</p><ul class="mec-lista">${ELEM_AFINIDADE.map(e => `<li><b>${e}:</b> ${AFINIDADE_ATTR[e]}</li>`).join('')}</ul>`)}
     ${this.bloco('Rituais ' + this.HB, `<p>Rituais não têm círculo: a complexidade está na <b>Pontuação Alvo (PA)</b>. A cada fase geral do combate, o conjurador gasta <b>1 PD</b> e faz <b>Ocultismo contra DT 10</b>. Passou: soma a RA na pontuação. Falhou: soma a RB e perde mais 2 PD. Ao alcançar a PA, o ritual acontece. Discente: +5 PA; verdadeiro: +10 PA.</p>
